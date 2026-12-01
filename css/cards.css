@@ -1,0 +1,98 @@
+/* Modern collectible-card look for every choice card in the menus (.opt): rewards, map nodes, shop, draft, potions.
+   js/cards.js adds the type class (k-ally, k-skill, k-spell, k-relic, k-gold, k-heal, k-node), the badge and the price tag. */
+#overlay .opts { gap:18px; perspective:900px; margin:18px 0 14px; }
+#overlay .opt {
+  --c: #e8c46a; --c2: #8a6a2a; --i: 0;
+  position:relative; width:214px; min-height:268px; padding:0 0 16px; border-radius:16px; overflow:hidden;
+  display:flex; flex-direction:column; align-items:center; text-align:center;
+  background:
+    radial-gradient(120% 70% at 50% 0%, color-mix(in srgb, var(--c) 26%, transparent) 0%, transparent 60%),
+    linear-gradient(180deg, #2c2318 0%, #1b150e 55%, #140f0a 100%);
+  border:1.5px solid color-mix(in srgb, var(--c) 70%, #3a2c1a);
+  box-shadow: 0 10px 24px #000a, inset 0 0 0 4px #1a130c, inset 0 0 0 5px color-mix(in srgb, var(--c) 30%, transparent);
+  cursor:pointer; transform-style:preserve-3d;
+  transition: transform .18s ease-out, box-shadow .18s ease-out, border-color .18s;
+  animation: cardDeal .5s cubic-bezier(.2,.9,.3,1.15) both; animation-delay: calc(var(--i) * 80ms);
+}
+#overlay .opt:hover {
+  transform: translateY(-10px) scale(1.035) rotateX(4deg);
+  border-color: var(--c);
+  box-shadow: 0 18px 34px #000c, 0 0 26px color-mix(in srgb, var(--c) 45%, transparent),
+    inset 0 0 0 4px #1a130c, inset 0 0 0 5px color-mix(in srgb, var(--c) 55%, transparent);
+}
+/* light sweep on hover */
+#overlay .opt::after {
+  content:''; position:absolute; inset:-40% -60%; pointer-events:none;
+  background: linear-gradient(105deg, transparent 40%, rgba(255,245,210,.16) 50%, transparent 60%);
+  transform: translateX(-60%); transition: transform .6s ease-out;
+}
+#overlay .opt:hover::after { transform: translateX(60%); }
+/* corner filigree */
+#overlay .opt::before {
+  content:''; position:absolute; inset:7px; border-radius:11px; pointer-events:none;
+  border:1px solid color-mix(in srgb, var(--c) 28%, transparent);
+}
+@keyframes cardDeal {
+  from { opacity:0; transform: translateY(40px) rotateX(35deg) rotateZ(-3deg) scale(.86); }
+  to { opacity:1; transform:none; }
+}
+
+/* type ribbon */
+#overlay .opt .opt-badge {
+  align-self:stretch; padding:6px 10px 5px; font-size:11px; font-weight:bold; letter-spacing:1.6px; text-transform:uppercase;
+  color:#1a120a; background: linear-gradient(90deg, var(--c2), var(--c) 30%, var(--c) 70%, var(--c2));
+  box-shadow: 0 2px 6px #0008; text-shadow: 0 1px 0 rgba(255,255,255,.35);
+}
+/* portrait / icon medallion */
+#overlay .opt .ic {
+  position:relative; margin:18px auto 10px; width:96px; height:96px; border-radius:50%;
+  display:flex; align-items:center; justify-content:center; font-size:50px; line-height:1;
+  background: radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--c) 40%, #2a2016) 0%, #17110b 70%);
+  border:2px solid color-mix(in srgb, var(--c) 75%, #3a2c1a);
+  box-shadow: 0 0 22px color-mix(in srgb, var(--c) 35%, transparent), inset 0 0 14px #000a;
+  transition: transform .25s;
+}
+#overlay .opt:hover .ic { transform: scale(1.07) rotate(-2deg); }
+#overlay .opt .ic img { width:84px !important; height:84px !important; border-radius:50% !important; }
+#overlay .opt .nm {
+  margin:2px 14px 6px; font-size:17px; line-height:1.2; color:#f6e4b0; font-weight:bold;
+  text-shadow: 0 2px 3px #000, 0 0 12px color-mix(in srgb, var(--c) 30%, transparent);
+}
+#overlay .opt .ds { margin:0 16px; font-size:12.5px; line-height:1.45; color:#c8b898; }
+#overlay .opt .ds i { color:#9fb4d8; }
+/* separator line between title and text */
+#overlay .opt .nm::after {
+  content:''; display:block; width:60%; height:1px; margin:8px auto 0;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--c) 70%, transparent), transparent);
+}
+/* price tag (shop) */
+#overlay .opt .opt-price {
+  margin-top:auto; padding:5px 14px; border-radius:20px; font-weight:bold; font-size:15px; color:#ffe9a0;
+  background: linear-gradient(180deg, #3a2a14, #22180c); border:1px solid #c9a54a; box-shadow: 0 3px 8px #000a;
+  position:relative; top:8px;
+}
+#overlay .opt.off { filter: grayscale(.85) brightness(.55); }
+#overlay .opt.off .opt-price { color:#d88; border-color:#844; }
+
+/* type colours */
+#overlay .opt.k-ally  { --c:#e8c46a; --c2:#9a7a2a; }
+#overlay .opt.k-skill { --c:#7ab8e8; --c2:#2a5a8a; }
+#overlay .opt.k-spell { --c:#c49aff; --c2:#5a3a9a; }
+#overlay .opt.k-relic { --c:#ff9a5a; --c2:#9a4a1a; }
+#overlay .opt.k-gold  { --c:#ffd760; --c2:#a07a1a; }
+#overlay .opt.k-heal  { --c:#8fe08a; --c2:#2a7a3a; }
+#overlay .opt.k-node  { --c:#cdb88a; --c2:#6a5a3a; }
+#overlay .opt.k-boss  { --c:#ff5a5a; --c2:#8a1a1a; }
+
+/* menu buttons */
+#overlay button { transition: transform .12s, box-shadow .12s, border-color .12s; }
+#overlay button:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 4px 12px #000a, 0 0 10px rgba(232,196,106,.25); }
+#overlay button.big {
+  padding:11px 26px; border-radius:24px; font-weight:bold; letter-spacing:.5px;
+  background: linear-gradient(180deg, #4a3620, #2a1e10); border:1.5px solid #c9a54a; box-shadow: 0 4px 12px #000a;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #overlay .opt { animation:none; }
+  #overlay .opt, #overlay .opt::after, #overlay .opt .ic { transition:none; }
+}

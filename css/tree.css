@@ -1,0 +1,61 @@
+/* Skill-tree screen "A Roxfort csillagai" (js/tree-ui.js). Every class is prefixed with .tr- */
+.tr-root { position:relative; width:960px; max-width:100%; height:var(--tr-h, 700px); max-height:100%; margin:0 auto; overflow:hidden; border-radius:8px;
+  background:#03050e; color:#efe4cf; font-family:Georgia, 'Times New Roman', serif; user-select:none; text-align:left; }
+.tr-sky { position:absolute; left:0; top:0; display:block; border:none; background:#03050e; }
+.tr-hidden { display:none !important; }
+
+.tr-head { position:absolute; left:0; right:0; top:0; display:flex; justify-content:space-between; align-items:flex-start;
+  padding:8px 14px; pointer-events:none; background:linear-gradient(180deg, rgba(3,5,14,.85), rgba(3,5,14,0)); }
+.tr-title { font-size:22px; color:#f3dc9a; letter-spacing:.5px; text-shadow:0 0 12px rgba(255,210,120,.45), 0 2px 3px #000; line-height:1.1; }
+.tr-title small { display:block; font-size:11px; color:#9aa6cc; letter-spacing:1px; text-shadow:none; margin-top:2px; }
+.tr-stats { display:flex; gap:12px; font-size:13px; color:#c8cfe8; align-items:center; padding-top:2px; }
+.tr-stats b { color:#f3dc9a; }
+.tr-pts { font-size:16px; padding:2px 10px; border:1px solid rgba(232,196,106,.55); border-radius:14px; background:rgba(20,16,8,.6);
+  box-shadow:0 0 10px rgba(232,196,106,.25); }
+.tr-pts b { font-size:18px; }
+
+.tr-foot { position:absolute; left:0; right:0; bottom:0; display:flex; align-items:center; justify-content:space-between; gap:10px;
+  padding:8px 12px; background:linear-gradient(0deg, rgba(3,5,14,.9), rgba(3,5,14,0)); }
+.tr-hint { flex:1; text-align:center; font-size:11px; color:#8f9abf; line-height:1.5; }
+.tr-leg i { display:inline-block; width:9px; height:9px; margin:0 3px 0 8px; vertical-align:-1px; border:1px solid #e8c46a; }
+.tr-leg .k-s { width:6px; height:6px; border-radius:50%; background:#cfd8ff; border-color:#fff; }
+.tr-leg .k-n { border-radius:50%; background:#2a3560; }
+.tr-leg .k-k { transform:rotate(45deg); background:#2a3560; }
+.tr-leg .k-c { width:11px; height:11px; border:none; background:#e8c46a;
+  clip-path:polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%); }
+.tr-leg .k-b { clip-path:polygon(25% 5%, 75% 5%, 100% 50%, 75% 95%, 25% 95%, 0 50%); background:#e8c46a; border:none; }
+.tr-btn { font-family:inherit; font-size:14px; background:#1c2140; color:#efe4cf; border:1px solid #7a6a3a; border-radius:6px;
+  padding:6px 12px; cursor:pointer; box-shadow:0 2px 8px #0008; }
+.tr-btn:hover:not(:disabled) { background:#2a3160; border-color:#e8c46a; }
+.tr-btn:disabled { opacity:.45; cursor:default; }
+.tr-btn.tr-armed { background:#5a1d1d; border-color:#ff8a6a; }
+
+.tr-notice { position:absolute; left:50%; top:56px; transform:translateX(-50%); max-width:640px; padding:8px 14px; font-size:13px;
+  background:rgba(30,24,10,.92); border:1px solid #e8c46a; border-radius:8px; box-shadow:0 4px 18px #000a; text-align:center; z-index:3; }
+.tr-notice b { color:#f3dc9a; }
+
+.tr-tip { position:absolute; width:290px; padding:9px 11px; font-size:13px; line-height:1.35; pointer-events:none; z-index:4;
+  background:linear-gradient(180deg, rgba(16,20,44,.97), rgba(8,10,24,.97)); border:1px solid var(--c, #e8c46a); border-radius:10px;
+  box-shadow:0 0 18px color-mix(in srgb, var(--c, #e8c46a) 35%, transparent), 0 8px 22px #000c; }
+.tr-tip-h { display:flex; gap:8px; align-items:center; margin-bottom:5px; padding-bottom:5px;
+  border-bottom:1px solid color-mix(in srgb, var(--c) 40%, transparent); }
+.tr-tip-h b { display:block; font-size:15px; color:var(--c); }
+.tr-tip-h small { display:block; font-size:11px; color:#9aa6cc; }
+.tr-tip-ic { font-size:24px; width:34px; height:34px; display:flex; align-items:center; justify-content:center; border-radius:50%;
+  background:color-mix(in srgb, var(--c) 18%, #0b0f22); border:1px solid color-mix(in srgb, var(--c) 60%, transparent); flex:none; }
+.tr-fx { margin:0 0 4px; padding-left:16px; }
+.tr-fx li { margin:1px 0; }
+.tr-good { color:#bff0d0; }
+.tr-bad { color:#ff9a8a; }
+.tr-flav { font-style:italic; color:#a9b2d4; font-size:12px; margin:3px 0; }
+.tr-note { color:#e8c46a; font-size:12px; margin:3px 0; }
+.tr-gate { color:#9be0a8; font-size:12px; margin:3px 0; }
+.tr-cost { margin-top:4px; }
+.tr-cost b { color:#f3dc9a; }
+.tr-cost span { color:#8f9abf; font-size:12px; }
+.tr-req { color:#ff9a8a; font-size:12px; }
+.tr-own { color:#f3dc9a; margin-top:4px; }
+.tr-go { color:#bff0d0; margin-top:4px; font-weight:bold; }
+
+/* In the game overlay the HUD bar (#top, z-index 6) covers the top ~46 px: keep the tree screen below it. */
+#overlay .scr.treescr { padding:50px 10px 4px; }

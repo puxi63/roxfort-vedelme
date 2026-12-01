@@ -1,0 +1,86 @@
+/* Home base screen "A bázis" (js/base-ui.js). Every class is prefixed with .bs- */
+.bs-root { position:relative; width:960px; max-width:100%; height:var(--bs-h, 720px); max-height:100%; margin:0 auto; overflow:hidden; border-radius:8px;
+  background:#03050f; color:#efe4cf; font-family:Georgia, 'Times New Roman', serif; user-select:none; -webkit-user-select:none; text-align:left; touch-action:none; }
+.bs-cv { position:absolute; left:0; top:0; display:block; border:none; background:#03050f; cursor:grab; touch-action:none; }
+.bs-dragging .bs-cv { cursor:grabbing !important; }
+.bs-hidden { display:none !important; }
+
+.bs-head { position:absolute; left:0; right:0; top:0; display:flex; justify-content:space-between; align-items:flex-start; gap:10px;
+  padding:7px 12px; pointer-events:none; background:linear-gradient(180deg, rgba(3,5,14,.92), rgba(3,5,14,.6) 60%, rgba(3,5,14,0)); }
+.bs-title { font-size:21px; color:#f3dc9a; letter-spacing:.5px; text-shadow:0 0 12px rgba(255,210,120,.45), 0 2px 3px #000; line-height:1.1; }
+.bs-title small { display:block; font-size:11px; color:#a8b0cc; letter-spacing:.6px; text-shadow:0 1px 2px #000; margin-top:2px; }
+.bs-mats { display:flex; gap:7px; pointer-events:auto; }
+.bs-mat { display:flex; align-items:center; gap:5px; padding:3px 10px 3px 6px; border:1px solid rgba(232,196,106,.55); border-radius:15px;
+  background:rgba(20,16,8,.78); box-shadow:0 0 10px rgba(232,196,106,.2); font-size:12px; color:#c8cfe8; cursor:help; }
+.bs-mat i { font-style:normal; font-size:17px; }
+.bs-mat b { font-size:17px; color:#f3dc9a; min-width:16px; text-align:right; }
+.bs-mat em { font-style:normal; font-size:11px; color:#a8b0cc; }
+.bs-mat[data-m="sarkany"] { border-color:rgba(255,122,82,.6); }
+.bs-mat[data-m="fonix"] { border-color:rgba(255,180,58,.7); }
+.bs-bump { animation:bs-bump .6s ease-out; }
+@keyframes bs-bump { 0% { transform:scale(1); box-shadow:0 0 0 rgba(255,220,140,0); } 30% { transform:scale(1.15); box-shadow:0 0 18px rgba(255,220,140,.8); } 100% { transform:scale(1); } }
+
+.bs-zoom { position:absolute; left:10px; top:58px; display:flex; flex-direction:column; gap:5px; z-index:3; }
+.bs-zb { width:32px; height:32px; font-family:inherit; font-size:17px; line-height:1; color:#f3dc9a; background:rgba(28,33,64,.85);
+  border:1px solid #7a6a3a; border-radius:7px; cursor:pointer; box-shadow:0 2px 8px #0008; padding:0; }
+.bs-zb:hover { background:#2a3160; border-color:#e8c46a; }
+
+.bs-foot { position:absolute; left:0; right:0; bottom:0; display:flex; align-items:center; justify-content:space-between; gap:10px;
+  padding:7px 12px; background:linear-gradient(0deg, rgba(3,5,14,.94), rgba(3,5,14,.6) 60%, rgba(3,5,14,0)); pointer-events:none; }
+.bs-foot > * { pointer-events:auto; }
+.bs-hint { flex:1; text-align:center; font-size:12px; color:#c8cfe8; line-height:1.45; text-shadow:0 1px 2px #000; pointer-events:none !important; }
+.bs-hint2 { font-size:10.5px; color:#8f9abf; }
+.bs-prog { font-size:13px; color:#c8cfe8; padding:3px 10px; border:1px solid rgba(232,196,106,.4); border-radius:12px; background:rgba(20,16,8,.7); white-space:nowrap; }
+.bs-prog b { color:#f3dc9a; }
+.bs-btn { font-family:inherit; font-size:14px; background:#1c2140; color:#efe4cf; border:1px solid #7a6a3a; border-radius:6px;
+  padding:6px 12px; cursor:pointer; box-shadow:0 2px 8px #0008; }
+.bs-btn:hover:not(:disabled) { background:#2a3160; border-color:#e8c46a; }
+
+.bs-hover { position:absolute; z-index:4; pointer-events:none; padding:5px 9px; font-size:12.5px; white-space:nowrap;
+  background:rgba(20,15,8,.94); border:1px solid rgba(232,196,106,.7); border-radius:8px; box-shadow:0 4px 14px #000a; }
+.bs-hover b { color:#f3dc9a; }
+.bs-hover small { color:#c8bfa8; margin-left:4px; }
+.bs-okc { color:#bff0d0; font-weight:bold; }
+
+.bs-panel { position:absolute; right:10px; top:56px; bottom:60px; width:290px; z-index:5; overflow-y:auto; padding:11px 12px 12px;
+  font-size:12.5px; line-height:1.38; background:linear-gradient(180deg, rgba(34,26,14,.97), rgba(16,12,8,.97));
+  border:1px solid #c9a03a; border-radius:10px; box-shadow:0 0 22px rgba(232,196,106,.28), 0 8px 24px #000c; animation:bs-in .25s ease-out; }
+@keyframes bs-in { from { transform:translateX(30px); opacity:0; } to { transform:none; opacity:1; } }
+.bs-x { position:absolute; right:7px; top:6px; width:24px; height:24px; border-radius:50%; border:1px solid rgba(232,196,106,.5);
+  background:#2a2010; color:#f3dc9a; cursor:pointer; font-size:12px; line-height:1; padding:0; }
+.bs-x:hover { background:#4a3818; }
+.bs-p-h { display:flex; gap:9px; align-items:center; margin:0 22px 5px 0; padding-bottom:6px; border-bottom:1px solid rgba(232,196,106,.35); }
+.bs-p-h b { display:block; font-size:16px; color:#f3dc9a; }
+.bs-p-h small { display:block; font-size:11px; color:#b8aa88; }
+.bs-p-ic { font-size:24px; width:40px; height:40px; display:flex; align-items:center; justify-content:center; border-radius:50%;
+  background:#2a2010; border:1px solid rgba(232,196,106,.6); flex:none; }
+.bs-pips { display:inline-flex; gap:3px; margin-left:4px; vertical-align:middle; }
+.bs-pips i { width:7px; height:7px; transform:rotate(45deg); background:#2a2620; border:1px solid #6a5a40; display:inline-block; }
+.bs-pips i.on { background:#e8c46a; border-color:#fff2c0; }
+.bs-flav { font-style:italic; color:#b8aa88; font-size:11.5px; margin:2px 0 6px; }
+.bs-lv { list-style:none; margin:0 0 6px; padding:0; }
+.bs-lv li { display:flex; gap:6px; margin:3px 0; }
+.bs-lv li i { font-style:normal; width:12px; flex:none; text-align:center; }
+.bs-done { color:#bff0d0; }
+.bs-next { color:#fff2c8; }
+.bs-next i { color:#e8c46a; }
+.bs-later { color:#8a8270; }
+.bs-lockn { display:block; color:#ff9a8a; font-size:11px; }
+.bs-cost { margin-top:6px; display:flex; flex-wrap:wrap; gap:3px 8px; align-items:center; }
+.bs-cl { width:100%; color:#b8aa88; font-size:11.5px; }
+.bs-c { white-space:nowrap; }
+.bs-c b { color:#f3dc9a; }
+.bs-c small { color:#8a8270; }
+.bs-short b, .bs-short { color:#ff9a8a; }
+.bs-req { color:#ff9a8a; font-size:12px; margin-top:3px; }
+.bs-max { color:#f3dc9a; margin-top:6px; }
+.bs-building { color:#ffd27a; margin-top:8px; font-weight:bold; }
+.bs-up { display:block; width:100%; margin-top:9px; padding:8px 10px; font-family:inherit; font-size:15px; font-weight:bold; cursor:pointer;
+  color:#2a1a04; background:linear-gradient(180deg, #ffe39a, #d8a83a); border:1px solid #fff2c0; border-radius:8px; box-shadow:0 0 14px rgba(255,210,120,.45); }
+.bs-up:hover:not(:disabled) { background:linear-gradient(180deg, #fff0b8, #e8b84a); }
+.bs-up:disabled { cursor:not-allowed; color:#a89a80; background:#2a2418; border-color:#5a4a30; box-shadow:none; }
+.bs-shake { animation:bs-shake .4s; }
+@keyframes bs-shake { 0%, 100% { transform:none; } 20% { transform:translateX(-5px); } 40% { transform:translateX(5px); } 60% { transform:translateX(-3px); } 80% { transform:translateX(3px); } }
+
+/* In the game overlay the HUD bar (#top, z-index 6) covers the top ~46 px: keep the base screen below it. */
+#overlay .scr.basescr { padding:50px 10px 4px; }
