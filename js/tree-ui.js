@@ -241,8 +241,13 @@ const TREEUI = (() => {
       cv.style.cursor = id ? 'pointer' : 'default';
     }
     function onLeave() { hover = null; hideTip(); }
+    let tapArmed = null; // phone: the first tap on a star shows its description, the second one buys it
     function onClick(ev) {
-      const id = hit(toLogical(ev)); if (!id) return;
+      const id = hit(toLogical(ev)); if (!id) { tapArmed = null; return; }
+      if (document.documentElement.classList.contains('mobile') && tapArmed !== id) {
+        tapArmed = id; hover = id; showTip(id); sfx('click'); return;
+      }
+      tapArmed = null;
       const n = META.byId(id);
       if (META.buy(id)) { sfx('upgrade'); startPurchase(n); refresh(); }
       else if (!META.owned(id)) { shakes[id] = 0.4; sfx('click'); showTip(id); }

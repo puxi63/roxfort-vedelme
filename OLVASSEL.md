@@ -70,8 +70,24 @@ saját ablakban indul, és az első betöltés után **internet nélkül is műk
 - **iPhone / iPad, Safari:** nyisd meg a címet Safariban → **Megosztás** gomb
   (négyzet felfelé nyíllal) → **Hozzáadás a Főképernyőhöz** → Hozzáadás.
 
-Megjegyzés: a játék egérre és billentyűzetre készült (gyorsbillentyűk: Q, W, E, G,
-szóköz, F, U, S), érintőképernyőn a kattintás működik, de a billentyűk nem.
+### Telefonon
+
+A játék magától felismeri a telefont/tabletet (érintőképernyő, egér nélkül), és
+telefonos nézetre vált; gépen — érintőképernyős laptopon is — minden marad a régi.
+
+- **Fekvő helyzetben** játszható; álló helyzetben a játék kéri, hogy fordítsd el.
+- Az első koppintásra teljes képernyőre vált (Androidon). iPhone-on a
+  *Hozzáadás a Főképernyőhöz* adja a teljes képernyőt.
+- **Építés, fejlesztés:** a körben az első koppintás megmutatja a leírást
+  („Koppints újra”), a második végrehajtja. A skillfán ugyanígy: első koppintás =
+  leírás, második = vásárlás.
+- A koppintásnak nem kell pontosnak lennie: az építési hely, a torony, a hős és a
+  hullámkoponya közelébe bökve is eltalálja.
+- **Mégse gomb** jobb oldalt (a jobb klikk / Esc helyett), amíg valami ki van jelölve.
+- **Hosszan nyomva** egy ikonon megjelenik a leírása.
+- Gyorsbillentyűk telefonon nincsenek, mindenre van gomb.
+
+Teszteléshez gépen is bekapcsolható: a cím végére `?mobile=1` (kikapcsolás: `?mobile=0`).
 
 ## 5. Mentés letöltése és betöltése (Mentés gomb)
 

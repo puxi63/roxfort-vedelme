@@ -310,23 +310,25 @@
   <div id="overlay"></div>
   <div id="pmenu" class="hidden"><div id="pmBox" class="pm-box"></div></div>
 </div>
-<script src="js/icons.js?v=2"></script>
-<script src="js/art.js?v=2"></script>
-<script src="js/menu-art.js?v=2"></script>
-<script src="js/audio.js?v=2"></script>
-<script src="js/meta.js?v=2"></script>
+<script src="js/mobile.js?v=3"></script>
+<script src="js/icons.js?v=3"></script>
+<script src="js/art.js?v=3"></script>
+<script src="js/menu-art.js?v=3"></script>
+<script src="js/audio.js?v=3"></script>
+<script src="js/meta.js?v=3"></script>
 <!-- Skill tree screen and avatar (v0.8); the game falls back to the old tree view while they are missing -->
-<link rel="stylesheet" href="css/tree.css?v=2">
-<link rel="stylesheet" href="css/base.css?v=2">
-<link rel="stylesheet" href="css/cards.css?v=2">
-<link rel="stylesheet" href="css/polish.css?v=2">
-<script src="js/cards.js?v=2"></script>
-<script src="js/saveio.js?v=2"></script>
-<script src="js/avatar.js?v=2"></script>
-<script src="js/tree-ui.js?v=2"></script>
-<script src="js/base.js?v=2"></script>
-<script src="js/base-art.js?v=2"></script>
-<script src="js/base-ui.js?v=2"></script>
+<link rel="stylesheet" href="css/tree.css?v=3">
+<link rel="stylesheet" href="css/base.css?v=3">
+<link rel="stylesheet" href="css/cards.css?v=3">
+<link rel="stylesheet" href="css/polish.css?v=3">
+<link rel="stylesheet" href="css/mobile.css?v=3">
+<script src="js/cards.js?v=3"></script>
+<script src="js/saveio.js?v=3"></script>
+<script src="js/avatar.js?v=3"></script>
+<script src="js/tree-ui.js?v=3"></script>
+<script src="js/base.js?v=3"></script>
+<script src="js/base-art.js?v=3"></script>
+<script src="js/base-ui.js?v=3"></script>
 <script>
 'use strict';
 /* ---------- Constants and data ---------- */
@@ -3071,13 +3073,15 @@ function setHtml(el, html) { if (el._html !== html) { el._html = html; el.innerH
 /* ---------- Ring menus (KR style): build spot ring and tower ring, in canvas pixels ---------- */
 const SVG_UP = '<svg viewBox="0 0 24 24"><path d="M12 2.5 L21.5 12.5 H15.5 V21.5 H8.5 V12.5 H2.5 Z" fill="#ffd760" stroke="#5a3a10" stroke-width="1.6" stroke-linejoin="round"/><path d="M12 5.5 L17 11 H13.5" fill="none" stroke="#fff6c8" stroke-width="1.2"/></svg>';
 const SVG_COIN = '<svg viewBox="0 0 24 24"><ellipse cx="12" cy="14" rx="8.5" ry="7" fill="#8a6a1a"/><ellipse cx="12" cy="12" rx="8.5" ry="7" fill="#f0c850" stroke="#6a4a10" stroke-width="1.3"/><ellipse cx="12" cy="12" rx="5.5" ry="4.3" fill="none" stroke="#a07820" stroke-width="1.2"/><path d="M9.5 12h5M12 9.6v4.8" stroke="#a07820" stroke-width="1.3"/></svg>';
+// Rings are larger on a phone (js/mobile.js sets MOBILE) so the enlarged buttons do not overlap
+const RING_K = typeof MOBILE !== 'undefined' && MOBILE ? 1.3 : 1, TRING = Math.round(58 * RING_K);
 function ringCenter(x, y, rad) { return { x:Math.min(Math.max(x, rad + 30), W - rad - 30), y:Math.min(Math.max(y, rad + 34), H - rad - 42) }; }
 const ringAt = (o, a, r) => `left:${(o.x + Math.cos(a) * r).toFixed(1)}px;top:${(o.y + Math.sin(a) * r).toFixed(1)}px`;
 const hubHtml = (o, r) => `<div class="rhub" style="left:${o.x - r}px;top:${o.y - r}px;width:${r * 2}px;height:${r * 2}px"></div>`;
 // Click on a free build spot opens a ring of the available allies around it
 function openRadial(cx, cy) {
   const el = $('radial'), ks = Object.keys(run.cards);
-  const rad = Math.max(64, 28 + ks.length * 6.6), o = ringCenter(cx * T + T / 2, cy * T + T / 2, rad);
+  const rad = Math.max(64, 28 + ks.length * 6.6) * RING_K, o = ringCenter(cx * T + T / 2, cy * T + T / 2, rad);
   el._html = null;
   el.innerHTML = hubHtml(o, rad) + ks.map((k, i) => {
     const a = -Math.PI / 2 + i / ks.length * Math.PI * 2, c = towerCost(k), off = B.ve < c;
@@ -3091,7 +3095,7 @@ function openRadial(cx, cy) {
 function closeRadial() { const el = $('radial'); el.innerHTML = ''; el._html = null; el.classList.remove('open'); hideTip(); if (B) B.radial = null; }
 // Ring around a placed tower: upgrade (or the two specialisations / the two abilities), sell at the bottom
 function towerRingHtml(t) {
-  const rad = 58, o = ringCenter(t.x, t.y, rad), c = upgradeCost(t), side = 0.66;
+  const rad = TRING, o = ringCenter(t.x, t.y, rad), c = upgradeCost(t), side = 0.66;
   let h = hubHtml(o, rad);
   if (t.lvl === 2) SPECS[t.k].forEach((sp, i) => {
     h += `<button class="rbtn spec${i ? 'B' : 'A'}${B.ve < c ? ' off' : ''}" data-a="${i ? 'spb' : 'spa'}" data-tip="${i ? 'spb' : 'spa'}" style="${ringAt(o, -Math.PI / 2 + (i ? side : -side), rad)}"><img src="${ART.portrait(t.k)}" alt=""><span class="pr">${c} ${MI()}</span><span class="bd">${i ? 'I' : 'U'}</span></button>`;
@@ -3142,8 +3146,8 @@ function towerInfoHtml(t) {
 }
 function showTowerTip() {
   const t = B && B.selTower; if (!t) return;
-  const o = ringCenter(t.x, t.y, 58);
-  placeTip(towerInfoHtml(t), o.x + 58 + 14, o.y);
+  const o = ringCenter(t.x, t.y, TRING);
+  placeTip(towerInfoHtml(t), o.x + TRING + 14, o.y);
 }
 function tipHtml(key) {
   const t = B && B.selTower;
@@ -3172,8 +3176,8 @@ $('stage').addEventListener('mouseover', ev => {
   if (b.id === 'hUlt') placeTip(html, p.x + b.offsetWidth, cy, 'right');
   else if (b.classList.contains('sb')) placeTip(html, cx, p.y, 'above');
   else {
-    const R = B && B.radial ? B.radial : null, o = R ? R.o : B && B.selTower ? ringCenter(B.selTower.x, B.selTower.y, 58) : { x:cx, y:cy };
-    const r = R ? R.rad : 58;
+    const R = B && B.radial ? B.radial : null, o = R ? R.o : B && B.selTower ? ringCenter(B.selTower.x, B.selTower.y, TRING) : { x:cx, y:cy };
+    const r = R ? R.rad : TRING;
     placeTip(html, cx >= o.x - 2 ? o.x + r + 30 : o.x - r - 30, cy, cx >= o.x - 2 ? 'right' : 'left');
     if (!(cx >= o.x - 2)) { const w = tipEl.offsetWidth; tipEl.style.left = Math.max(6, o.x - r - 30 - w) + 'px'; }
   }
