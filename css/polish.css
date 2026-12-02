@@ -75,3 +75,108 @@ img.icx { vertical-align:-0.18em; }
 
 /* The varázserő mark in the build ring prices: '#radial .rbtn img' (the portraits) must not enlarge it. */
 #radial .rbtn .pr img.mi { width:12px; height:12px; border-radius:0; display:inline-block; vertical-align:-2px; }
+
+/* ---------- v1.4 (package A): wave countdown ring, damage meter, defeat summary, comfort options ---------- */
+/* next-wave button: the early-call countdown drains as a green ring (--ring 1..0, set by tickWaveBtn) */
+.sb.wave::before { content:''; position:absolute; inset:-7px; border-radius:50%; pointer-events:none;
+  background:conic-gradient(#b8f0a0 calc(var(--ring, 0) * 360deg), transparent 0);
+  -webkit-mask:radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3.5px));
+  mask:radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3.5px)); }
+.sb.wave.full { filter:grayscale(.8) brightness(.75); cursor:not-allowed; }
+.sb.wave.full .wb { color:#ffb0a0; }
+/* upgrade preview and the meter line in the parchment bubble */
+.h-tip .pv { color:#2a4018; font-size:10.5px; } .h-tip .pv b { color:#14600e; }
+.h-tip .mt { color:#6a3a10; font-size:10.5px; }
+/* "A csata hősei" strip on the reward / victory screen */
+.heroes { margin:6px auto 8px; max-width:600px; padding:5px 8px 7px; background:rgba(20,14,8,.78); border:1px solid #7a5d34; border-radius:10px; }
+.hz-t { font-size:13px; color:var(--gold); margin-bottom:4px; }
+.hz-t img { vertical-align:-3px; }
+.hz-row { display:flex; gap:6px; justify-content:center; flex-wrap:wrap; }
+.hz { display:flex; align-items:center; gap:5px; white-space:nowrap; padding:2px 9px 2px 2px; border-radius:17px; background:#2a2016; border:1px solid #5a4630; font-size:12.5px; color:var(--text); }
+.hz img { width:28px; height:28px; border-radius:50%; display:block; }
+.hz b { color:var(--gold); } .hz small { color:var(--dim); font-size:11px; }
+.hz.best { border-color:#e8c46a; box-shadow:0 0 6px #e8c46a66; }
+.hz.hero { border-color:#7fb0d8; }
+/* defeat summary: leaks, the worst battle, the run's best ally, one tip */
+.defeat { margin:8px auto; max-width:600px; padding:8px 12px; text-align:left; background:rgba(20,14,8,.84); border:1px solid #7a5d34; border-radius:10px; font-size:13.5px; color:#e8dcc4; line-height:1.4; }
+.df-h { color:var(--gold); margin-bottom:4px; }
+.df-h img, .df-row img.icon { vertical-align:-3px; }
+.df-leaks { display:flex; flex-wrap:wrap; gap:5px; margin-bottom:6px; }
+.df-lk { display:flex; align-items:center; gap:3px; padding:1px 8px 1px 1px; border-radius:15px; background:#2a2016; border:1px solid #5a4630; }
+.df-lk img { width:30px; height:30px; display:block; }
+.df-lk small { color:#ff9a8a; }
+.df-row { margin:4px 0; }
+.df-pt { width:22px; height:22px; border-radius:50%; vertical-align:-6px; }
+.df-tip { margin-top:7px; padding:6px 9px; border-radius:8px; background:linear-gradient(180deg, #f3e6c4, #dcc595); color:#3a2612; }
+.df-tip b { color:#5a1a0a; }
+/* settings: the comfort group */
+.pm-h3 { margin:12px 0 2px; font-size:15px; color:var(--gold); text-align:left; border-top:1px solid #4a3a26; padding-top:8px; }
+/* larger text option (bubbles, panels, hints) */
+html.bigtext .h-tip { font-size:13px; max-width:250px; }
+html.bigtext .h-tip b { font-size:13.5px; }
+html.bigtext .h-tip .st2, html.bigtext .h-tip .pv, html.bigtext .h-tip .mt { font-size:12.5px; }
+html.bigtext #hPanel { font-size:12.5px; width:258px; }
+html.bigtext #hPanel .ph { font-size:14px; } html.bigtext #hPanel .ps, html.bigtext #hPanel .hx span { font-size:12px; }
+html.bigtext #hHint { font-size:15px; }
+html.bigtext #tutBox { font-size:16px; }
+html.bigtext .defeat, html.bigtext .hz { font-size:15px; }
+
+/* ---------- v1.4 (package C) ---------- */
+/* map nodes: map thumbnail, map name + trick, threat chips, reward type */
+#overlay .opt.nodex { width:228px; }
+#overlay .opt.nodex .ic { width:180px; height:112px; border-radius:12px; margin:14px auto 8px; overflow:hidden; }
+#overlay .opt.nodex .ic img.mthumb { width:180px !important; height:112px !important; border-radius:0 !important; object-fit:cover; display:block; }
+#overlay .opt.nodex .ic .nx-ty { position:absolute; left:4px; bottom:4px; width:38px; height:38px; border-radius:50%; display:flex; align-items:center; justify-content:center;
+  background:radial-gradient(circle, #2a2016, #120c07); border:1.5px solid var(--c); box-shadow:0 2px 6px #000c; }
+#overlay .opt.nodex .ic .nx-ty img { width:28px !important; height:28px !important; border-radius:0 !important; }
+#overlay .opt.nodex:hover .ic { transform:scale(1.03); }
+#overlay .opt.nodex .nm { font-size:16px; margin-bottom:4px; }
+#overlay .opt.nodex .ds { margin:0 10px; font-size:12px; line-height:1.35; }
+.nx-map b { display:block; color:#f3d98a; font-size:13px; }
+.nx-gim { display:block; color:#b8a888; font-style:italic; font-size:11.5px; }
+.nx-thr { display:flex; flex-wrap:wrap; justify-content:center; gap:4px; margin:6px 0 4px; }
+.nx-rw { color:#d8c8a0; font-size:11.5px; margin-top:4px; }
+.nx-rw img { vertical-align:-3px; }
+/* enemy chip: icon, count, tag, "ÚJ" */
+.ech { display:inline-flex; align-items:center; gap:2px; padding:1px 5px 1px 1px; border-radius:12px; background:#2a2016; border:1px solid #5a4630; white-space:nowrap; font-size:11px; color:#e8dcc4; }
+.ech img { display:block; border-radius:50%; }
+.ech b { color:var(--gold, #e8c46a); font-weight:bold; }
+.ech .tg { font-style:normal; font-size:9.5px; padding:0 4px; border-radius:6px; background:#4a3a26; color:#f3e6c4; }
+.ech .tg.new { background:#c8402a; color:#fff3d8; font-weight:bold; }
+.ech .tg.boss { background:#7a1a1a; }
+.ech .tg.mag { background:#4a3a8a; }
+.ech .tg.fly { background:#2a5a7a; }
+.ech .tg.arm { background:#5a5a5a; }
+.ech .tg.fire { background:#8a4a1a; }
+.ech .tg.fast { background:#2a6a3a; }
+/* wave bubble: rows of chips for the next two waves (on parchment) */
+.h-tip .wtrow { display:flex; flex-wrap:wrap; align-items:center; gap:3px; margin:3px 0 2px; }
+.h-tip .wtrow.nx { opacity:.8; }
+.h-tip .wtn { font-weight:bold; color:#5a1a0a; margin-right:1px; }
+.h-tip .ech { background:#f8eed4; border-color:#a08050; color:#3a2612; }
+.h-tip .ech b { color:#8a2a10; }
+.h-tip { max-width:270px; }
+.h-tip .ech { font-size:10.5px; }
+.h-tip .ech .tg { font-size:9px; padding:0 3px; }
+.grl { color:#7a5a20; font-style:italic; }
+#overlay .grl { color:#e8c46a; }
+/* "Új ellenfél" card at the right edge (non-blocking, a click opens the encyclopedia) */
+#encCard { position:absolute; right:8px; top:150px; z-index:4; display:flex; align-items:center; gap:7px; max-width:250px; padding:5px 10px 5px 5px;
+  border-radius:12px; text-align:left; cursor:pointer; pointer-events:auto; font-family:Georgia, serif; color:#3a2612;
+  background:linear-gradient(180deg, #f3e6c4, #dcc595); border:2px solid #7a5222; box-shadow:0 4px 14px #000c;
+  opacity:0; transform:translateX(30px); transition:opacity .3s, transform .3s; visibility:hidden; }
+#encCard.show { opacity:1; transform:none; visibility:visible; }
+#encCard img { width:46px; height:46px; flex:none; }
+#encCard .ec-t { display:flex; flex-direction:column; font-size:11px; line-height:1.25; }
+#encCard .ec-t small { color:#a02a10; font-weight:bold; letter-spacing:.5px; text-transform:uppercase; font-size:10px; }
+#encCard .ec-t small img { width:13px; height:13px; vertical-align:-2px; }
+#encCard .ec-t b { color:#5a1a0a; font-size:13px; }
+#hHelpPanel tr.hot td { background:#ffe9a066; }
+/* group synergy badges under the relics */
+#hSyn { display:flex; gap:3px; flex-wrap:wrap; }
+#hSyn:empty { display:none; }
+#hSyn .syb { display:flex; align-items:center; gap:2px; padding:1px 6px 1px 2px; border-radius:11px; background:rgba(20,14,8,.78); border:1px solid #5a4630;
+  font:bold 12px Georgia, serif; color:#a89878; pointer-events:auto; cursor:help; filter:grayscale(.7); }
+#hSyn .syb.act { color:#f3d98a; border-color:#e8c46a; box-shadow:0 0 6px #e8c46a55; filter:none; }
+#hSyn .syb img { width:18px; height:18px; display:block; }
+@media (prefers-reduced-motion: reduce) { #encCard { transition:none; } }

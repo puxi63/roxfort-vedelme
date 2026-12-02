@@ -68,3 +68,104 @@ html.mobile #rotateMsg .rm-s { font-size:14px; color:#c8b898; }
 @media (prefers-reduced-motion: reduce) {
   html.mobile #rotateMsg .rm-phone, html.mobile #radial.open .rbtn.armed { animation:none; }
 }
+
+/* long-press bubble with the parchment markup of index.html */
+html.mobile #mTip b { color:#5a1a0a; } html.mobile #mTip .dt { color:#6a4a2a; font-style:italic; }
+html.mobile #mTip .k { color:#8a2a10; font-weight:bold; } html.mobile #mTip .st2 { color:#4a3420; font-size:12px; }
+
+/* compact overlay HUD (gutters too narrow to dock): smaller hero popover and bubble, so the map stays visible */
+html.mobile:not(.dock) #hPanel { left:120px; top:70px; width:250px; max-height:330px; font-size:12px; }
+html.mobile:not(.dock) #hPanel .hr { padding:4px 0; }
+html.mobile:not(.dock) #hPanel button.lp { width:30px; height:30px; font-size:17px; }
+html.mobile:not(.dock) .h-tip { font-size:12px; max-width:220px; }
+html.mobile .sb.wave { width:58px; height:58px; }
+
+/* ---------- Gutter dock (js/mobile.js adds html.dock in battle when the side strips are wide enough) ---------- */
+#mDockL, #mDockR { display:none; }
+html.dock #mDockL, html.dock #mDockR {
+  position:fixed; top:0; bottom:0; width:var(--gut, 110px); z-index:9; box-sizing:border-box;
+  display:flex; flex-direction:column; gap:6px; padding:6px 5px; overflow:hidden; font-family:Georgia, serif; color:var(--text);
+}
+html.dock #mDockL { left:0; background:linear-gradient(90deg, #0e0a06, #1a130c); border-right:1px solid #4a3a26; }
+html.dock #mDockR { right:0; background:linear-gradient(270deg, #0e0a06, #1a130c); border-left:1px solid #4a3a26; }
+html.dock.pm #mDockL, html.dock.pm #mDockR { visibility:hidden; }
+
+/* left: status capsules, hero portrait + ultimate, spells in two columns */
+html.dock #mDockL .h-tl { position:static; gap:4px; align-items:stretch; width:100%; }
+html.dock #mDockL .caps { flex-wrap:wrap; gap:3px; }
+html.dock #mDockL .cap { height:22px; font-size:13px; padding:0 6px 0 2px; flex:1 1 auto; justify-content:flex-start; }
+html.dock #mDockL .cap.sm { height:20px; font-size:11.5px; }
+html.dock #mDockL .cap .ci { width:17px; height:17px; }
+html.dock #mDockL .cap .lbl { display:none; }
+html.dock #mDockL #hRelics { flex-wrap:wrap; justify-content:center; }
+html.dock #mDockL .herow { gap:4px; justify-content:center; }
+html.dock #mDockL .hero { transform:scale(.82); margin:-5px -4px; }
+html.mobile.dock #mDockL .sb.ult { width:40px; height:40px; }
+html.dock #mDockL #hSpells { position:static; display:grid; grid-template-columns:repeat(2, 1fr); gap:10px 4px; justify-items:center; align-content:start;
+  padding-top:8px; flex:1; min-height:0; overflow-y:auto; overflow-x:hidden; scrollbar-width:thin; scrollbar-color:#6a5232 transparent; }
+html.mobile.dock #mDockL .sb { width:44px; height:44px; }
+html.mobile.dock #mDockL .sb.potion { width:38px; height:38px; }
+html.dock #mDockL .sb img.ic { width:28px; height:28px; }
+html.mobile .sb.wave .ic img { width:34px; height:34px; }
+
+/* right: round buttons, next wave + help, cancel, then the info panel (tower bubble or hero popover) */
+html.dock #mDockR .h-tr { position:static; flex-wrap:wrap; gap:4px; justify-content:center; }
+html.mobile.dock #mDockR .rb { width:31px; height:31px; font-size:13px; box-shadow:0 0 0 1.5px #2a1c0e, 0 2px 5px #000c; }
+html.dock #mDockR .rb img.ico { width:17px; height:17px; }
+html.dock #mDockR .h-br { position:static; justify-content:center; gap:10px; padding:2px 0 8px; }
+html.mobile.dock #mDockR .sb.wave { width:52px; height:52px; }
+html.mobile.dock #mCancel { position:static; transform:none; width:100%; height:32px; border-radius:16px; flex:none; flex-direction:row; gap:4px; font-size:11px; }
+html.mobile.dock #mCancel img { width:16px; height:16px; }
+#mDockInfo { flex:1; min-height:0; overflow-y:auto; overflow-x:hidden; display:flex; flex-direction:column; gap:4px; }
+html.dock #mDockInfo #hPanel { position:static; width:auto; max-height:none; overflow:visible; padding:3px 5px 4px; font-size:10px; }
+html.dock #mDockInfo #hPanel .ph { white-space:normal; font-size:11px; }
+html.dock #mDockInfo #hPanel .ph small { display:block; }
+html.dock #mDockInfo #hPanel .ps { display:none; } /* full stats: long press on the header */
+html.dock #mDockInfo #hPanel .hr { justify-content:space-between; padding:3px 0; }
+html.dock #mDockInfo #hPanel .hr .tx { display:none; } /* the icon names the skill; a long press shows name and details */
+html.dock #mDockInfo #hPanel button.lp { width:26px; height:26px; font-size:15px; }
+html.dock #mDockInfo #hPanel .hx { flex-direction:column; gap:2px; }
+html.dock #mDockInfo .h-tip { position:static; min-width:0; max-width:none; padding:3px 5px 4px; font-size:10.5px; line-height:1.2; }
+html.dock #mDockInfo .h-tip b { font-size:11px; }
+
+/* ---------- v1.4 (package A) ---------- */
+/* left-handed layout: the two dock gutters swap sides (buttons, next wave and the info panel on the left) */
+html.dock.lefthand #mDockL { left:auto; right:0; border-right:0; border-left:1px solid #4a3a26; background:linear-gradient(270deg, #0e0a06, #1a130c); }
+html.dock.lefthand #mDockR { right:auto; left:0; border-left:0; border-right:1px solid #4a3a26; background:linear-gradient(90deg, #0e0a06, #1a130c); }
+html.mobile.lefthand:not(.dock) #mCancel { right:auto; left:14px; }
+/* upgrade preview / meter lines in the long-press bubble and the docked info panel */
+html.mobile #mTip .pv { color:#2a4018; font-size:12px; } html.mobile #mTip .pv b { color:#14600e; }
+html.mobile #mTip .mt { color:#6a3a10; font-size:12px; }
+html.dock #mDockInfo .h-tip .pv, html.dock #mDockInfo .h-tip .mt { font-size:9.5px; }
+/* larger text */
+html.mobile.bigtext #mTip { font-size:15px; max-width:300px; }
+html.bigtext.dock #mDockInfo .h-tip { font-size:12.5px; }
+html.bigtext.dock #mDockInfo .h-tip b { font-size:13px; }
+html.bigtext.dock #mDockInfo .h-tip .st2, html.bigtext.dock #mDockInfo .h-tip .pv, html.bigtext.dock #mDockInfo .h-tip .mt { font-size:11.5px; }
+html.bigtext.dock #mDockInfo #hPanel { font-size:12px; }
+/* defeat / victory panels: tighter on a phone, the screen scrolls */
+html.mobile .defeat { font-size:12.5px; padding:6px 9px; }
+html.mobile .df-lk img { width:26px; height:26px; }
+html.mobile .hz img { width:24px; height:24px; }
+/* v1.4: four ring buttons in the docked gutter wrap to two rows; the "0,5×" label must not spill out of its ring */
+html.mobile.dock #mDockR #hSpeed { width:auto; min-width:31px; padding:0 4px; border-radius:16px; font-size:11.5px; letter-spacing:-.2px; }
+
+/* ---------- v1.4 (package C) ---------- */
+/* map nodes: compact cards; the first tap opens the details (trick, threats, reward), the second one chooses */
+html.mobile #overlay .opt.nodex { width:196px; min-height:0; padding-bottom:8px; align-self:flex-start; }
+html.mobile #overlay .opt.nodex.armed { padding-bottom:24px; }
+html.mobile #overlay .opt.nodex .ic { width:150px; height:84px; margin:10px auto 5px; }
+html.mobile #overlay .opt.nodex .ic img.mthumb { width:150px !important; height:84px !important; }
+html.mobile #overlay .opt.nodex .nm { font-size:14px; margin:0 8px 2px; }
+html.mobile #overlay .opt.nodex .nx-gim, html.mobile #overlay .opt.nodex .nx-thr, html.mobile #overlay .opt.nodex .nx-rw { display:none; }
+html.mobile #overlay .opt.nodex.armed { border-color:#fff3c0; box-shadow:0 0 0 2px #2a1c0e, 0 0 16px #ffd760; transform:translateY(-4px); }
+html.mobile #overlay .opt.nodex.armed .nx-gim, html.mobile #overlay .opt.nodex.armed .nx-rw { display:block; }
+html.mobile #overlay .opt.nodex.armed .nx-thr { display:flex; }
+html.mobile #overlay .opt.nodex.armed::after { content:'Koppints újra'; inset:auto 0 0 0; transform:none; background:#f3e6c4; color:#2a1a0a; font:bold 11px Georgia, serif; padding:2px 0; }
+html.mobile #overlay .opt.nodex::after { transition:none; }
+/* new-enemy card: smaller, out of the way of the map */
+html.mobile #encCard { top:66px; max-width:240px; min-width:200px; }
+html.mobile #encCard img { width:38px; height:38px; }
+html.dock #mDockL #hSyn { justify-content:center; }
+html.dock #mDockL #hSyn .syb { font-size:11px; padding:0 4px 0 1px; }
+html.dock #mDockL #hSyn .syb img { width:15px; height:15px; }

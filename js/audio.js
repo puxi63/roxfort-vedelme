@@ -360,6 +360,36 @@ const AUDIO = (() => {
       ['D3', 'Eb3', 'A3'].forEach(n => osc('sawtooth', hz(n), t + 0.1, 1.4, 0.04, d, { filter:'lowpass', ff:600, ff2:1400, a:0.3 }));
     },
     eliteIntro: (t, d) => { osc('sine', 60, t, 0.9, 0.35, d, { f2:34 }); osc('sawtooth', hz('D3'), t, 0.8, 0.04, d, { filter:'lowpass', ff:700, a:0.2 }); },
+    // v1.4 (SPEC-v14.md): telegraphs, parry, boss phases, early wave call, group synergies, new enemy card
+    telegraph: (t, d) => { // a short rising warning: a filtered saw sweep under two quick ticks
+      osc('sawtooth', 330, t, 0.42, 0.07, d, { f2:990, filter:'bandpass', ff:900, ff2:2600, q:3, a:0.04 });
+      osc('sine', hz('A5'), t + 0.02, 0.07, 0.05, d); osc('sine', hz('E6'), t + 0.2, 0.09, 0.05, d);
+    },
+    parry: (t, d) => { // Protego blocks a curse: a bright shield chime over a dull deflected thud
+      noise(t, 0.05, 0.16, d, { filter:'highpass', f:2600 });
+      bell([1319, 1976, 2637, 3951], t, 0.7, 0.07, d);
+      osc('sine', 180, t, 0.18, 0.12, d, { f2:90 });
+      osc('triangle', 2093, t + 0.04, 0.35, 0.03, d, { f2:2793 });
+    },
+    phase: (t, d) => { // boss phase change: a heavy boom, a dissonant brass stab and a low rising swell
+      osc('sine', 52, t, 1.3, 0.5, d, { f2:28 }); noise(t, 0.9, 0.22, d, { filter:'lowpass', f:600, f2:90 });
+      brass(hz('D3'), t + 0.04, 0.5, 0.09, d); brass(hz('Ab3'), t + 0.04, 0.5, 0.07, d);
+      osc('sawtooth', hz('D2'), t + 0.2, 1.1, 0.06, d, { f2:hz('A2'), filter:'lowpass', ff:400, ff2:1500, a:0.4 });
+      timpani(hz('D2'), t + 0.55, 0.3, d);
+    },
+    earlyCall: (t, d) => { // wave called early: a quick bugle pair and a coin glint
+      brass(hz('G4'), t, 0.14, 0.08, d); brass(hz('D5'), t + 0.12, 0.3, 0.09, d);
+      osc('sine', 2093, t + 0.14, 0.18, 0.04, d); osc('sine', 3136, t + 0.18, 0.2, 0.03, d);
+    },
+    synergy: (t, d) => { // a group becomes active: a warm rising triad and a shimmer
+      ['C5', 'E5', 'G5', 'C6'].forEach((n, i) => celesta(hz(n), t + i * 0.07, 0.6, 0.04, d));
+      osc('triangle', hz('C4'), t, 0.6, 0.05, d, { a:0.05 });
+      noise(t + 0.2, 0.5, 0.03, d, { filter:'highpass', f:5000, a:0.1 });
+    },
+    newEnemy: (t, d) => { // soft chime
+      osc('sine', hz('E5'), t, 0.5, 0.045, d); osc('sine', hz('B5'), t + 0.09, 0.6, 0.04, d);
+      osc('sine', hz('E6'), t + 0.09, 0.3, 0.012, d);
+    },
   };
   // Minimum gap between two plays of the same sound (prevents a wall of noise with many towers)
   const LIMIT = { knife:0.05, bow:0.08, hareChime:0.6, slash:0.06, coin:0.05, hit:0.03, charm:0.05, stupor:0.04, clang:0.25, stomp:0.15, stompSmall:0.2, whoosh:0.15, rise:0.3, domeHit:0.3, crit:0.1, growl:0.08, squish:0.06, poof:0.06,
@@ -371,11 +401,13 @@ const AUDIO = (() => {
     abMotor:0.8, abMarch:0.6, abTeacup:0.3, abBoulder:0.3, abBoulderHit:0.2, abTree:0.4, abGoats:0.6, abBigPatronus:0.6, abRally:0.5, abSnakeSlay:0.3,
     abHares:0.4, abRoar:0.6, abLynx:0.3, abStorm:0.6, abThunder:0.08, abDuel:0.3, abSoap:0.5, abGust:0.4, abFury:0.4, abStars:0.4, abStarHit:0.12,
     abArrows:0.5, abElves:0.5, abElfPop:0.15, bossIntro:1, eliteIntro:1,
-    heroBolt:0.15, heroHit:0.12, heroMove:0.15, heroSelect:0.15, heroLevel:0.5, heroDie:1, heroRespawn:1, confringo:0.3, arresto:0.5, incarcerous:0.5, daCall:0.5, skull:0.3, word:0.2, pause:0.1 };
+    heroBolt:0.15, heroHit:0.12, heroMove:0.15, heroSelect:0.15, heroLevel:0.5, heroDie:1, heroRespawn:1, confringo:0.3, arresto:0.5, incarcerous:0.5, daCall:0.5, skull:0.3, word:0.2, pause:0.1,
+    telegraph:0.25, parry:0.2, phase:1, earlyCall:0.4, synergy:0.5, newEnemy:0.6 };
   const WET = { patronus:0.6, upgrade:0.4, castle:0.5, domeHit:0.7, owl:0.8, horn:0.45, bossHorn:0.5, win:0.4, cackle:0.35, bigBang:0.4, bang:0.25, icy:0.5, mandrake:0.3, clank:0.3,
     howl:0.75, avada:0.5, hiss:0.2, goat:0.5, protego:0.6, bombarda:0.4,
     masterUp:0.5, abBuy:0.4, abStag:0.5, abGuard:0.6, abTriple:0.6, abBigPatronus:0.7, abHares:0.5, abScream:0.4, abRoar:0.4, abStorm:0.5, abThunder:0.4,
-    abSnakeSlay:0.4, abTeacup:0.4, bossIntro:0.6, eliteIntro:0.5, abRally:0.4, heroLevel:0.5, heroRespawn:0.6, confringo:0.4, arresto:0.6, daCall:0.45 };
+    abSnakeSlay:0.4, abTeacup:0.4, bossIntro:0.6, eliteIntro:0.5, abRally:0.4, heroLevel:0.5, heroRespawn:0.6, confringo:0.4, arresto:0.6, daCall:0.45,
+    parry:0.5, phase:0.6, synergy:0.5, newEnemy:0.5, earlyCall:0.3 };
 
   function sfx(name, o) {
     o = o || {};

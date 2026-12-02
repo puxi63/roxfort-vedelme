@@ -20,6 +20,60 @@ const MOBILE = (() => {
 })();
 if (MOBILE) document.documentElement.classList.add('mobile');
 
+/*
+ * Gutter docking (phone, battle only). A landscape phone is height-limited, so the scaled game leaves free strips
+ * left and right of the battlefield (812x375 -> about 114 px each). When they are at least DOCK_MIN wide, the HUD
+ * moves into them so nothing covers the map: status, hero and spells on the left; buttons, the next-wave button and
+ * the info panel (tower bubble / hero popover) on the right. Narrower gutters keep the compact overlay HUD.
+ * index.html calls mobileDock() from fitApp() (mode change, resize); hudCovers() asks mobileDockPredict().
+ */
+const DOCK_MIN = 96;
+function mobileGutter() {
+  const vv = window.visualViewport, vw = vv ? Math.min(innerWidth, vv.width * vv.scale) : innerWidth, vh = vv ? Math.min(innerHeight, vv.height * vv.scale) : innerHeight;
+  const z = Math.min(1, (vw - 4) / 964, (vh - 8) / 606);
+  return (vw - 960 * z) / 2;
+}
+function mobileDockPredict() { return MOBILE && mobileGutter() >= DOCK_MIN; }
+const mobileDock = (() => {
+  let docked = false;
+  const moved = []; // [element, placeholder comment]
+  const box = (id, parent) => {
+    let el = document.getElementById(id);
+    if (!el) { el = document.createElement('div'); el.id = id; }
+    (parent || document.body).appendChild(el);
+    return el;
+  };
+  const move = (el, to) => {
+    if (!el || !el.parentNode) return;
+    const ph = document.createComment('dock');
+    el.parentNode.insertBefore(ph, el);
+    to.appendChild(el);
+    moved.push([el, ph]);
+  };
+  return function () {
+    if (!MOBILE) return;
+    const app = document.getElementById('app'); if (!app) return;
+    const gut = mobileGutter(), want = app.classList.contains('battle') && gut >= DOCK_MIN;
+    document.documentElement.style.setProperty('--gut', Math.floor(gut) + 'px');
+    if (want === docked) return;
+    docked = want;
+    document.documentElement.classList.toggle('dock', want);
+    if (want) {
+      const L = box('mDockL'), R = box('mDockR');
+      move(document.querySelector('#hud .h-tl'), L);
+      move(document.getElementById('hSpells'), L);
+      move(document.querySelector('#hud .h-tr'), R);
+      move(document.querySelector('#hud .h-br'), R);
+      move(document.getElementById('mCancel'), R);
+      const info = box('mDockInfo', R);
+      move(document.getElementById('hPanel'), info);
+      move(document.getElementById('rtip'), info);
+    } else {
+      while (moved.length) { const [el, ph] = moved.pop(); if (ph.parentNode) ph.parentNode.replaceChild(el, ph); }
+    }
+  };
+})();
+
 (() => {
   if (!MOBILE) return;
   const $ = id => document.getElementById(id);
@@ -102,8 +156,8 @@ if (MOBILE) document.documentElement.classList.add('mobile');
     toast.id = 'mTip';
     document.body.appendChild(toast);
     let lpTimer = 0, lpFired = false, lpStart = null, toastTimer = 0;
-    function showToast(text, x, y) {
-      toast.textContent = text;
+    function showToast(text, x, y, html) {
+      if (html) toast.innerHTML = html; else toast.textContent = text;
       toast.classList.add('show');
       const w = toast.offsetWidth, h = toast.offsetHeight;
       toast.style.left = Math.max(8, Math.min(innerWidth - w - 8, x - w / 2)) + 'px';
@@ -112,10 +166,18 @@ if (MOBILE) document.documentElement.classList.add('mobile');
     }
     window.addEventListener('pointerdown', ev => {
       lpFired = false; clearTimeout(lpTimer);
-      const el = ev.target.closest && ev.target.closest('[title]');
-      if (!el || !el.getAttribute('title')) return;
+      // [data-tip]: the parchment text of index.html (spells, hero popover rows, the next-wave button, ...)
+      const el = ev.target.closest && ev.target.closest('[title],[data-tip]');
+      if (!el) return;
+      const title = el.getAttribute('title');
+      const tipKey = !title && el.dataset.tip;
+      if (!title && !tipKey) return;
       lpStart = { x:ev.clientX, y:ev.clientY };
-      lpTimer = setTimeout(() => { lpFired = true; showToast(el.getAttribute('title'), lpStart.x, lpStart.y); }, 450);
+      lpTimer = setTimeout(() => {
+        let html = '';
+        if (tipKey) { try { html = typeof tipHtml === 'function' ? tipHtml(tipKey) : ''; } catch (e) { html = ''; } if (!html) return; }
+        lpFired = true; showToast(title, lpStart.x, lpStart.y, html);
+      }, 450);
     }, { passive:true, capture:true });
     window.addEventListener('pointermove', ev => {
       if (lpStart && Math.hypot(ev.clientX - lpStart.x, ev.clientY - lpStart.y) > 12) clearTimeout(lpTimer);
@@ -134,11 +196,17 @@ if (MOBILE) document.documentElement.classList.add('mobile');
     document.body.appendChild(cancel);
 
     const ovEl = $('overlay');
+    const portrait = matchMedia('(orientation: portrait)');
     setInterval(() => {
+      // turned to portrait mid-battle: the rotate screen hides the map, so the battle pauses (pause menu on return)
+      if (portrait.matches && typeof B !== 'undefined' && B && !B.over && !B.paused && typeof openPause === 'function') openPause();
       const busy = typeof B !== 'undefined' && B && !B.over && ovEl && ovEl.classList.contains('hidden') &&
         !!(B.sel || B.casting || B.heroSel || B.selTower || B.radial);
       cancel.classList.toggle('show', busy);
+      const pm = document.getElementById('pmenu');
+      document.documentElement.classList.toggle('pm', !!(pm && !pm.classList.contains('hidden'))); // hide the docked HUD under the pause menu
       if (!(B && (B.radial || B.selTower))) armed = null;
+      if (!armed && B && B.rangePrev) B.rangePrev = null; // the next-level range ring only while the upgrade button is armed
       markArmed();
     }, 150);
   }

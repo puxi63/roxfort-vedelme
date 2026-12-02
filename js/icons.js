@@ -1010,6 +1010,104 @@ const ICON = (() => {
     S('M36 56Q60 40 58 22Q56 8 44 8Q36 8 34 16L30 28L38 36L32 46Z', vg(8, 58, '#ff8a8a', '#c02a3a', '#6a0a1a'), 2);
   };
 
+  /* ---------- v1.3 enemies (keys match the ENEMIES icon fields) ---------- */
+  D.snatcher = () => { // a scruffy Snatcher with a loot sack and a red scarf
+    S('M40 30Q56 28 58 42Q60 56 46 58Q36 58 34 48Q32 36 40 30Z', vg(28, 58, '#b89a60', '#7a6440', '#4a3a22'), 2);
+    O(46, 32, 2.4, '#f0c850', 1.2);
+    S('M10 62Q12 44 26 40Q40 42 42 62Z', vg(40, 62, '#7a6040', '#4a3a28'), 2);
+    O(26, 28, 12, vg(16, 40, '#f0c8a0', '#c8946a'), 2);
+    S('M14 26Q12 12 26 12Q40 12 39 24Q36 18 30 19Q24 15 20 20Q16 20 14 26Z', '#2a1e14', 1.6);
+    S('M17 32Q26 42 36 32Q34 40 26 41Q18 40 17 32Z', 'rgba(70,45,30,.55)', 0);
+    E(22, 28, 1.6, 2, 0, INK, 0); E(31, 28, 1.6, 2, 0, INK, 0);
+    S('M14 40Q26 46 38 40L40 46Q26 52 12 46Z', '#9a2a1e', 1.6);
+    S('M14 44L4 52L8 56L18 48Z', '#9a2a1e', 1.4);
+  };
+  D.redcap = () => { // a squat Red Cap goblin in its blood-red cap
+    S('M18 30Q14 6 34 6Q46 8 52 20L58 14L56 30Q46 26 34 28Q24 28 18 30Z', vg(4, 30, '#ff5a50', '#b0141c', '#6a0a10'), 2);
+    O(57, 13, 3.4, '#7a0c12', 1.4);
+    HL(30, 14, 6, 2.4, -0.3, 0.45);
+    S('M14 36Q14 26 32 26Q50 26 50 36Q50 54 32 56Q14 54 14 36Z', vg(26, 56, '#a8b490', '#6e7a5a', '#4a5440'), 2);
+    S('M14 34L4 28L12 40Z M50 34L60 28L52 40Z', '#7e8a6a', 1.4);
+    S('M30 38Q34 46 42 46Q36 50 30 46Z', '#5e6a4c', 1.4);
+    O(24, 36, 2.6, '#ffdd40', 0.8); O(40, 36, 2.6, '#ffdd40', 0.8);
+    O(24.6, 36, 1.1, INK, 0); O(40.6, 36, 1.1, INK, 0);
+    S('M22 50Q32 54 42 50L40 52Q32 56 24 52Z', '#2a1a10', 1);
+    S('M26 50L28 54L30 50Z M36 50L38 54L40 50Z', '#f0e8d0', 0);
+  };
+  D.pixie = () => { // an electric-blue Cornish pixie on buzzing wings
+    G(32, 34, 30, 'rgba(90,170,255,1)', 0.8);
+    E(16, 22, 13, 7, -0.6, 'rgba(210,235,255,.55)', 1.4, '#9ac8f0'); E(48, 22, 13, 7, 0.6, 'rgba(210,235,255,.55)', 1.4, '#9ac8f0');
+    S('M20 40Q18 30 32 28Q46 30 44 40Q44 56 32 58Q20 56 20 40Z', vg(28, 58, '#5aa8ff', '#2a6ad8', '#163c90'), 2);
+    O(32, 22, 11, vg(11, 33, '#7ac0ff', '#2a7ae0'), 2);
+    S('M22 18L8 6L20 26Z M42 18L56 6L44 26Z', vg(6, 26, '#7ac0ff', '#2a6ad8'), 1.6);
+    O(27, 20, 2.2, '#ffe860', 0.8); O(37, 20, 2.2, '#ffe860', 0.8);
+    S('M24 26Q32 33 40 26Q36 30 32 30Q28 30 24 26Z', '#ffffff', 1);
+    L('M20 44L10 36M44 44L54 36', '#2a6ad8', 3.4);
+  };
+  D.skrewt = () => { // a Blast-Ended Skrewt: armoured, many-legged, a sting and a sparking tail
+    G(10, 40, 16, 'rgba(255,150,40,1)', 0.9);
+    L('M14 52L10 60M22 52L20 60M30 52L30 60M38 52L40 60M46 52L50 60', '#4a4436', 3.2);
+    for (let i = 0; i < 5; i++) E(16 + i * 8.5, 42 - Math.sin(i / 4 * Math.PI) * 4, 7, 10 + Math.sin(i / 4 * Math.PI) * 3, 0, vg(28, 54, '#e8e0cc', '#b8ae98', '#7a7262'), 1.8);
+    HL(30, 32, 10, 2.4, 0, 0.5);
+    L('M16 34Q6 12 26 8', INK, 6); L('M16 34Q6 12 26 8', '#c8bea8', 3.4);
+    S('M24 4L34 8L25 12Z', '#5a4a3a', 1.4);
+    L('M56 40L62 34M56 44L62 46', '#8a8270', 2);
+    S('M2 34L10 40L2 46L6 40Z', '#ffcf50', 1, '#c06010');
+    sparkle(4, 30, 3.2, '#fff0a0'); sparkle(6, 50, 2.6, '#ffb040');
+  };
+  D.boggart = () => { // a Boggart: a shapeless shadow, half stony and half violet ghost
+    S(blobP(32, 54, 18, 2.4, 6, 0.4, 0.4), 'rgba(40,34,48,.9)', 1.6);
+    S('M14 56Q10 30 20 16Q32 2 44 16Q54 30 50 56Z', vg(4, 56, '#6a6058', '#3a342e', '#1e1a18'), 2);
+    c.save(); c.clip(P('M32 4L64 4L64 64L32 64Z')); S('M14 56Q10 30 20 16Q32 2 44 16Q54 30 50 56Z', vg(4, 56, 'rgba(190,160,255,.95)', 'rgba(110,70,200,.9)', 'rgba(50,20,110,.9)'), 0); c.restore();
+    S('M14 56Q10 30 20 16Q32 2 44 16Q54 30 50 56Z', null, 2);
+    L('M20 28L28 32L24 40M22 46L30 44', 'rgba(20,16,14,.8)', 1.6);
+    sparkle(42, 30, 3, '#f0e8ff'); sparkle(46, 44, 2.2, '#f0e8ff');
+    O(26, 22, 2.6, '#ffb040', 0.8); O(38, 22, 2.6, '#b8e0ff', 0.8);
+    G(26, 22, 8, 'rgba(255,170,60,1)', 0.8); G(38, 22, 8, 'rgba(160,210,255,1)', 0.8);
+  };
+  D.hinkypunk = () => { // a one-legged Hinkypunk wisp with its lantern
+    G(48, 30, 20, 'rgba(190,240,170,1)', 0.95);
+    L('M26 44L27 60', '#8a96a8', 3); E(29, 60, 4, 2, 0, '#6a7486', 1.2);
+    S('M16 44Q10 24 22 12Q34 4 38 18Q42 32 36 44Q26 50 16 44Z', vg(6, 48, 'rgba(225,235,250,.95)', 'rgba(160,175,200,.9)'), 2);
+    O(24, 20, 2.2, '#1a2030', 0); O(32, 20, 2.2, '#1a2030', 0);
+    L('M34 30L46 18', '#5a4a36', 2.6);
+    L('M46 18V22', '#3a3026', 1.4);
+    S(rrP(40, 22, 12, 14, 2), vg(22, 36, '#fff6c0', '#d8f0a0'), 1.8);
+    L('M40 24H52M40 34H52', '#2a241c', 2);
+  };
+  D.grindylow = () => { // a pale green Grindylow with little horns and long fingers
+    S('M14 30Q14 12 32 12Q50 12 50 30Q50 46 32 48Q14 46 14 30Z', vg(12, 48, '#a8d0a0', '#7aa078', '#4e7454'), 2);
+    S('M20 16L14 2L26 12Z M44 16L50 2L38 12Z', vg(2, 16, '#f0e8d0', '#c8c0a0'), 1.6);
+    O(24, 26, 3.4, '#ffee80', 1); O(40, 26, 3.4, '#ffee80', 1);
+    S('M23.4 23V29H24.6V23Z M39.4 23V29H40.6V23Z', INK, 0);
+    S('M20 36Q32 44 44 36Q40 44 32 44Q24 44 20 36Z', '#1a2a1a', 1.2);
+    S('M23 37L25 41L27 38Z M29 39L31 43L33 39Z M37 37L39 41L41 38Z', '#9ad060', 0);
+    L('M14 40Q6 46 4 58M4 58L2 62M4 58L6 62M50 40Q58 46 60 58M60 58L58 62M60 58L62 62', '#7aa078', 2.6);
+    O(52, 18, 1.6, 'rgba(180,220,255,.9)', 0);
+  };
+  D.dolohov = () => { // Antonin Dolohov: long pale face, black robes, purple curse at the wand
+    G(52, 14, 16, 'rgba(190,80,255,1)', 1);
+    S('M8 62Q10 42 32 40Q54 42 56 62Z', vg(40, 62, '#2a2632', '#0c0a10'), 2);
+    L('M30 42L32 62', '#8a8a96', 1.6);
+    E(30, 24, 10, 15, 0, vg(9, 39, '#f2ece2', '#c8bfb2'), 2);
+    S('M19 20Q18 6 30 6Q42 6 41 20Q38 12 30 12Q22 12 19 20Z', '#1a1414', 1.6);
+    E(26, 24, 1.8, 1.4, 0, INK, 0); E(34, 24, 1.8, 1.4, 0, INK, 0);
+    L('M25 33Q30 31 35 34', '#6a5a52', 1.4);
+    L('M44 46L52 14', '#2a1a10', 2.6);
+    sparkle(52, 14, 6, '#f0d8ff');
+  };
+  D.basilisk = () => { // the Basilisk: an emerald serpent head with a scarlet crest and yellow eyes
+    G(40, 26, 22, 'rgba(255,230,60,1)', 0.7);
+    const body = 'M4 60Q6 46 20 46Q34 46 34 38';
+    L(body, INK, 15); L(body, vg(30, 60, '#4ac06a', '#1e6a32', '#0c3a1a'), 11);
+    S('M16 18L8 2L20 12L22 0L26 12L32 2L30 16Z', vg(0, 18, '#ff4a40', '#b01818'), 1.6);
+    S('M14 28Q14 14 32 14Q52 14 60 26Q58 34 46 36Q28 40 18 36Q14 34 14 28Z', vg(14, 38, '#4ac06a', '#1e6a32'), 2);
+    S('M26 32Q42 38 58 28Q52 38 40 38Q30 38 26 32Z', '#0a1a0e', 1.2);
+    S('M44 32L46 40L48 32Z M52 30L53.6 36L55 30Z', '#f0ead0', 0.8);
+    E(40, 23, 4.2, 3, 0, '#ffe23a', 1.2); S('M39.4 20.4V25.6H40.6V20.4Z', INK, 0);
+    HL(28, 18, 6, 2, -0.2, 0.4);
+  };
+
   /* ================= emoji -> icon names ================= */
   // Keys are written as escapes so the source itself contains no emoji characters.
   const EMOJI = {
@@ -1040,6 +1138,76 @@ const ICON = (() => {
   D.blood = () => {
     S('M32 4Q52 32 50 42Q48 58 32 58Q16 58 14 42Q12 32 32 4Z', vg(4, 58, '#ff7a7a', '#c01a2a', '#6a0a14'), 2.2);
     HL(25, 40, 3, 8, 0.3, 0.55);
+  };
+
+  /* ---------- v1.4: synergy groups and battle report glyphs (SPEC-v14.md) ---------- */
+  /** Runs fn with the art layer scaled by k around (cx, cy) (the glow layer is not scaled). */
+  function Z(cx, cy, k, fn) { c.save(); c.translate(cx, cy); c.scale(k, k); c.translate(-cx, -cy); fn(); c.restore(); }
+  D.grp_weasley = () => { // a hand-knitted Weasley jumper with a big "W"
+    const body = 'M20 8Q32 14 44 8L58 16L62 34L52 36L50 28V58H14V28L12 36L2 34L6 16Z';
+    S(body, vg(8, 58, '#c8323a', '#8a1a22', '#5a0e14'), 2.2);
+    c.save(); c.clip(P(body));
+    for (let y = 14; y < 58; y += 5) L(`M0 ${y}Q8 ${y + 2} 16 ${y}T32 ${y}T48 ${y}T64 ${y}`, 'rgba(0,0,0,.16)', 1.2); // knit rows
+    c.restore();
+    L('M15 54H49', '#6a1018', 4); L('M3 31L11 33M61 31L53 33', '#6a1018', 3.5); // ribbed hem and cuffs
+    S('M20 8Q32 16 44 8Q40 14 32 14Q24 14 20 8Z', '#6a1018', 1.4); // neckband
+    S('M17 22L23 22L27 36L31 24H33L37 36L41 22H47L40 44H35L32 34L29 44H24Z', vg(22, 44, '#fff0b0', '#f0c850', '#b8861e'), 1.6);
+    HL(18, 18, 4, 2, -0.4, 0.35);
+  };
+  D.grp_teachers = () => { // a Hogwarts professor's pointed hat and a wand
+    G(52, 44, 14, 'rgba(255,240,180,1)', 0.7);
+    S('M8 46Q32 54 56 46Q60 42 52 40Q32 46 12 40Q4 42 8 46Z', vg(38, 52, '#2e5a3a', '#14301e'), 2);
+    S('M14 41Q22 30 26 16Q28 6 40 4Q34 10 36 20Q40 32 50 41Q32 46 14 41Z', vg(4, 44, '#3e7a4c', '#1e4a2a', '#0e2a16'), 2);
+    S('M16 38Q32 43 48 38L49 41Q32 46 15 41Z', '#c8a040', 1.2); // hat band
+    L('M30 14Q32 24 30 34', 'rgba(255,255,255,.18)', 2.4);
+    R(46, 50, -0.5, () => { S('M30 49H58L60 51.5L58 54H30Z', vg(48, 54, '#c08a50', '#6a4020'), 1.4); S(rrP(28, 48, 9, 7, 2), '#4a2a10', 1.2); });
+    sparkle(56, 40, 7, '#fffbe0');
+  };
+  D.grp_order = () => { // the Order of the Phoenix: the phoenix on a dark red medallion
+    O(32, 33, 28, rg(32, 33, 30, '#7a2018', '#4a0e0c', '#24060a'), 2.2);
+    O(32, 33, 24.5, null, 1.6, 'rgba(240,200,80,.9)');
+    Z(32, 34, 0.82, D.phoenix);
+  };
+  D.grp_da = () => { // Dumbledore's Army: the enchanted fake Galleon, warm and glowing at its edge
+    G(32, 32, 32, 'rgba(255,190,80,1)', 0.85);
+    coin(32, 31, 26);
+    for (let i = 0; i < 16; i++) { const a = i / 16 * TAU, r0 = 21.5, r1 = 24.5; L(`M${32 + Math.cos(a) * r0} ${31 + Math.sin(a) * r0}L${32 + Math.cos(a) * r1} ${31 + Math.sin(a) * r1}`, 'rgba(255,250,210,.95)', 1.6); }
+    text('DS', 32, 32, 18, '#7a5010');
+    HL(22, 19, 6, 3, -0.6, 0.6);
+    sparkle(54, 9, 7, '#fffbe0'); sparkle(9, 50, 5, '#fff2c0');
+  };
+  D.grp_creatures = () => { // the creatures of Hogwarts: a hippogriff head before a centaur's bow
+    L('M14 4Q2 32 14 60', vg(4, 60, '#c89a60', '#6a4020'), 4.5); L('M14 4V60', '#efe4cf', 1.2);
+    Z(36, 34, 0.86, D.hippogriff);
+    S('M10 34L22 30L22 38Z', '#d0c8b0', 1.2); L('M6 34H24', '#8a5a2a', 2);
+  };
+  D.leak = () => { // an enemy slipping past an open gate
+    S(rrP(4, 14, 10, 46, 2), vg(14, 60, '#a8a090', '#6a6458'), 2); S(rrP(2, 10, 14, 7, 2), '#c8c0b0', 1.6);
+    S(rrP(50, 14, 10, 46, 2), vg(14, 60, '#a8a090', '#6a6458'), 2); S(rrP(48, 10, 14, 7, 2), '#c8c0b0', 1.6);
+    L('M14 22L24 28M14 52L24 50M24 28V50M19 25V51', '#3a3440', 2.6); // the gate leaf swung open
+    S('M30 58Q28 40 34 30Q36 22 42 22Q48 24 48 32Q52 44 50 58Z', vg(22, 58, '#3a3448', '#14101c'), 2); // hooded figure
+    E(41, 30, 3.5, 2.5, 0, '#0a0810', 0); O(39.5, 30, 1, '#ff5a3a', 0); O(43, 30, 1, '#ff5a3a', 0);
+    S('M34 6H52V0L64 10L52 20V14H34Z', vg(0, 20, '#ff9a8a', '#e04a3a', '#9a1a12'), 1.8); // the way it went
+  };
+  D.meter = () => { // a damage gauge: a dial with a red-gold scale and a needle
+    S('M4 46A28 28 0 0 1 60 46Z', vg(18, 46, '#3a3048', '#1a1426'), 2);
+    c.lineCap = 'butt';
+    const seg = [['#58c050', Math.PI, Math.PI * 1.33], ['#f0c850', Math.PI * 1.33, Math.PI * 1.67], ['#e04a3a', Math.PI * 1.67, TAU]];
+    for (const [col, a0, a1] of seg) { c.strokeStyle = col; c.lineWidth = 6; c.beginPath(); c.arc(32, 46, 22, a0 + 0.04, a1 - 0.04); c.stroke(); }
+    for (let i = 0; i <= 6; i++) { const a = Math.PI + i * Math.PI / 6; L(`M${32 + Math.cos(a) * 14} ${46 + Math.sin(a) * 14}L${32 + Math.cos(a) * 17} ${46 + Math.sin(a) * 17}`, '#efe4cf', 1.4); }
+    const na = Math.PI * 1.78;
+    L(`M32 46L${32 + Math.cos(na) * 24} ${46 + Math.sin(na) * 24}`, INK, 5); L(`M32 46L${32 + Math.cos(na) * 24} ${46 + Math.sin(na) * 24}`, '#fff4c0', 2.4);
+    O(32, 46, 5, GOLD(), 1.6);
+    S(rrP(10, 50, 44, 8, 3), vg(50, 58, '#f0c850', '#a8761c'), 1.6);
+  };
+  D.newmark = () => { // an "ÚJ" ribbon badge
+    S('M2 22H14L10 32L14 42H2Z', '#8a1a22', 1.6); S('M62 22H50L54 32L50 42H62Z', '#8a1a22', 1.6); // ribbon tails
+    S(rrP(8, 16, 48, 32, 5), vg(16, 48, '#ff6a5a', '#d02a2a', '#8a1018'), 2.2);
+    L('M12 20H52', 'rgba(255,255,255,.35)', 1.6);
+    c.save(); c.font = 'bold 25px Georgia, serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.lineWidth = 3; c.strokeStyle = '#5a0a10'; c.lineJoin = 'round'; c.strokeText('ÚJ', 32, 34); c.fillStyle = '#fff6dc'; c.fillText('ÚJ', 32, 34);
+    c.restore();
+    sparkle(55, 12, 6, '#fffbe0');
   };
 
   /* ================= rendering and caches ================= */

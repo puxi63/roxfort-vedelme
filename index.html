@@ -47,9 +47,9 @@
   #info .abbtn .abr { display:flex; gap:6px; align-items:center; color:var(--gold); }
   #info .abbtn .pips i { display:inline-block; width:8px; height:8px; margin-right:2px; border-radius:50%; border:1px solid var(--ac); background:#1a140d; }
   #info .abbtn .pips i.on { background:var(--ac); box-shadow:0 0 4px var(--ac); }
-  #overlay { position:absolute; inset:0; background:rgba(12,9,6,.93); display:flex; align-items:center; justify-content:center; border-radius:8px; z-index:5; overflow:auto; }
+  #overlay { position:absolute; inset:0; background:rgba(12,9,6,.93); display:flex; border-radius:8px; z-index:5; overflow:auto; }
   #overlay.hidden { display:none; }
-  .scr { max-width:820px; padding:24px; text-align:center; position:relative; z-index:1; }
+  .scr { max-width:820px; padding:24px; text-align:center; position:relative; z-index:1; margin:auto; } /* margin:auto centres, yet a tall screen still scrolls from its top */
   .menubg { position:absolute; inset:0; overflow:hidden; z-index:0; border-radius:8px; }
   .menubg canvas { height:100% !important; object-fit:cover; }
   .menubg.dim canvas { opacity:.28; filter:blur(1.5px); }
@@ -164,19 +164,24 @@
   @keyframes spp { 50% { box-shadow:0 0 10px #9fe0ff; } }
   .sb.ult { width:44px; height:44px; border-color:#cfe6ff; box-shadow:0 0 0 2px #2a1c0e, 0 0 0 4px #4a6a8a, 0 4px 10px #000d, inset 0 0 8px #000; }
   .sb.ult img { width:30px; height:30px; display:block; filter:drop-shadow(0 2px 2px #000); }
-  #hPanel { position:absolute; left:134px; top:76px; width:330px; max-height:516px; overflow:auto; padding:7px 10px; border-radius:10px; font-size:11.5px; line-height:1.25; z-index:4;
-    background:linear-gradient(180deg, #f3e6c4, #dcc595); color:#3a2612; border:2px solid #7a5222; box-shadow:0 6px 16px #000c; }
+  /* hero skill popover: short rows, the details are in the parchment bubble on hover / long press */
+  #hPanel { position:absolute; left:134px; top:76px; width:224px; max-height:300px; overflow:auto; padding:4px 7px 5px; border-radius:8px; font-size:10.5px; line-height:1.2; z-index:4;
+    background:linear-gradient(180deg, #f3e6c4, #dcc595); color:#3a2612; border:1.5px solid #7a5222; box-shadow:0 4px 12px #000b; }
   #hPanel.hidden { display:none; }
-  #hPanel .ph { font-size:14px; color:#5a1a0a; margin-bottom:3px; }
-  #hPanel .ps { color:#4a3420; margin-bottom:5px; }
-  #hPanel .pp { font-weight:bold; color:#1a4a7a; margin:3px 0 4px; }
-  #hPanel .hr { display:flex; gap:7px; align-items:center; padding:3px 0; border-top:1px solid #b8965a88; }
-  #hPanel .hr img { width:28px; height:28px; border-radius:50%; background:#2a1c0e; padding:2px; flex:none; }
-  #hPanel .hr .tx { flex:1; }
-  #hPanel .hr small { color:#5a4430; }
-  #hPanel .pips i { display:inline-block; width:8px; height:8px; margin-left:2px; border-radius:50%; border:1px solid #7a5222; background:#e8d8b0; }
+  #hPanel .ph { font-size:12px; color:#5a1a0a; margin-bottom:1px; white-space:nowrap; }
+  #hPanel .ph small { color:#6a4a2a; font-size:10px; }
+  #hPanel .ps { color:#4a3420; margin-bottom:2px; font-size:10px; }
+  #hPanel .pp { font-weight:bold; color:#1a4a7a; margin:1px 0 2px; font-size:10.5px; }
+  #hPanel .hr { display:flex; gap:5px; align-items:center; padding:2px 0; border-top:1px solid #b8965a88; cursor:help; }
+  #hPanel .hr img { width:20px; height:20px; border-radius:50%; background:#2a1c0e; padding:1px; flex:none; }
+  #hPanel .hr .tx { flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  #hPanel .pips { flex:none; }
+  #hPanel .pips i { display:inline-block; width:7px; height:7px; margin-left:2px; border-radius:50%; border:1px solid #7a5222; background:#e8d8b0; }
   #hPanel .pips i.on { background:#c9a54a; box-shadow:0 0 3px #c9a54a; }
-  #hPanel button.lp { width:26px; height:26px; padding:0; border-radius:50%; font-weight:bold; font-size:16px; flex:none; }
+  #hPanel button.lp { width:21px; height:21px; padding:0; border-radius:50%; font-weight:bold; font-size:14px; line-height:1; flex:none; }
+  #hPanel .hx { display:flex; gap:4px; border-top:1px solid #b8965a88; padding-top:2px; }
+  #hPanel .hx span { flex:1; display:flex; align-items:center; gap:3px; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-size:10px; cursor:help; }
+  #hPanel .hx img { width:16px; height:16px; border-radius:50%; background:#2a1c0e; flex:none; }
   /* round buttons */
   .rb { width:40px; height:40px; border-radius:50%; padding:0; font-size:17px; display:inline-flex; align-items:center; justify-content:center;
     background:radial-gradient(circle at 50% 35%, #5a4428, #1c130a 75%); border:2px solid #c9a54a; box-shadow:0 0 0 2px #2a1c0e, 0 3px 8px #000c; color:#fff6dc; }
@@ -205,9 +210,22 @@
   #hHint { position:absolute; left:50%; bottom:78px; transform:translateX(-50%); max-width:470px; padding:5px 14px; border-radius:14px; font-size:13px; text-align:center;
     background:rgba(20,14,8,.85); border:1px solid #8a6a3a; color:#f0e2c0; display:none; }
   #hHint.show { display:block; }
-  .h-tip { position:absolute; z-index:5; pointer-events:none; min-width:150px; max-width:240px; padding:6px 9px 7px; border-radius:8px; font-size:12px; line-height:1.35; text-align:left;
-    background:linear-gradient(180deg, #f3e6c4, #dcc595); color:#3a2612; border:2px solid #7a5222; box-shadow:0 4px 12px #000c, inset 0 0 10px #b8965a55; display:none; }
-  .h-tip b { color:#5a1a0a; font-size:13px; } .h-tip .dt { color:#6a4a2a; font-style:italic; } .h-tip .k { color:#8a2a10; font-weight:bold; }
+  .h-tip { position:absolute; z-index:5; pointer-events:none; min-width:120px; max-width:204px; padding:4px 7px 5px; border-radius:7px; font-size:11px; line-height:1.25; text-align:left;
+    background:linear-gradient(180deg, #f3e6c4, #dcc595); color:#3a2612; border:1.5px solid #7a5222; box-shadow:0 3px 10px #000b, inset 0 0 8px #b8965a55; display:none; }
+  .h-tip b { color:#5a1a0a; font-size:11.5px; } .h-tip .dt { color:#6a4a2a; font-style:italic; } .h-tip .k { color:#8a2a10; font-weight:bold; }
+  .h-tip .st2 { color:#4a3420; font-size:10.5px; }
+  /* next-wave button (bottom right, next to the help): calls the wave without reaching the skull */
+  .sb.wave { width:46px; height:46px; border-color:#e8a060; box-shadow:0 0 0 2px #2a1c0e, 0 0 0 4px #7a3a1a, 0 4px 10px #000d, inset 0 0 8px #000; }
+  .sb.wave .ic img { width:28px; height:28px; display:block; filter:drop-shadow(0 2px 2px #000); }
+  .sb.wave::after { display:none; }
+  .sb.wave.hidden { display:none; }
+  .sb.wave.first { animation:wpulse 1.1s ease-in-out infinite; }
+  @keyframes wpulse { 50% { box-shadow:0 0 0 2px #2a1c0e, 0 0 0 4px #e8a060, 0 0 18px #ffb060, inset 0 0 8px #000; } }
+  .sb.wave .wb { position:absolute; left:50%; bottom:-9px; transform:translateX(-50%); font-size:10px; line-height:13px; padding:0 4px; border-radius:7px; white-space:nowrap; z-index:2;
+    background:#2a1c0e; border:1px solid #d9b45a; color:#b8f0a0; }
+  .sb.wave .cdn { inset:auto; right:-7px; top:-6px; width:19px; height:19px; border-radius:50%; font-size:11px; background:#2a1c0e; border:1px solid #d9b45a; }
+  .sb.wave .cdn:empty { display:none; }
+  .h-br { align-items:center; }
   .h-tip.show { display:block; }
   #hHelpPanel { position:absolute; left:50%; top:50%; transform:translate(-50%, -50%); width:640px; max-height:520px; overflow:auto; z-index:6; padding:14px 18px; border-radius:12px;
     background:linear-gradient(180deg, #f3e6c4, #d8c08e); color:#3a2612; border:3px solid #7a5222; box-shadow:0 10px 30px #000e; font-size:13px; pointer-events:auto; }
@@ -273,6 +291,7 @@
           <div class="cap sm on" id="hAscCap" title="Nehézségi fokozat"><i class="ci" data-ico="mark"></i><span class="num" id="hAsc">0</span></div>
         </div>
         <div id="hRelics"></div>
+        <div id="hSyn"></div>
         <div class="herow">
         <div class="hero" id="hHero">
           <canvas id="hHeroCv" width="104" height="104"></canvas>
@@ -289,11 +308,12 @@
       <div class="h-tr">
         <button class="rb on" id="hTurner" title="Időnyerő (T)" data-ico="hourglass"></button>
         <button class="rb on" id="hSound" title="Hang (M)"></button>
-        <button class="rb on" id="hPause" title="Szünet (P)"></button>
+        <button class="rb on" id="hTac" title="Taktikai szünet (O): megáll az idő, de közben építhetsz, fejleszthetsz, eladhatsz"></button>
+        <button class="rb on" id="hPause" title="Szünet és menü (P)"></button>
         <button class="rb on num" id="hSpeed" title="Gyorsítás (F)" style="font-size:14px">1×</button>
       </div>
       <div class="h-bl" id="hSpells"></div>
-      <div class="h-br"><button class="rb on" id="hHelp" title="Ellenfelek és irányítás (?)" data-ico="help"></button></div>
+      <div class="h-br"><button class="sb wave on hidden" id="hNextWave" data-tip="wave" aria-label="Következő hullám"><span class="ic" data-ico="skull"></span><span class="cdn num"></span><span class="wb num">+10</span></button><button class="rb on" id="hHelp" title="Ellenfelek és irányítás (?)" data-ico="help"></button></div>
       <div id="hHint"></div>
       <div id="hHelpPanel" class="hidden on"></div>
     </div>
@@ -310,25 +330,25 @@
   <div id="overlay"></div>
   <div id="pmenu" class="hidden"><div id="pmBox" class="pm-box"></div></div>
 </div>
-<script src="js/mobile.js?v=3"></script>
-<script src="js/icons.js?v=3"></script>
-<script src="js/art.js?v=3"></script>
-<script src="js/menu-art.js?v=3"></script>
-<script src="js/audio.js?v=3"></script>
-<script src="js/meta.js?v=3"></script>
+<script src="js/mobile.js?v=7"></script>
+<script src="js/icons.js?v=7"></script>
+<script src="js/art.js?v=7"></script>
+<script src="js/menu-art.js?v=7"></script>
+<script src="js/audio.js?v=7"></script>
+<script src="js/meta.js?v=7"></script>
 <!-- Skill tree screen and avatar (v0.8); the game falls back to the old tree view while they are missing -->
-<link rel="stylesheet" href="css/tree.css?v=3">
-<link rel="stylesheet" href="css/base.css?v=3">
-<link rel="stylesheet" href="css/cards.css?v=3">
-<link rel="stylesheet" href="css/polish.css?v=3">
-<link rel="stylesheet" href="css/mobile.css?v=3">
-<script src="js/cards.js?v=3"></script>
-<script src="js/saveio.js?v=3"></script>
-<script src="js/avatar.js?v=3"></script>
-<script src="js/tree-ui.js?v=3"></script>
-<script src="js/base.js?v=3"></script>
-<script src="js/base-art.js?v=3"></script>
-<script src="js/base-ui.js?v=3"></script>
+<link rel="stylesheet" href="css/tree.css?v=7">
+<link rel="stylesheet" href="css/base.css?v=7">
+<link rel="stylesheet" href="css/cards.css?v=7">
+<link rel="stylesheet" href="css/polish.css?v=7">
+<link rel="stylesheet" href="css/mobile.css?v=7">
+<script src="js/cards.js?v=7"></script>
+<script src="js/saveio.js?v=7"></script>
+<script src="js/avatar.js?v=7"></script>
+<script src="js/tree-ui.js?v=7"></script>
+<script src="js/base.js?v=7"></script>
+<script src="js/base-art.js?v=7"></script>
+<script src="js/base-ui.js?v=7"></script>
 <script>
 'use strict';
 /* ---------- Constants and data ---------- */
@@ -531,6 +551,33 @@ const ENEMIES = {
   fenrir:     { name:'Fenrir Greyback', icon:'wolf', hp:1300, speed:50, gold:90, castle:9, atk:55, boss:true, size:36, armor:0.2, mres:0.1 },
   nagini:     { name:'Nagini', icon:'snake', hp:1100, speed:36, gold:60, castle:6, atk:40, elite:true, size:34, armor:0.4, mres:0.2 },
   voldemort:  { name:'Voldemort', icon:'skull', hp:4200, speed:22, gold:200, castle:30, atk:80, boss:true, size:36, armor:0.2, mres:0.6, wand:true },
+  // v1.3 (SPEC-v13.md). act: the first act of a three-act run they appear in (legacy one-act runs: from floor 3).
+  fejvadasz:  { name:'Fejvadász', icon:'snatcher', hp:40, speed:84, gold:5, cost:5, castle:1, atk:6, group:2, act:1, armor:0, mres:0.1, steal:6 },
+  vorossapkas:{ name:'Vörössapkás', icon:'redcap', hp:34, speed:54, gold:3, cost:3.5, castle:1, atk:5, group:4, act:1, armor:0.2, mres:0.1, burrower:true },
+  tundermano: { name:'Cornwalli tündérmanó', icon:'pixie', hp:20, speed:68, gold:2, cost:2.5, castle:1, atk:2, group:6, act:1, flying:true, zigzag:true, armor:0, mres:0 },
+  durrfarku:  { name:'Durrfarkú szurcsók', icon:'skrewt', hp:135, speed:24, gold:18, cost:22, castle:2, atk:18, act:2, size:26, armor:0.6, mres:0.2, dasher:true },
+  mumus:      { name:'Mumus', icon:'boggart', hp:80, speed:44, gold:9, cost:10, castle:1, atk:10, act:2, armor:0.1, mres:0.1, shifter:true },
+  hinkypunk:  { name:'Lidércfény', icon:'hinkypunk', hp:46, speed:52, gold:7, cost:8, castle:1, atk:6, act:2, armor:0, mres:0.4, stealth:true },
+  grindylow:  { name:'Bundás vízidémon', icon:'grindylow', hp:56, speed:40, gold:6, cost:7, castle:1, atk:8, act:2, armor:0.1, mres:0.1, waterOnly:true },
+  dolohov:    { name:'Antonin Dolohov', icon:'dolohov', hp:450, speed:38, gold:40, castle:3, atk:30, act:3, elite:true, wand:true, size:30, armor:0.15, mres:0.45, curser:true },
+  bazilliszkusz:{ name:'Baziliszkusz', icon:'basilisk', hp:1500, speed:16, gold:120, castle:8, atk:70, act:3, elite:true, size:40, armor:0.45, mres:0.35, gazer:true },
+};
+// enemies with a per-frame v1.3 mechanic (enemyGimmick)
+for (const k in ENEMIES) { const d = ENEMIES[k]; if (d.burrower || d.shifter || d.stealth || d.dasher || d.waterOnly || d.curser || d.gazer || d.zigzag) d.v13 = true; }
+// One-line descriptions of the v1.3 mechanics (hover info box and the enemy encyclopedia)
+const ENEMY_NOTE = {
+  fejvadasz:'Párban jön; ha beér, galleont is lop',
+  vorossapkas:'Időnként a föld alá bújik: akkor nem célozható, a lovagok alatt is átjut',
+  tundermano:'Repülő raj, cikázik; nagyon kevés élete van',
+  durrfarku:'Vastag páncél; időnként előrerobban (rövid gyorsítás)',
+  mumus:'Alakot vált: hol a fizikai, hol a varázssebzés nem hat rá',
+  hinkypunk:'Láthatatlan, amíg terület-sebzés nem éri vagy torony közelébe nem ér',
+  grindylow:'Csak vizes pályán; a víz mellett gyors',
+  dolohov:'Elit halálfaló: lila átka 2,5 mp-re megbénítja a legközelebbi tornyot; a lila kör előre jelzi, a hős a torony mellett vagy a Protego hárítja, bénítás megszakítja',
+  bazilliszkusz:'A Kamra elitje: pillantása kővé dermeszti az előtte álló tornyokat és a hőst; a kúp 1 mp-cel előbb látszik, bénítás megszakítja',
+  bellatrix:'Időnként előrehoppanál; fél életnél dühbe gurul, előreugrik és két halálfalót hív',
+  fenrir:'Üvöltése (hátraveti a fejét) vérfarkasokat hív és gyorsítja őket; 40 % élet alatt a falka végleg gyorsabb',
+  voldemort:'Nagini védi, amíg él; az Avada Kedavra célját zöld kör jelzi: a hős a torony mellett vagy a Protego hárítja',
 };
 
 const RELICS = {
@@ -578,6 +625,48 @@ const MAPS = [
     alt:[[[6,-1],[6,1],[16,1],[16,3],[20,3],[20,9],[24,9]]] }, // through the broken cloister arch in the north
   { act:3, theme:'hall', goal:'hall', name:'A Nagyterem', grass:['#4a3424','#45301f'], road:'#6a5038', night:'rgba(12,10,26,.4)',
     decor:['table', 'candle', 'banner'], decorRate:0.16, decorEdge:0.6, pts:[[-1,12],[6,12],[6,2],[12,2],[12,12],[18,12],[18,6],[24,6]] },
+  // ---- v1.3 maps (SPEC-v13.md): appended only, never reordered ----
+  // Act I: the road crosses the railway four times; the Hogwarts Express sweeps the crossings (B.train)
+  { act:1, theme:'station', goal:'pub', name:'A roxmortsi vasútállomás', diff:1.8, grass:['#46443a','#424036'], road:'#6e6656', night:'rgba(10,12,32,.46)',
+    decor:['bench', 'crate', 'luggage', 'sign', 'lamp'], decorRate:0.12, decorEdge:0.5, rail:{ y:4, x0:0, x1:23 },
+    pts:[[-1,10],[3,10],[3,7],[6,7],[6,1],[10,1],[10,12],[14,12],[14,6],[17,6],[17,1],[20,1],[20,9],[24,9]],
+    alt:[[[12,15],[12,12],[14,12],[14,6],[17,6],[17,1],[20,1],[20,9],[24,9]]] }, // the goods yard from the south
+  // Act I: around the fountain both ways (a fork that rejoins) plus a lane from the north
+  { act:1, theme:'square', goal:'pub', name:'Roxmorts főtere', diff:1.8, grass:['#4e4a40','#4a463c'], road:'#7a7262', night:'rgba(10,12,32,.46)',
+    decor:['cart', 'stall', 'lamp', 'barrel', 'house'], decorRate:0.16, decorEdge:0.55, fountain:[10, 6, 3, 3],
+    pts:[[-1,7],[5,7],[5,4],[15,4],[15,7],[18,7],[18,13],[21,13],[21,9],[24,9]],
+    alt:[[[-1,7],[5,7],[5,10],[15,10],[15,7],[18,7],[18,13],[21,13],[21,9],[24,9]],
+         [[8,-1],[8,4],[15,4],[15,7],[18,7],[18,13],[21,13],[21,9],[24,9]]] },
+  // Act II: a long snake past Hagrid's hut, with a short cut through the pumpkin patch
+  { act:2, theme:'hut', name:'Hagrid kunyhója', grass:['#3a5a2a','#365426'], road:'#6e5a3a', night:'rgba(8,12,32,.42)', fireflies:true,
+    decor:['pumpkin', 'pumpkin', 'woodpile', 'fence', 'pine', 'bush'], decorRate:0.14, decorEdge:0.5, hut:[11, 6],
+    pts:[[-1,2],[7,2],[7,5],[2,5],[2,9],[10,9],[10,4],[14,4],[14,11],[19,11],[19,5],[24,5]],
+    alt:[[[-1,2],[7,2],[7,5],[2,5],[2,9],[10,9],[14,9],[14,11],[19,11],[19,5],[24,5]]] },
+  // Act II: the road wraps three sides of the Whomping Willow (B.willow smashes everything close to the trunk)
+  { act:2, theme:'willow', name:'A Fúriafűz', diff:1.6, grass:['#35522a','#314c26'], road:'#6a5636', night:'rgba(8,12,32,.44)', leaves:true,
+    decor:['oak', 'bush', 'rock', 'pine'], decorRate:0.1, decorEdge:0.45, willow:[11, 6],
+    pts:[[-1,11],[5,11],[5,3],[9,3],[9,9],[14,9],[14,3],[18,3],[18,12],[24,12]],
+    alt:[[[16,-1],[16,1],[14,1],[14,3],[18,3],[18,12],[24,12]]] },
+  // Act II: Aragog's hollow — long switchbacks through the deep forest, a second trail from the south
+  { act:2, theme:'deepforest', name:'A Rengeteg mélye', diff:1.45, grass:['#24381e','#21341b'], road:'#5a4a32', night:'rgba(4,8,22,.55)', fireflies:true,
+    decor:['pine', 'pine', 'web', 'mushroom', 'log', 'oak'], decorRate:0.2, decorEdge:0.6,
+    pts:[[-1,2],[15,2],[15,6],[4,6],[4,10],[17,10],[17,4],[20,4],[20,12],[24,12]],
+    alt:[[[9,15],[9,10],[17,10],[17,4],[20,4],[20,12],[24,12]]] },
+  // Act II: lake shore by the boathouse; the road runs along the water (grindylows are fast there)
+  { act:2, theme:'boathouse', name:'A csónakház', diff:1.2, grass:['#2e4a34','#2a4530'], road:'#5e5a4a', night:'rgba(6,12,34,.44)',
+    decor:['boat', 'reed', 'reed', 'oak', 'rock'], decorRate:0.1, decorEdge:0.4, water:[[0, 9, 10, 6], [12, 0, 12, 4], [16, 13, 3, 2]],
+    pts:[[-1,8],[11,8],[11,4],[20,4],[20,10],[14,10],[14,12],[24,12]],
+    alt:[[[3,-1],[3,8],[11,8],[11,4],[20,4],[20,10],[14,10],[14,12],[24,12]]] },
+  // Act III: two covered bridges over a chasm — narrow chokepoints, few build spots
+  { act:3, theme:'bridge', goal:'hall', name:'A fedett híd', diff:0.75, grass:['#4a4a46','#464642'], road:'#6e6050', night:'rgba(10,10,30,.48)',
+    decor:['rock', 'rubble', 'pine'], decorRate:0.1, decorEdge:0.4, chasm:[[9, 0, 5, 15]],
+    pts:[[-1,3],[6,3],[6,6],[16,6],[16,2],[20,2],[20,11],[24,11]],
+    alt:[[[-1,12],[6,12],[6,9],[16,9],[16,6],[16,2],[20,2],[20,11],[24,11]]] },
+  // Act III: the Chamber of Secrets — water channels slow the waders; the basilisk lives here
+  { act:3, theme:'chamber', goal:'hall', name:'A Titkok Kamrája', diff:0.9, grass:['#2e3a34','#2a3630'], road:'#4e5a50', night:'rgba(4,14,12,.5)',
+    decor:['serpent', 'puddle', 'pillar', 'rubble'], decorRate:0.12, decorEdge:0.5, channels:[[7, 0, 1, 15], [15, 0, 1, 15], [8, 7, 7, 1], [16, 7, 6, 1]],
+    pts:[[-1,7],[3,7],[3,2],[11,2],[11,12],[19,12],[19,5],[24,5]],
+    alt:[[[13,-1],[13,2],[11,2],[11,12],[19,12],[19,5],[24,5]]] },
 ];
 
 /* ---------- Helpers ---------- */
@@ -694,10 +783,10 @@ function clearRun() { try { localStorage.removeItem(SAVE_KEY); } catch (e) { /* 
 function genChoices(f) {
   const act = actOf(f), fi = floorInAct(f), pool = mapsOfAct(act);
   const m = () => pick(pool);
-  if (fi === 1) { const a = shuffle(pool); return [{ type:'harc', map:a[0] }, { type:'harc', map:a[1 % a.length] }]; }
+  if (fi === 1) { const a = shuffle(pool); return [{ type:'harc', map:a[0] }, { type:'harc', map:a[1 % a.length] }].map(o => nodeInfo(o, f)); }
   if (fi === actLen()) {
     const bm = act === 3 ? MAPS.findIndex(x => x.theme === 'hall') : act === 1 ? pool[0] : m();
-    return [{ type:'boss', map:bm, boss:ACTS[act].boss }];
+    return [nodeInfo({ type:'boss', map:bm, boss:ACTS[act].boss }, f)];
   }
   const late = threeActs() ? (act > 1 || fi >= 3) : f >= 3;
   const weights = [['harc', 40], ['elit', late ? 16 : 0], ['bolt', 15], ['piheno', late ? 13 + (BF('rest_more') ? 10 : 0) : 0], ['esemeny', 16]];
@@ -711,7 +800,7 @@ function genChoices(f) {
     opts.push({ type:t, map:m() });
   }
   if (!opts.some(o => o.type === 'harc' || o.type === 'elit')) opts[0] = { type:'harc', map:m() };
-  return opts;
+  return opts.map(o => nodeInfo(o, f));
 }
 
 /* ---------- Overlay screens ---------- */
@@ -758,7 +847,7 @@ function showTitle() {
     • Minden szinten választasz: csata, bolt, pihenő, esemény…<br>
     • Te magad is varázsolsz a kastélyfalról: Stupor (Q), Protego (W), a II. felvonástól Expecto Patronum (E), a III.-tól Bombarda (G); a bázis Könyvtára továbbiakat tanít.<br>
     • Csatában: kattints egy zászlós építési helyre, és válassz szövetségest a körből (vagy 1–9, majd a hely). Az ellenség az úton jön, néhol több bejáraton vagy elágazó úton.<br>
-    • Toronyra kattintva gyűrű nyílik: fejlesztés (U / I), képességek (Z / X), eladás (S). A hullámot a bejáratnál lüktető koponya (vagy Szóköz) indítja. F: gyorsítás, P: szünet.<br>
+    • Toronyra kattintva gyűrű nyílik: fejlesztés (U / I), képességek (Z / X), eladás (S). A hullámot a bejáratnál lüktető koponya, a jobb alsó hullám-gomb vagy a Szóköz indítja. F: gyorsítás, P: szünet.<br>
     • A csatatéren ott van <b>Roxfort védelmezője</b> is: kattints rá (vagy Tab), majd bárhova — odasétál és harcol. Szintet lép, képességpontot kap (portré), B: a patrónusa. H: Dumbledore Serege erősítést hív az útra.<br>
     • A dementorokat csak a Patrónus sebzi rendesen! Az inferusok félnek a tűztől, az óriások ellenállnak a varázslatoknak.<br>
     • Sebzéstípusok: fizikai (a páncél csökkenti), varázs (a mágikus ellenállás csökkenti), tűz, patrónus, valódi. Vidd az egeret egy ellenfélre a védekezéséhez.<br>
@@ -775,11 +864,13 @@ function showMap() {
   if (threeActs() && fi === 1) h += `<p style="max-width:640px;margin:0 auto 6px;color:#d8ccb4"><i>${ACTS[act].intro}</i></p>`;
   h += '<div class="opts">';
   run.choices.forEach((c, i) => {
-    const n = NODES[c.type];
-    const where = (c.type === 'harc' || c.type === 'elit' || c.type === 'boss') ? `<br><i>${MAPS[c.map].name}</i>` : '';
-    if (c.type === 'boss') {
+    const n = NODES[c.type], fight = c.type === 'harc' || c.type === 'elit' || c.type === 'boss';
+    const where = fight ? `<br><i>${MAPS[c.map].name}</i>` : '';
+    const bossIcon = c.boss === 'voldemort' ? 'skull' : c.boss === 'fenrir' ? 'wolf' : n.icon;
+    if (fight && MAPS[c.map]) h += nodeCardHtml(c, i, c.type === 'boss' ? ACTS[act].bossName : n.name, c.type === 'boss' ? bossIcon : n.icon); // v1.4 (C)
+    else if (c.type === 'boss') {
       const ba = ACTS[act];
-      h += optHtml(c.boss === 'voldemort' ? 'skull' : c.boss === 'fenrir' ? 'wolf' : n.icon, ba.bossName, (act === 3 ? 'A végső összecsapás.' : `A felvonás főellensége.`) + where, 'node', i);
+      h += optHtml(bossIcon, ba.bossName, (act === 3 ? 'A végső összecsapás.' : `A felvonás főellensége.`) + where, 'node', i);
     } else h += optHtml(n.icon, n.name, n.desc + where, 'node', i);
   });
   h += '</div>';
@@ -798,12 +889,13 @@ function chooseNode(i) {
   run.current = node;
   if (node.type === 'harc' || node.type === 'elit' || node.type === 'boss') startBattle(node);
   else if (node.type === 'bolt') { run.shop = genShop(); saveRun(); showShop(); }
-  else if (node.type === 'piheno') showRest();
+  else if (node.type === 'piheno') { saveRun(); showRest(); } // a reload comes back to the rest screen
   else if (node.type === 'esemeny') { const ev = EVENTS.map((e, i) => i).filter(i => !EVENTS[i].owl || BF('owl_events')); run.event = pick(ev); saveRun(); showEvent(); }
 }
 
 function finishNode() {
   run.floor++;
+  run.lastHeroes = null;
   run.actBreak = null;
   run.shop = null; run.event = null; run.current = null;
   if (threeActs() && floorInAct(run.floor) === 1) { // a new act begins
@@ -833,7 +925,7 @@ function rewardHtml(o, act, i, price) {
   const pr = price ? ` — ${price} ${IH('galleon', 16)}` : '';
   const off = price && run.gold < price;
   const pt = k => `<img src="${ART.portrait(k, 80)}" width="64" height="64" style="border-radius:10px" alt="">`;
-  if (o.kind === 'card') { const t = TOWERS[o.k]; return optHtml(pt(o.k), 'Új szövetséges: ' + t.name + pr, t.spell + ' — ' + t.desc, act, i, off); }
+  if (o.kind === 'card') { const t = TOWERS[o.k]; return optHtml(pt(o.k), 'Új szövetséges: ' + t.name + pr, t.spell + ' — ' + t.desc + (groupsOf(o.k).length ? `<br><span class="grl">${groupLines(o.k, ' · ')}</span>` : ''), act, i, off); }
   if (o.kind === 'skill') { const t = TOWERS[o.k]; return optHtml(pt(o.k), 'Gyakorlás: ' + t.name + pr, `Képzettség ${run.cards[o.k]} ${IH('arrow_right', 12)} ${run.cards[o.k] + 1} (+20% sebzés)`, act, i, off); }
   if (o.kind === 'spell') { const sp = SPELLS[o.k]; return optHtml(sp.icon, 'Varázslat-gyakorlás: ' + sp.name + pr, `Szint ${spellLv(o.k)} ${IH('arrow_right', 12)} ${spellLv(o.k) + 1}: +30% erő, 15%-kal rövidebb újratöltés.`, act, i, off); }
   if (o.kind === 'gold') return optHtml('galleon', '+' + o.n + ' galleon', 'Gringotts-i tartalék.', act, i, off);
@@ -858,7 +950,7 @@ function relicOptions(n) { return shuffle(Object.keys(RELICS).filter(k => !run.r
 
 function showReward(title) {
   run.rewards = run.rewards || genRewards(rewardCount());
-  let h = floorsHtml() + `<h2>${title || 'Győzelem!'}</h2>${run.lastMats ? `<p style="color:#cfe0ff">${IH('wand', 18)} ${run.lastMats}</p>` : ''}<p>Válassz jutalmat:</p><div class="opts">`;
+  let h = floorsHtml() + `<h2>${title || 'Győzelem!'}</h2>${run.lastMats ? `<p style="color:#cfe0ff">${IH('wand', 18)} ${run.lastMats}</p>` : ''}${heroesHtml(run.lastHeroes)}<p>Válassz jutalmat:</p><div class="opts">`;
   run.rewards.forEach((o, i) => h += rewardHtml(o, 'reward', i));
   overlay(h + '</div><button data-act="skipreward">Kihagyom</button>');
 }
@@ -869,7 +961,7 @@ function showRelicReward() {
   const ab = run.actBreak;
   const head = ab ? `<h2>${ROMAN[ab]} felvonás vége — ${ACTS[ab].bossName} legyőzve!</h2><p>A pajzs 30%-a visszatöltődött, és 60 galleont kaptál. Válassz egy ereklyét a következő felvonásra:</p>`
     : '<h2>Az óriás elesett!</h2><p>Válassz egy ereklyét:</p>';
-  let h = floorsHtml() + head + '<div class="opts">';
+  let h = floorsHtml() + head + heroesHtml(run.lastHeroes) + '<div class="opts">';
   run.relicPick.forEach((o, i) => h += rewardHtml(o, 'relicpick', i));
   overlay(h + '</div>');
 }
@@ -978,6 +1070,7 @@ function gainMats(m) {
 }
 function showEnd(win) {
   clearRun();
+  if (B && !B.meterDone) { meterCommit(); if (win) run.lastHeroes = battleHeroes(); }
   const endMats = win && !run.awarded ? gainMats({ unikornis:4, sarkany:2, fonix:2 }) : '';
   if (win && !run.awarded) { baseNote('boss'); baseNote('win'); }
   const newLvl = win && !run.awarded ? META.unlockAfterWin(asc()) : 0;
@@ -989,8 +1082,8 @@ function showEnd(win) {
     + `${endMats ? '' : ''}<button class="big" data-act="tree">${IH('tree', 22)} ${treeName()}</button>`;
   AUDIO.music(win ? 'victory' : 'defeat');
   overlay(win
-    ? `<h1>${IH('castle', 40)} Roxfort megmenekült!</h1><p>${threeActs() ? 'Voldemort elbukott, Nagini nincs többé.' : 'Bellatrix Lestrange visszavonult.'} A kastély pajzsa: ${run.hp}/${run.maxHp}.</p>${ptsHtml}<button class="big" data-act="title">Új menet</button>`
-    : `<h1>${IH('heart_broken', 40)} A kastély elesett</h1><p>${threeActs() ? `A ${ROMAN[actOf(run.floor)]} felvonás (${ACTS[actOf(run.floor)].name}) ${floorInAct(run.floor)}. szintjén` : `A ${run.floor}. szinten`} bukott el a védelem. Próbáld újra — minden menet más!</p>${ptsHtml}<button class="big" data-act="title">Vissza</button>`, 'title');
+    ? `<h1>${IH('castle', 40)} Roxfort megmenekült!</h1><p>${threeActs() ? 'Voldemort elbukott, Nagini nincs többé.' : 'Bellatrix Lestrange visszavonult.'} A kastély pajzsa: ${run.hp}/${run.maxHp}.</p>${heroesHtml(run.lastHeroes)}${ptsHtml}<button class="big" data-act="title">Új menet</button>`
+    : `<h1>${IH('heart_broken', 40)} A kastély elesett</h1><p>${threeActs() ? `A ${ROMAN[actOf(run.floor)]} felvonás (${ACTS[actOf(run.floor)].name}) ${floorInAct(run.floor)}. szintjén` : `A ${run.floor}. szinten`} bukott el a védelem. Próbáld újra — minden menet más!</p>${defeatHtml()}${ptsHtml}<button class="big" data-act="title">Vissza</button>`, 'title');
   mountTitleBg();
   if (win) mountMenu('mountFireworks', ov);
 }
@@ -999,6 +1092,12 @@ ov.addEventListener('click', ev => {
   const el = ev.target.closest('[data-act]');
   if (!el) return;
   AUDIO.sfx('click');
+  // phone: the first tap on a map node opens its details (threats, reward), the second one chooses it (v1.4 C)
+  if (typeof MOBILE !== 'undefined' && MOBILE && el.classList.contains('nodex') && !el.classList.contains('armed')) {
+    for (const o of ov.querySelectorAll('.nodex.armed')) o.classList.remove('armed');
+    el.classList.add('armed');
+    return;
+  }
   const act = el.dataset.act, arg = el.dataset.arg;
   if (act === 'new') newRun();
   else if (act === 'draftpick') { const k = run.draftOpts[+arg]; if (k) { run.cards[k] = 0; run.draftOpts.splice(+arg, 1); run.draftLeft--; } if (run.draftLeft <= 0) run.draftOpts = null; saveRun(); nextPrepScreen(); }
@@ -1060,6 +1159,18 @@ function buildPath(mpts) {
   }
   return { pts, segs, len, tiles };
 }
+// HUD areas over the battlefield (canvas px) that must not hide a wave skull: status capsules and hero portrait
+// top-left, buttons top-right, spells bottom-left, wave + help bottom-right. Larger on a phone; none when the phone
+// layout docks the HUD into the side gutters (js/mobile.js).
+function hudCovers(q) {
+  const mob = typeof MOBILE !== 'undefined' && MOBILE;
+  if (mob && typeof mobileDockPredict === 'function' && mobileDockPredict()) return false;
+  const k = mob ? 1.25 : 1;
+  let sw = 200; // width of the spell row bottom-left
+  try { sw = 24 + spellsKnown().length * 64 + (run.potions || []).filter(p => !p.used).length * 52; } catch (e) { /* no run yet */ }
+  return (q.x < 140 * k && q.y < 170 * k) || (q.x < 345 * k && q.y < 80 * k) || (q.x > W - 225 * k && q.y < 60 * k)
+    || (q.x < sw * k && q.y > H - 70 * k) || (q.x > W - 130 * k && q.y > H - 70 * k);
+}
 // Every path of a map (main + alt) sharing one road-tile set; paths starting at the same point form one entrance.
 function buildPaths(map) {
   const paths = [map.pts].concat(map.alt || []).map(buildPath);
@@ -1075,17 +1186,44 @@ function buildPaths(map) {
       let d = 0;
       for (; d < p.len; d += 4) { const q = posAt(p, d); if (q.x >= 0 && q.x <= W && q.y >= 0 && q.y <= H) break; }
       // ...and clear of the HUD (status capsules and hero portrait top-left, buttons top-right)
-      const hud = q => (q.x < 96 && q.y < 168) || (q.x < 345 && q.y < 78) || (q.x > 735 && q.y < 58);
+      const hud = hudCovers;
       d += 26; while (d < p.len - 60 && hud(posAt(p, d))) d += 6;
       const q = posAt(p, d);
       const side = p0.x < 0 ? 'bal oldali' : p0.y < 0 ? 'északi' : p0.y > H ? 'déli' : 'keleti';
-      en = { x0:p0.x, y0:p0.y, x:Math.max(24, Math.min(W - 24, q.x)), y:Math.max(26, Math.min(H - 26, q.y)), paths:[], name:side + ' bejárat' };
+      en = { x0:p0.x, y0:p0.y, x:Math.max(24, Math.min(W - 24, q.x)), y:Math.max(26, Math.min(H - 26, q.y)), paths:[], pi:i, name:side + ' bejárat' };
       ents.push(en);
     }
     en.paths.push(i); p.ent = ents.indexOf(en);
   });
   if (ents.length === 1 && paths.length > 1) ents[0].name = 'bejárat (elágazó út)';
   return { paths, ents };
+}
+// Moves the wave skulls clear of the HUD as it is really laid out (called by fitApp in battle: battle start, resize,
+// phone rotation, gutter docking). The estimate of hudCovers() only places them before the HUD is visible.
+// The HUD pieces over the battlefield, as canvas-space boxes [x0, y0, x1, y1] (docked phone HUD: none)
+function hudBoxes() {
+  const r = cv.getBoundingClientRect(), out = []; if (!r.width) return out;
+  const sx = W / r.width, sy = H / r.height;
+  for (const el of document.querySelectorAll('#hud .caps, #hRelics, #hSyn, #hHero, #hUlt, #hud .h-tr > *, #hud .h-br > *, #hSpells > *')) {
+    const b = el.getBoundingClientRect(); if (!b.width || !b.height) continue;
+    out.push([(b.left - r.left) * sx, (b.top - r.top) * sy, (b.right - r.left) * sx, (b.bottom - r.top) * sy]);
+  }
+  return out;
+}
+function placeSkulls() {
+  if (!B || !B.ents) return;
+  const r = cv.getBoundingClientRect(); if (!r.width) return;
+  const pad = 22, raw = hudBoxes(), boxes = raw.map(b => [b[0] - pad, b[1] - pad, b[2] + pad, b[3] + pad]);
+  const hit = q => boxes.some(b => q.x > b[0] && q.x < b[2] && q.y > b[1] && q.y < b[3]);
+  for (const en of B.ents) {
+    const p = B.paths[en.pi || 0]; if (!p) continue;
+    let d = 0;
+    for (; d < p.len; d += 4) { const q = posAt(p, d); if (q.x >= 0 && q.x <= W && q.y >= 0 && q.y <= H) break; }
+    d += 26; while (d < p.len - 60 && hit(posAt(p, d))) d += 6;
+    const q = posAt(p, d);
+    en.x = Math.max(24, Math.min(W - 24, q.x)); en.y = Math.max(26, Math.min(H - 26, q.y));
+  }
+  B.barBox = null; // the boss bar is placed again (lazily, when one is shown) around the new HUD and skull positions
 }
 const ePath = e => B.paths[e.pi || 0] || B.path;
 // Remaining road of an enemy (smaller = closer to the goal); comparable across paths of different length
@@ -1108,18 +1246,29 @@ function posAt(path, d) {
 }
 
 // nPaths > 1: every spawn group is sent down one of the paths (the main path a little more often); bosses take the main road
-function genWaves(f, type, bossKey, nPaths) {
+// v1.3 enemies (def.act): three-act runs from that act on, legacy one-act runs from floor 3; water-only ones need water
+function enemyAllowed(k, f, map) {
+  const e = ENEMIES[k];
+  if (e.waterOnly && !(map && (map.water || map.channels))) return false;
+  if (!e.act) return true;
+  return threeActs() ? actOf(f) >= e.act : f >= 3;
+}
+function genWaves(f, type, bossKey, nPaths, map) {
   const a = asc(), acts = threeActs();
   // Three-act runs: wave count follows the floor inside the act, life and budget grow more gently over 18 floors
   const n = (type === 'boss' ? 5 : 3 + Math.floor((acts ? floorInAct(f) + (actOf(f) - 1) * 2 : f) / 3) + (type === 'elit' ? 1 : 0)) + (a >= 4 ? 1 : 0);
   const hpMul = (1 + (f - 1) * (acts ? 0.12 : 0.15)) * (1 + (a >= 1 ? 0.15 : 0) + (a >= 8 ? 0.25 : 0) + (a >= 10 ? 0.3 : 0)) * (1 + 0.12 * Math.max(0, a - 10));
-  const pool = Object.keys(ENEMIES).filter(k => ENEMIES[k].cost && ((ENEMIES[k].minFloor || 1) <= f || (k === 'dementor' && a >= 9)));
+  const pool = Object.keys(ENEMIES).filter(k => ENEMIES[k].cost && ((ENEMIES[k].minFloor || 1) <= f || (k === 'dementor' && a >= 9)) && enemyAllowed(k, f, map));
+  const act3 = acts ? actOf(f) === 3 : f >= 6, chamber = !!(map && map.theme === 'chamber');
+  // v1.3 enemies are common in their own act and rarer later (a mix, not a flood of swarms in Act III)
+  const curAct = acts ? actOf(f) : 2, wts = pool.map(k => !ENEMIES[k].act || ENEMIES[k].act === curAct ? 1 : 0.35), wsum = wts.reduce((s, x) => s + x, 0);
+  const pickW = () => { let r = Math.random() * wsum; for (let i = 0; i < pool.length; i++) { r -= wts[i]; if (r < 0) return pool[i]; } return pool[pool.length - 1]; };
   const waves = [];
   for (let w = 0; w < n; w++) {
     let budget = (34 + f * (acts ? 11 : 14)) * (1 + w * 0.3) * (type === 'elit' ? 1.2 : 1) * (a >= 9 ? 1.3 : 1) * (a >= 10 ? 1.25 : 1) * (1 + 0.06 * Math.max(0, a - 10));
     const groups = [];
     while (budget > 3) {
-      const k = pick(pool), e = ENEMIES[k], c = e.group || 1;
+      const k = pickW(), e = ENEMIES[k], c = e.group || 1;
       groups.push({ k, c }); budget -= e.cost * c;
     }
     const list = [], pis = [], np = Math.max(1, nPaths || 1);
@@ -1129,7 +1278,10 @@ function genWaves(f, type, bossKey, nPaths) {
       const pi = wavePath >= 0 ? wavePath : (Math.random() < 0.5 ? 0 : 1 + rnd(np - 1));
       for (let i = 0; i < g.c; i++) { list.push(g.k); pis.push(pi); }
     });
-    if (type === 'elit' && w === n - 1) { list.push('orias'); pis.push(0); }
+    // Act III: Antonin Dolohov now and then leads a later wave; the Chamber's elite is the basilisk instead of a giant
+    if (act3 && type !== 'boss' && w >= 1 && w < n - 1 && Math.random() < 0.1) { list.push('dolohov'); pis.push(np > 1 ? rnd(np) : 0); }
+    if (type === 'elit' && w === n - 1) { list.push(chamber ? 'bazilliszkusz' : 'orias'); pis.push(0); if (act3 && !chamber) { list.push('dolohov'); pis.push(np > 1 ? 1 + rnd(np - 1) : 0); } }
+    else if (type === 'harc' && chamber && w === n - 1) { list.push('bazilliszkusz'); pis.push(0); }
     if (type === 'boss' && w === n - 1) {
       const bk = bossKey || 'bellatrix';
       const add = k => { list.push(k); pis.push(0); };
@@ -1142,6 +1294,150 @@ function genWaves(f, type, bossKey, nPaths) {
   return waves;
 }
 
+/* ---------- v1.3 map features and gimmicks (SPEC-v13.md) ----------
+ * Blocked tiles of the rail / fountain / hut / willow / chasm / channels (road tiles stay open), a tile-flag grid for
+ * the cheap per-enemy checks, and the live gimmick state that ART.drawMapLive draws (B.train, B.willow, B.willowAng). */
+const TF_WET = 1, TF_CHAN = 2, TF_RAIL = 4;
+const TRAIN_LEN = 230, TRAIN_SPEED = 640, TRAIN_EVERY = 25, WILLOW_EVERY = 6;
+function mapFeatures(B) {
+  const m = B.map, road = B.path.tiles, blk = B.blocked || (B.blocked = new Set());
+  const flags = new Uint8Array(COLS * ROWS);
+  const rect = (r, fn) => { const [x0, y0, w, h] = r; for (let y = y0; y < y0 + h; y++) for (let x = x0; x < x0 + w; x++) if (x >= 0 && y >= 0 && x < COLS && y < ROWS) fn(x, y, x + ',' + y); };
+  const block = r => rect(r, (x, y, k) => { if (!road.has(k)) blk.add(k); });
+  const mark = (r, f) => rect(r, (x, y, k) => { if (road.has(k)) flags[y * COLS + x] |= f; });
+  if (m.rail) { const r = [m.rail.x0, m.rail.y, m.rail.x1 - m.rail.x0 + 1, 1]; block(r); mark(r, TF_RAIL); }
+  if (m.fountain) block(m.fountain);
+  if (m.hut) block([m.hut[0], m.hut[1], 2, 2]);
+  if (m.willow) block([m.willow[0], m.willow[1], 2, 2]);
+  for (const r of m.chasm || []) block(r);
+  for (const r of m.channels || []) { block(r); mark(r, TF_CHAN); }
+  const wet = new Set();
+  for (const r of (m.water || []).concat(m.channels || [])) rect(r, (x, y, k) => wet.add(k));
+  if (wet.size) for (const k of road) {
+    const [x, y] = k.split(',').map(Number);
+    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (wet.has((x + dx) + ',' + (y + dy))) flags[y * COLS + x] |= TF_WET;
+  }
+  B.tflags = flags;
+  B.train = m.rail ? { x:-9999, warn:0 } : null; B.trainT = 14; B.trainPass = 0;
+  B.willow = m.willow ? { swing:0 } : null; B.willowT = 3; B.willowAng = 0;
+}
+const tileFlag = e => { const x = (e.x / T) | 0, y = (e.y / T) | 0; return B.tflags && x >= 0 && y >= 0 && x < COLS && y < ROWS ? B.tflags[y * COLS + x] : 0; };
+// Burrowed red caps and hidden hinkypunks cannot be targeted
+const untargetable = e => !!(e.burrow || e.hidden);
+// The Hogwarts Express (station): the timer runs only during waves; a 2 s warning bell, then the train sweeps the rail
+function tickTrain(dt) {
+  const tr = B.train; if (!tr) return;
+  if (tr.x > -9000) {
+    tr.x += TRAIN_SPEED * dt;
+    const ry = B.map.rail.y * T + T / 2, x0 = tr.x - TRAIN_LEN;
+    for (const e of B.enemies) {
+      if (e.dead || e.def.flying || e.trainP === B.trainPass || Math.abs(e.y - ry) > 24 || e.x > tr.x || e.x < x0) continue;
+      e.trainP = B.trainPass;
+      hurt(e, (40 + 9 * run.floor) * (isBig(e) ? 0.5 : 1), 'phys', false, null);
+      knockback(e, 55); if (!e.def.boss && !e.dead) applyStun(e, 0.6);
+      ART.smoke(B, e.x, e.y, 6, '200,200,200', 5, 10);
+    }
+    const c = B.champ;
+    if (heroAlive() && c.trainP !== B.trainPass && Math.abs(c.y - ry) < 24 && c.x <= tr.x && c.x >= x0) { c.trainP = B.trainPass; heroDamage(c.maxHp * 0.3); }
+    if (x0 > W + 40) { tr.x = -9999; B.trainT = TRAIN_EVERY; }
+    return;
+  }
+  if (!B.active || B.freeze > 0) { tr.warn = 0; return; }
+  const before = B.trainT;
+  B.trainT -= dt;
+  tr.warn = B.trainT > 0 && B.trainT <= 2 ? B.trainT : 0;
+  if (before > 2 && B.trainT <= 2) { AUDIO.sfx('clang', { x:40 }); B.msg = { text:'Jön a Roxfort Expressz! Félre a sínekről!', t:2 }; }
+  if (B.trainT <= 0) { tr.x = -20; tr.warn = 0; B.trainPass++; AUDIO.sfx('horn'); B.shake = Math.max(B.shake, 0.12); }
+}
+// The Whomping Willow: every few seconds it smashes everything within 2 tiles of its trunk (the hero too)
+function tickWillow(dt) {
+  const wl = B.willow; if (!wl) return;
+  const cx = (B.map.willow[0] + 1) * T, cy = (B.map.willow[1] + 1) * T;
+  const near = o => Math.max(Math.abs(o.x - cx), Math.abs(o.y - cy)) <= T * 3;
+  if (wl.swing > 0) {
+    const prev = wl.swing; wl.swing = Math.min(1, wl.swing + dt / 0.9);
+    if (prev < 0.45 && wl.swing >= 0.45) {
+      for (const e of B.enemies) if (!e.dead && !e.burrow && near(e)) { hurt(e, (30 + 7 * run.floor) * (isBig(e) ? 0.6 : 1), 'phys', false, null); knockback(e, 35); if (!e.dead && !e.def.flying) applyStun(e, 0.4); }
+      const c = B.champ;
+      if (heroAlive() && near(c)) { heroDamage(c.maxHp * 0.25); floatText(c.x, c.y - 50, 'Vigyázz, Fúriafűz!', '#ffb0a0', 1.1, 13); }
+      B.shake = Math.max(B.shake, 0.2); AUDIO.sfx('abWillow', { x:cx });
+    }
+    if (wl.swing >= 1) wl.swing = 0;
+    return;
+  }
+  if (B.freeze > 0) return;
+  B.willowT -= dt;
+  if (B.willowT > 0) return;
+  let tg = null;
+  for (const e of B.enemies) if (!e.dead && !e.burrow && near(e)) { tg = e; break; }
+  if (tg) { wl.swing = 0.001; B.willowAng = Math.atan2(tg.y - cy, tg.x - cx); B.willowT = WILLOW_EVERY; } else B.willowT = 0.3;
+}
+// Per-enemy v1.3 mechanics (cheap: only flagged enemies do anything)
+function enemyGimmick(e, dt) {
+  const d = e.def;
+  if (d.burrower && !(e.spawnT > 0)) { // red cap: 3.2 s above ground, 1.4 s under it
+    e.burrowT = (e.burrowT || 0) + dt;
+    if (e.burrowT >= (e.burrow ? 1.4 : 3.2) && !(e.stun > 0)) {
+      e.burrow = !e.burrow; e.burrowT = 0;
+      ART.smoke(B, e.x, e.y + 4, 6, '110,88,60', 4, 8);
+    }
+  }
+  if (d.shifter) { // boggart: swaps between phys form (immune to phys) and spell form (immune to spell)
+    if (!e.form) { e.form = Math.random() < 0.5 ? 'phys' : 'spell'; e.formT = Math.random() * 3; }
+    e.formT += dt;
+    if (e.formT >= 4) { e.form = e.form === 'phys' ? 'spell' : 'phys'; e.formT = 0; ART.smoke(B, e.x, e.y - 10, 5, '180,170,200', 4, 9); }
+  }
+  if (d.stealth) { // hinkypunk: hidden until hit by an area effect or near a tower; stays visible 3 s
+    if (e.revealT == null) { e.hidden = true; e.revealT = 0; }
+    for (const t of B.towers) if (Math.abs(t.x - e.x) < 90 && Math.abs(t.y - e.y) < 90 && dist(t, e) < 90) { e.revealT = 3; break; }
+    if (e.revealT > 0) { e.revealT -= dt; e.hidden = false; } else e.hidden = true;
+  }
+  if (d.dasher) { // skrewt: a short blast forward every few seconds
+    if (e.dashCd == null) e.dashCd = 2 + Math.random() * 2;
+    if (e.dashT > 0) e.dashT -= dt;
+    else if (!(e.stun > 0) && !(e.blocked > 0) && (e.dashCd -= dt) <= 0) {
+      e.dashT = 0.6; e.dashCd = 5;
+      ART.sparks(B, e.x - (e.face || 1) * 14, e.y - 6, 10, ['#ff8030', '#ffd060', '#fff'], 90, 0.45);
+      AUDIO.sfx('bang', { x:e.x, vol:0.5 });
+    }
+  }
+  if (d.waterOnly) e.wet = !!(tileFlag(e) & (TF_WET | TF_CHAN));
+  if (d.zigzag) e.zig = Math.sin(B.time * 5.5 + e.seed * 3) * 9 + Math.sin(B.time * 13 + e.seed) * 4; // pixie: erratic lateral wobble (drawn by ART)
+  if (d.curser) { // Dolohov: a purple curse disables the nearest tower in range for 2.5 s, marked 0.8 s ahead (v1.4 C)
+    if (e.castT > 0) e.castT -= dt;
+    if (e.curseT == null) e.curseT = 3;
+    if (!(e.stun > 0) && !(e.disT > 0) && !e.cursePend && (e.curseT -= dt) <= 0) {
+      let tg = null, bd = 160;
+      for (const t of B.towers) { const dd = dist(t, e); if (dd < bd && !(t.cursed > 0) && !(t.stone > 0)) { bd = dd; tg = t; } }
+      if (tg) {
+        e.curseT = 8; e.cursePend = true;
+        if (Math.abs(tg.x - e.x) > 2) e.face = tg.x > e.x ? 1 : -1;
+        // stunned or disarmed during the wind-up: the curse fizzles; the hero next to the tower or Protego turns it aside
+        addTelegraph({ kind:'circle', x:tg.x, y:tg.y + 4, r:30, dur:CURSE_WIND, col:'#c070ff', label:'Dolohov átka', owner:e, tower:tg, curse:true, interrupt:true, pend:'cursePend', fire:dolohovFire });
+      } else e.curseT = 0.5;
+    }
+  }
+  if (d.gazer) { // basilisk: every 9 s its gaze petrifies the towers (and the hero) in a 70-degree cone ahead (range 180) for 2.5 s
+    if (e.gazeT > 0) e.gazeT -= dt;
+    if (e.gazeCd == null) e.gazeCd = 5;
+    if (!(e.stun > 0) && !e.gazePend && (e.gazeCd -= dt) <= 0) {
+      const P = ePath(e), a = posAt(P, e.d), b = posAt(P, e.d + 12), dir = Math.atan2(b.y - a.y, b.x - a.x);
+      const m = { kind:'cone', x:e.x, y:e.y, ang:dir, spread:GAZE_HALF * 2, len:GAZE_LEN, dur:GAZE_WIND, col:'#c8f080', label:'Kővé dermesztő pillantás',
+        owner:e, follow:true, interrupt:true, pend:'gazePend', fire:gazeFire };
+      if (gazeHasTarget(m)) { e.gazeCd = 9; e.gazePend = true; addTelegraph(m); } // the cone shows 1 s before the gaze (v1.4 C)
+      else e.gazeCd = 0.5;
+    }
+  }
+}
+// Speed multiplier of the v1.3 movement effects (dash, wet grindylow, wading through a channel)
+function gimmickSpeed(e) {
+  let m = 1;
+  if (e.dashT > 0) m *= 3.5;
+  if (e.def.waterOnly) { if (e.wet) m *= 1.8; }
+  else if (!e.def.flying && (tileFlag(e) & TF_CHAN)) m *= 0.6;
+  return m;
+}
+
 function startBattle(node) {
   run.rewards = null;
   saveRun();
@@ -1149,12 +1445,15 @@ function startBattle(node) {
   const map = MAPS[node.map], pp = buildPaths(map);
   B = { node, map, path:pp.paths[0], paths:pp.paths, ents:pp.ents, towers:[], enemies:[], shots:[], fx:[], knights:[],
         ve:150 + (has('csokibeka') ? 40 : 0) + Math.round(MOD('start_ve')) - (asc() >= 7 ? 30 : 0),
-        speedMul:Math.max(0.3, 1 + MOD('enemy_speed')) * (asc() >= 2 ? 1.1 : 1) * (asc() >= 10 ? 1.08 : 1), waves:genWaves(run.floor, node.type, node.boss, pp.paths.length), wave:0,
+        speedMul:Math.max(0.3, 1 + MOD('enemy_speed')) * (asc() >= 2 ? 1.1 : 1) * (asc() >= 10 ? 1.08 : 1), waves:nodeWaves(node, run.floor), wave:0,
         spawnQ:[], spawnT:0, active:false, nextT:-1, speed:OPTS.speed, sel:null, hover:null, selTower:null,
         freeze:0, turnerUsed:false, over:false, msg:{ text:map.name + (pp.ents.length > 1 ? ' — két bejárat!' : pp.paths.length > 1 ? ' — elágazó út!' : ''), t:3 },
-        time:0, parts:[], corpses:[], shake:0, castleFlash:0, runners:[], zones:[], words:[], wordT:0, paused:false, heroSel:false };
-  B.bg = ART.buildBackground(B);
+        time:0, parts:[], corpses:[], shake:0, castleFlash:0, runners:[], zones:[], words:[], wordT:0, paused:false, heroSel:false, telegraphs:[], syn:null };
+  // the build spots come first, so the art keeps its lamps and torch posts off them; buildBackground resets B.blocked
+  B.blocked = new Set(); mapFeatures(B);
   B.spots = makeSpots(B);
+  B.bg = ART.buildBackground(B);
+  mapFeatures(B);
   heroInit();
   if (BF('reveal')) { // the enemy waves of this battle, from the Astronomy Tower
     const cnt = {}; for (const w of B.waves) for (const k of w.list) cnt[k] = (cnt[k] || 0) + 1;
@@ -1163,31 +1462,128 @@ function startBattle(node) {
   AUDIO.music(node.type !== 'boss' ? 'battle' : node.boss === 'voldemort' ? 'finale' : 'boss'); AUDIO.setIntensity(0); AUDIO.setAmbience(true);
   hideOverlay(); renderBar(); renderInfo(); updateHud();
   if (!tutFlag()) tutStart(); // the first battle of a new player
+  B.overlap = !TUT; B.pend = []; // the tutorial battle keeps the old wave rule (next wave only on a clear field)
+  recalcSynergy(false);
 }
 
+/* ---------- Overlapping waves (v1.4, Kingdom Rush style) ----------
+ * B.overlap (every battle except the tutorial's first one): the next wave can be called as soon as the current one
+ * has fully spawned, even while its enemies still walk. The early-call bonus grows with the time saved (earlySave),
+ * and every early call shaves 1-2 s off the spell and ultimate cooldowns. A player who never calls early gets the old
+ * pace: the next wave comes WAVE_GAP seconds after the field is clear. The end-of-wave reward (15 + wave x 5) and
+ * Molly's heal come once for every wave when that wave is cleared (B.pend: called waves not yet rewarded; every
+ * enemy carries its wave number in e.wv). Victory: the last wave has spawned and no enemy is left. Calling is
+ * blocked while too many enemies are alive (LIVE_CAP). Nothing of this is saved: a reloaded battle restarts. */
+const WAVE_GAP = 10, LIVE_CAP = 60;
+const liveCount = () => { let n = 0; for (const e of B.enemies) if (!e.dead) n++; return n; };
+// '' = the next wave can be called now; otherwise why not: 'none' | 'busy' (old rule) | 'spawning' | 'full'
+function canCallWave() {
+  if (!B || B.over || B.wave >= B.waves.length) return 'none';
+  if (!B.overlap) return B.active ? 'busy' : '';
+  if (B.spawnQ.length) return 'spawning';
+  if (B.wave > 0) { const n = liveCount(); if (n > 0 && (n >= LIVE_CAP || n + B.waves[B.wave].list.length > LIVE_CAP * 1.25)) return 'full'; } // a clear field can always call
+  return '';
+}
+// Is calling now an early call (does it earn a bonus)?
+const waveEarly = () => !!B && (B.overlap ? B.wave > 0 && (B.nextT > 0 || B.active) : B.nextT > 0);
+// Seconds an early call saves: the countdown when the field is clear, otherwise the gap plus the time the slowest
+// living enemy still needs to reach the goal (at most 20 s); this falls as the wave advances (the countdown ring)
+function earlySave() {
+  if (!B || !waveEarly()) return 0;
+  if (!B.overlap || B.nextT > 0) return Math.max(0, B.nextT);
+  let m = 0;
+  for (const e of B.enemies) if (!e.dead) { const t = eLeft(e) / Math.max(8, e.def.speed * B.speedMul); if (t > m) m = t; }
+  return WAVE_GAP + Math.min(20, m);
+}
+// Fraction of the countdown ring on the wave button and the skulls (1 = just started, 0 = the wave comes by itself)
+function waveRing() {
+  if (!B || !waveEarly()) return -1;
+  if (!B.overlap) return Math.min(1, B.nextT / WAVE_GAP);
+  const s = earlySave(); B.saveMax = Math.max(B.saveMax || 0, s);
+  return B.saveMax > 0 ? Math.min(1, s / B.saveMax) : 0;
+}
+// End-of-wave reward and Molly's heal, once for every wave
+function waveReward(w) {
+  B.ve += 15 + w * 5;
+  const healers = B.towers.filter(t => t.k === 'molly' && t.spec === 'b').reduce((s, t) => s + 1 + Math.round(AP(t, 'healAdd')), 0) + Math.max(0, Math.round(MOD('wave_heal')));
+  if (healers && run.hp < run.maxHp) {
+    const before = run.hp;
+    run.hp = Math.min(run.maxHp, run.hp + healers);
+    B.fx.push({ type:'text', x:W - 60, y:B.path.pts[B.path.pts.length - 1].y - 40, text:'+' + (run.hp - before), icon:'shield', color:'#8f8', t:1.2, max:1.2 });
+  }
+}
+// The overlapping wave flow, once per update; returns true when the battle was won
+function tickWavesOverlap(dt) {
+  if (B.spawnQ.length) {
+    B.spawnT -= dt;
+    if (B.spawnT <= 0) { const s = B.spawnQ.shift(); spawn(s); B.spawnT = SPAWN_GAP[s.k] || 0.75; }
+    if (!B.spawnQ.length) B.saveMax = 0; // the wave is out: the ring starts from full
+  }
+  for (let i = B.pend.length - 1; i >= 0; i--) {
+    const w = B.pend[i];
+    if (w === B.wave && B.spawnQ.length) continue;
+    let left = false; for (const e of B.enemies) if (!e.dead && e.wv === w) { left = true; break; }
+    if (left) continue;
+    B.pend.splice(i, 1); waveReward(w);
+  }
+  let alive = B.spawnQ.length > 0;
+  if (!alive) for (const e of B.enemies) if (!e.dead) { alive = true; break; }
+  B.active = alive;
+  if (alive) return false;
+  if (B.wave >= B.waves.length) { if (!B.pend.length) { winBattle(); return true; } return false; }
+  if (B.wave > 0) {
+    if (B.nextT < 0) { B.nextT = WAVE_GAP; B.saveMax = 0; }
+    B.nextT -= dt; if (B.nextT <= 0) callWave();
+  }
+  return false;
+}
 function callWave() {
-  if (!B || B.over || B.active || B.wave >= B.waves.length) return;
+  const why = canCallWave();
+  if (why) {
+    if (why === 'full' && !(B.msg && B.msg.full)) B.msg = { text:'Túl sok ellenfél van a pályán — előbb ritkítsd őket!', icon:'skull', t:2.2, full:true };
+    return false;
+  }
   const w = B.waves[B.wave];
-  if (B.nextT > 0) B.ve += earlyBonus(); // bonus for calling the wave early
-  B.spawnQ = w.list.map((k, i) => ({ k, hpMul:w.hpMul, pi:(w.pis && w.pis[i]) || 0 }));
+  if (waveEarly()) { // bonus for calling the wave early
+    const save = earlySave(), bonus = earlyBonus();
+    B.ve += bonus;
+    if (B.overlap) {
+      const cut = 1 + Math.min(1, save / 30); // the early call also shaves the spell and ultimate cooldowns
+      if (B.spellCd) for (const k in B.spellCd) if (B.spellCd[k] > 0) B.spellCd[k] = Math.max(0, B.spellCd[k] - cut);
+      if (B.champ && B.champ.ultCd > 0) B.champ.ultCd = Math.max(0, B.champ.ultCd - cut);
+      B.earlyCalls = (B.earlyCalls || 0) + 1;
+      floatText(W - 70, H - 90, '+' + bonus, '#b8f0a0', 1.2, 16, 'spark');
+      AUDIO.sfx('earlyCall');
+    }
+  }
+  const early = B.overlap && B.active; // enemies of a wave called on top of a live one (for the defeat tips)
+  B.spawnQ = w.list.map((k, i) => ({ k, hpMul:w.hpMul, pi:(w.pis && w.pis[i]) || 0, wv:B.wave + 1, early }));
   B.spawnT = 0; B.active = true; B.wave++; B.nextT = -1;
+  if (B.overlap) { B.pend.push(B.wave); B.saveMax = 0; }
   const bossK = w.list.find(k => ENEMIES[k].boss), boss = !!bossK, giant = w.list.includes('orias');
   AUDIO.sfx(boss ? 'bossHorn' : 'horn');
   B.skullHot = -1;
   const bossTxt = bossK === 'voldemort' ? 'Voldemort és Nagini érkezik!' : bossK ? ENEMIES[bossK].name + ' érkezik!' : '';
   ART.banner(B, B.wave + '. hullám', boss ? bossTxt : giant ? 'Egy óriás közeledik!' : B.wave === B.waves.length ? 'Az utolsó roham!' : B.map.name, boss);
   updateHud();
+  return true;
 }
 
-const earlyBonus = () => Math.max(0, Math.round(10 + MOD('early_wave_ve')));
+const SPAWN_GAP = { akromantula:0.28, fejvadasz:0.4, vorossapkas:0.32, tundermano:0.18 };
+// Old rule: a flat +10; overlapping waves: grows with the seconds saved (4 + 1.2 per second)
+const earlyBonus = () => Math.max(0, Math.round((B && B.overlap ? 4 + earlySave() * EARLY_PER_S : 10) + MOD('early_wave_ve')));
+const EARLY_PER_S = 1.2;
 function spawn(s) {
   const def = ENEMIES[s.k];
-  const hp = def.hp * s.hpMul * Math.max(0.2, 1 + MOD('enemy_hp') - (threeActs() && actOf(run.floor) === 1 ? BV('act1_weaken') : 0)) * (s.k === 'bellatrix' && asc() >= 10 ? 2 : def.boss && asc() >= 10 ? 1.5 : 1);
+  // B.map.diff: per-map life multiplier that evens out the layouts (long roads and helpful gimmicks are easier); not for bosses
+  const hp = def.hp * s.hpMul * (def.boss ? 1 : B.map.diff || 1) * Math.max(0.2, 1 + MOD('enemy_hp') - (threeActs() && actOf(run.floor) === 1 ? BV('act1_weaken') : 0)) * (s.k === 'bellatrix' && asc() >= 10 ? 2 : def.boss && asc() >= 10 ? 1.5 : 1);
   if (s.k === 'halalfalo') AUDIO.sfx('whoosh', { x:20 });
   else if (s.k === 'inferus') AUDIO.sfx('rise', { x:20 });
   const pi = Math.min(B.paths.length - 1, s.pi || 0);
   B.enemies.push({ k:s.k, def, hp, maxHp:hp, d:0, pi, stun:0, appT:5, walk:Math.random() * 6, seed:Math.random() * 10, face:1, flash:0, hitT:0,
+    wv:s.wv || B.wave, early:!!s.early,
     spawnT:{ halalfalo:1.0, inferus:0.9, akromantula:0.6 }[s.k] || 0, ...posAt(B.paths[pi], 0) });
+  noteSeen(s.k); // the "Új ellenfél" card on the first sighting (v1.4 C)
   // Boss entrance: a short dramatic moment (slow motion, spotlight and the name)
   if (def.boss || def.elite) { const e = B.enemies[B.enemies.length - 1]; if (ART.bossIntro) ART.bossIntro(B, e); AUDIO.sfx(def.boss ? 'bossIntro' : 'eliteIntro', { x:20 }); if (def.boss) B.slowmo = Math.max(B.slowmo || 0, 0.7); }
 }
@@ -1218,14 +1614,14 @@ function towerStats(t) {
   const dmgK = t.k === 'patronus' ? 0 : MOD(K.dmg);
   // Neville's Bátor szív: faster with every enemy around him (count from the previous frame)
   const brave = AP(t, 'ratePerEnemy') ? Math.min(AP(t, 'rateCap'), AP(t, 'ratePerEnemy') * (t.nIn || 0)) : 0;
-  const rateMul = Math.max(0.25, 1 + MOD('rate_all') + MOD(K.rate) + AP(t, 'rateMul') + (t.bRate || 0) + brave);
+  const rateMul = Math.max(0.25, 1 + MOD('rate_all') + MOD(K.rate) + AP(t, 'rateMul') + (t.bRate || 0) + brave + (t.synRate || 0)); // synRate: group synergy (v1.4 C)
   return {
     dmg: d.dmg * (1 + 0.5 * lv) * (1 + 0.2 * sk) * (has('bodza') ? 1.2 : 1) * Math.max(0, 1 + MOD('dmg_all') + dmgK + (CREATURES.includes(t.k) ? BV('creature_dmg') : 0))
       * (S('grop', 'b') ? 2 : 1) * (S('aberforth', 'b') ? 1.5 : 1)
-      * (S('patronus', 'b') ? 2 : 1) * (S('molly', 'a') ? 1.2 : 1) * (t.bDmg || 1) * (1 + AP(t, 'dmgMul')),
+      * (S('patronus', 'b') ? 2 : 1) * (S('molly', 'a') ? 1.2 : 1) * (t.bDmg || 1) * (1 + AP(t, 'dmgMul')) * (1 + (t.synDmg || 0)),
     range: d.range * (1 + 0.08 * lv) * (has('terkep') ? 1.12 : 1) * Math.max(0.3, 1 + MOD('range_all') + MOD(K.range))
       * (t.k === 'luna' ? Math.max(0.3, 1 + MOD('aura_radius')) : 1)
-      * (S('patronus', 'a') ? 1.2 : 1) * (S('bimba', 'a') ? 1.15 : 1) * (S('grop', 'a') ? 1.25 : 1) * (S('aberforth', 'b') ? 1.15 : 1) * (1 + AP(t, 'rangeMul')),
+      * (S('patronus', 'a') ? 1.2 : 1) * (S('bimba', 'a') ? 1.15 : 1) * (S('grop', 'a') ? 1.25 : 1) * (S('aberforth', 'b') ? 1.15 : 1) * (1 + AP(t, 'rangeMul')) * (1 + (t.synRange || 0)),
     rate: d.rate * (1 - 0.1 * lv) / rateMul
       * (S('diak', 'a') ? 0.6 : 1) * (S('kingsley', 'a') ? 0.55 : 1) * (S('manok', 'a') ? 0.5 : 1) * (S('csikocsor', 'a') ? 0.6 : 1) * (S('grop', 'b') ? 1.4 : 1),
     khp: (d.khp || 0) * (1 + 0.5 * lv) * (1 + 0.2 * sk) * (S('mcgalagony', 'b') ? 2.5 : 1) * Math.max(0.2, 1 + MOD('knight_hp')) * (1 + AP(t, 'knightHp')),
@@ -1505,19 +1901,19 @@ function addBurn(e, dps, dur) {
   if (e.dead || !(dps > 0)) return;
   dps += MOD('burn_dps'); // tree bonus: flat dps
   if (!(e.burnT > 0)) e.burnD = 0;
-  e.burnD = Math.max(e.burnD, dps); e.burnT = Math.max(e.burnT || 0, dotDur(dur));
+  e.burnD = Math.max(e.burnD, dps); e.burnT = Math.max(e.burnT || 0, dotDur(dur)); e.burnS = e.lastSrc;
 }
 function addPoison(e, dps, dur) {
   if (e.dead || e.def.undead) return;
   dps += MOD('poison_dps'); // tree bonus: flat dps per stack
   if (!(e.poiT > 0)) { e.poiN = 0; e.poiD = 0; }
-  e.poiD = Math.max(e.poiD, dps); e.poiN = Math.min(3, e.poiN + 1); e.poiT = dotDur(dur);
+  e.poiD = Math.max(e.poiD, dps); e.poiN = Math.min(3, e.poiN + 1); e.poiT = dotDur(dur); e.poiS = e.lastSrc;
 }
 function addBleed(e, dps, dur) {
   if (e.dead || e.def.dementor) return;
   dps += MOD('bleed_dps'); // tree bonus: flat dps per stack
   if (!(e.bleT > 0)) { e.bleN = 0; e.bleD = 0; }
-  e.bleD = Math.max(e.bleD, dps); e.bleN = Math.min(5, e.bleN + 1); e.bleT = dotDur(dur);
+  e.bleD = Math.max(e.bleD, dps); e.bleN = Math.min(5, e.bleN + 1); e.bleT = dotDur(dur); e.bleS = e.lastSrc;
 }
 function addSlow(e, p, dur) {
   if (e.dead) return;
@@ -1551,11 +1947,14 @@ function knockback(e, px) {
   e.d = Math.max(0, e.d - px * Math.max(0, 1 + MOD('knockback')));
 }
 // Ticks damage-over-time and timers; called once per enemy per frame (not while time is frozen)
+// The source a DoT tick is credited to in the damage meter (hurt() itself gets no src, so nothing else changes)
+let DOT_SRC = null;
 function tickStatus(e, dt) {
-  if (e.burnT > 0) { e.burnT -= dt; hurt(e, e.burnD * dt, 'fire', true); }
-  if (e.poiT > 0) { e.poiT -= dt; hurt(e, e.poiD * e.poiN * dt, 'true', true); }
-  if (e.bleT > 0) { e.bleT -= dt; hurt(e, e.bleD * e.bleN * dt, 'true', true); }
-  if (e.snareT > 0) { e.snareT -= dt; hurt(e, 15 * dt, 'true', true); }
+  if (e.burnT > 0) { e.burnT -= dt; DOT_SRC = e.burnS; hurt(e, e.burnD * dt, 'fire', true); }
+  if (e.poiT > 0) { e.poiT -= dt; DOT_SRC = e.poiS; hurt(e, e.poiD * e.poiN * dt, 'true', true); }
+  if (e.bleT > 0) { e.bleT -= dt; DOT_SRC = e.bleS; hurt(e, e.bleD * e.bleN * dt, 'true', true); }
+  if (e.snareT > 0) { e.snareT -= dt; DOT_SRC = e.snareS || e.lastSrc; hurt(e, 15 * dt, 'true', true); }
+  DOT_SRC = null;
   if (e.rootT > 0) e.rootT -= dt;
   if (e.slowT > 0) e.slowT -= dt;
   if (e.shredT > 0) e.shredT -= dt;
@@ -1573,6 +1972,7 @@ function tickStatus(e, dt) {
 function resistMul(e, kind, src) {
   const d = e.def;
   if (d.dementor) return kind === 'patronus' ? 3 : 0.1;
+  if (d.shifter && e.form === kind) return 0; // the boggart's current form shrugs off that damage type
   let r = 1;
   if (kind === 'phys' || kind === 'fire') {
     const a = Math.max(0, (d.armor || 0) + MOD('enemy_armor') - (e.shredT > 0 ? e.shred : 0)) * Math.max(0, 1 - MOD('armor_pen'));
@@ -1584,7 +1984,8 @@ function resistMul(e, kind, src) {
   if (kind === 'fire' && d.fireWeak) r *= 2.5;
   return Math.max(0.05, r);
 }
-const DEATH_SFX = { halalfalo:'poof', bellatrix:'thud', farkas:'growl', akromantula:'squish', inferus:'groan', troll:'thud', orias:'thud', dementor:'icy', fenrir:'growl', nagini:'hiss', voldemort:'thud' };
+const DEATH_SFX = { halalfalo:'poof', bellatrix:'thud', farkas:'growl', akromantula:'squish', inferus:'groan', troll:'thud', orias:'thud', dementor:'icy', fenrir:'growl', nagini:'hiss', voldemort:'thud',
+  fejvadasz:'poof', vorossapkas:'squish', tundermano:'squish', durrfarku:'thud', mumus:'poof', hinkypunk:'icy', grindylow:'squish', dolohov:'poof', bazilliszkusz:'hiss' };
 function floatText(x, y, text, color, dur, size, icon) {
   if (B.fx.length > 160) return;
   B.fx.push({ type:'text', x, y, text, color, t:dur, max:dur, size, icon });
@@ -1592,6 +1993,8 @@ function floatText(x, y, text, color, dur, size, icon) {
 // kind: damage type; quiet: DoT ticks (no crits, sounds or texts); src: the tower that dealt it
 function hurt(e, amt, kind, quiet, src) {
   if (e.dead || !(amt > 0)) return 0;
+  if (e.burrow) return 0; // under the ground
+  if (e.hidden) { e.hidden = false; e.revealT = 3; } // an area effect found the hinkypunk
   const d = e.def;
   const r = resistMul(e, kind, src);
   let m = r * Math.max(0, 1 + MOD(DT_MOD[kind] || 'dmg_phys'));
@@ -1609,6 +2012,15 @@ function hurt(e, amt, kind, quiet, src) {
     if (ch > 0 && Math.random() < ch) { m *= 2 + MOD('crit_mult'); crit = true; }
   }
   const dmg = amt * m;
+  // damage meter (v1.4): credited to the tower (summons, zones, knights pass their owner) or the hero; DoT ticks go to
+  // whoever applied them (e.burnS / poiS / bleS / snareS, through DOT_SRC); overkill is not counted
+  const cr = src || DOT_SRC;
+  if (cr && (cr.cx != null || cr === B.champ)) {
+    const dealt = Math.min(dmg, Math.max(0, e.hp));
+    cr.dmgDone = (cr.dmgDone || 0) + dealt;
+    if (e.hp - dmg <= 0) cr.kills = (cr.kills || 0) + 1;
+  }
+  if (!quiet) e.lastSrc = src || null;
   e.hp -= dmg;
   if (!quiet) {
     e.flash = 0.08; e.hitT = 0.12; e.hitDir = src && src.x != null ? (src.x < e.x ? 1 : -1) : 0;
@@ -1644,13 +2056,16 @@ function hurt(e, amt, kind, quiet, src) {
 }
 
 const SPOT_COUNT = 14;
+// Tiles under the battle HUD corners (status + hero top-left, buttons top-right, spells bottom-left, help bottom-right):
+// a build spot there could not be clicked or tapped
+const hudTile = (x, y) => (y === 0 && (x <= 5 || x >= 18)) || (y === 1 && x <= 4) || ((y === 2 || y === 3) && x <= 3) || (y >= 13 && (x <= 8 || x >= 21));
 // Fixed build spots per map (Kingdom Rush style): next to the road, best path coverage first, never adjacent to
 // each other. The layout depends only on the map, so players can learn it.
 function makeSpots(B) {
   const tiles = B.path.tiles, cand = [], seed = (B.node && B.node.map || 0) * 7 + 3;
   for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS - 1; x++) {
     const key = x + ',' + y;
-    if (tiles.has(key) || B.blocked.has(key)) continue;
+    if (tiles.has(key) || B.blocked.has(key) || hudTile(x, y) || (B.map.water || []).some(([wx, wy, ww, wh]) => x >= wx && x < wx + ww && y >= wy && y < wy + wh)) continue;
     let near = false;
     for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (tiles.has((x + dx) + ',' + (y + dy))) near = true;
     if (!near) continue;
@@ -1698,6 +2113,7 @@ function placeTower(cx, cy) {
   const t = { k, def, cx, cy, x:cx * T + T / 2, y:cy * T + T / 2, lvl:1, cd:0.3, spent:cost, knight:null, drop:0.35 };
   B.towers.push(t);
   if (def.type === 'knight') makeKnight(t);
+  recalcSynergy(true);
   if (!keys.shift) B.sel = null;
   B.selTower = null;
   renderBar(); renderInfo();
@@ -1748,9 +2164,11 @@ const upgradeCost = t => Math.round(t.def.cost * 0.7 * t.lvl * Math.max(0.1, 1 -
 function sellTower() {
   const t = B && B.selTower; if (!t) return;
   B.ve += Math.round(t.spent * sellRate());
+  if (t.dmgDone > 0) (B.sold = B.sold || []).push({ k:t.k, def:t.def, lvl:t.lvl, dmgDone:t.dmgDone, kills:t.kills || 0 }); // stays in the meter
   ART.sellFx(B, t); AUDIO.sfx('sell', { x:t.x });
   B.towers = B.towers.filter(x => x !== t);
   B.knights = B.knights.filter(k => k !== t.knight && k !== t.knight2 && k.owner !== t);
+  recalcSynergy(false);
   B.selTower = null; renderInfo();
 }
 function useTurner() {
@@ -1779,23 +2197,18 @@ function update(dt) {
   if (B.protegoT > 0) B.protegoT -= dt;
   if (B.msg) { B.msg.t -= dt; if (B.msg.t <= 0) B.msg = null; }
   // Wave flow
-  if (B.active) {
+  if (B.overlap) { if (tickWavesOverlap(dt)) return; }
+  else if (B.active) { // the old rule (tutorial battle): the next wave only after the field is clear
     B.spawnT -= dt;
     if (B.spawnQ.length && B.spawnT <= 0) {
       const s = B.spawnQ.shift(); spawn(s);
-      B.spawnT = s.k === 'akromantula' ? 0.28 : 0.75;
+      B.spawnT = SPAWN_GAP[s.k] || 0.75;
     }
     if (!B.spawnQ.length && !B.enemies.length) {
       B.active = false;
-      B.ve += 15 + B.wave * 5;
-      const healers = B.towers.filter(t => t.k === 'molly' && t.spec === 'b').reduce((s, t) => s + 1 + Math.round(AP(t, 'healAdd')), 0) + Math.max(0, Math.round(MOD('wave_heal')));
-      if (healers && run.hp < run.maxHp) {
-        const before = run.hp;
-        run.hp = Math.min(run.maxHp, run.hp + healers);
-        B.fx.push({ type:'text', x:W - 60, y:B.path.pts[B.path.pts.length - 1].y - 40, text:'+' + (run.hp - before), icon:'shield', color:'#8f8', t:1.2, max:1.2 });
-      }
+      waveReward(B.wave);
       if (B.wave >= B.waves.length) { winBattle(); return; }
-      B.nextT = 10;
+      B.nextT = WAVE_GAP;
     }
   } else if (B.nextT > 0) {
     B.nextT -= dt; if (B.nextT <= 0) callWave();
@@ -1822,6 +2235,7 @@ function update(dt) {
     }
   }
   computeBuffs();
+  tickTrain(dt); tickWillow(dt);
   heroEngage();
   // Enemies
   const knightDps = Math.max(0, 1 + MOD('knight_dps'));
@@ -1832,9 +2246,12 @@ function update(dt) {
     if (B.freeze > 0) continue;
     tickStatus(e, dt);
     if (e.dead) continue;
+    if (e.def.boss) { if (e.phase == null) { e.phase = 1; e.phaseT = 9; } e.phaseT += dt; } // boss phases (v1.4 C)
+    if (e.def.v13) enemyGimmick(e, dt);
     if (e.stun > 0) { e.stun -= dt; continue; }
     let blocker = null;
-    if (!e.def.flying && !e.heroLock) for (const k of B.knights) if (k.hp > 0 && blocks(k, e)) { blocker = k; break; }
+    // burrowed red caps tunnel under the knights
+    if (!e.def.flying && !e.heroLock && !e.burrow) for (const k of B.knights) if (k.hp > 0 && blocks(k, e)) { blocker = k; break; }
     if (e.heroLock) { // held by the hero: they fight each other
       heroTakeHit(e, dt); e.walk += dt * 2; e.blocked = 0.15;
     } else if (blocker) {
@@ -1853,16 +2270,18 @@ function update(dt) {
       if (e.slowT > 0) sp *= 1 - e.slowP;
       if (e.disT > 0) sp *= 0.7;
       if (e.hasteT > 0) { e.hasteT -= dt; sp *= 1.35; } // Fenrir's howl
+      if (e.def.v13 || B.tflags) sp *= gimmickSpeed(e);
       sp = Math.max(sp, e.def.speed * B.speedMul * 0.2);
       if (e.confuse > 0) { e.confuse -= dt; sp = -sp * 0.6; }
       e.d = Math.max(0, e.d + sp * dt); e.walk += dt * e.def.speed / 7 * (sp > 0 ? sp / (e.def.speed * B.speedMul) : 0.6);
     }
     if (e.k === 'fenrir') bossFenrir(e, dt);
     else if (e.k === 'voldemort') bossVoldemort(e, dt);
+    else if (e.k === 'bellatrix') bossBellatrix(e);
     if (e.def.apparate) {
       e.appT -= dt;
       if (e.appT <= 0) {
-        e.appT = asc() >= 10 ? 3.5 : 5;
+        e.appT = (asc() >= 10 ? 3.5 : 5) * (e.phase >= 2 ? 0.8 : 1); // enraged Bellatrix apparates more often
         ART.apparate(B, e.x, e.y); AUDIO.sfx('apparate', { x:e.x });
         e.d += 80;
         const np = posAt(ePath(e), e.d); ART.apparate(B, np.x, np.y);
@@ -1871,8 +2290,16 @@ function update(dt) {
     const ox = e.x, ep = ePath(e);
     Object.assign(e, posAt(ep, e.d));
     if (Math.abs(e.x - ox) > 0.05) e.face = e.x > ox ? 1 : -1;
-    if (e.d >= ep.len) { e.dead = true; e.escaped = true; castleHit(e.def.castle); if (B.over) return; }
+    if (e.d >= ep.len) {
+      e.dead = true; e.escaped = true;
+      if (e.def.steal && run.gold > 0) { // a Snatcher grabs galleons on the way in
+        const g = Math.min(run.gold, e.def.steal); run.gold -= g;
+        B.fx.push({ type:'text', x:W - 70, y:ep.pts[ep.pts.length - 1].y - 56, text:'−' + g, icon:'galleon', color:'#ffcf70', t:1.1, max:1.1 });
+      }
+      castleHit(e.def.castle, e); if (B.over) return;
+    }
   }
+  if (B.freeze <= 0) tickTelegraphs(dt); // boss / elite ability markers (v1.4 C)
   // Knights respawn; summoned allies (temp) fight everything next to them and vanish when beaten or when their time is up
   for (const k of B.knights) {
     if (k.fight > 0) k.fight -= dt;
@@ -1905,11 +2332,15 @@ function update(dt) {
     if (t.cast > 0) t.cast -= dt;
     const chilled = t.k !== 'patronus' && t.k !== 'luna' && dementors.some(d => dist(d, t) < 75);
     t.chilled = chilled;
-    const inRange = B.enemies.filter(e => !e.dead && dist(e, t) <= st.range);
+    const inRange = B.enemies.filter(e => !e.dead && !untargetable(e) && dist(e, t) <= st.range);
     t.nIn = inRange.length;
     ART.towerTick(B, t, dt, inRange.length);
     if (t.drop > 0) continue;
     if (t.disabled > 0) { t.disabled -= dt; t.wind = 0; t.armed = false; continue; } // hit by Voldemort's curse
+    if (t.stone > 0 || t.cursed > 0) { // petrified by the basilisk / cursed by Dolohov
+      if (t.stone > 0) t.stone = Math.max(0, t.stone - dt); else t.cursed = Math.max(0, t.cursed - dt);
+      t.wind = 0; t.armed = false; continue;
+    }
     if (t.abFlash) { t.abFlash.t -= dt; if (t.abFlash.t <= 0) t.abFlash = null; }
     if (t.lvl >= 4 && !t.dive) tickAbilities(t, st, dt, inRange);
     if (t.dive) { updateDive(t, st, dt); continue; }
@@ -1937,7 +2368,7 @@ function update(dt) {
       if (t.k === 'flitwick' && t.spec === 'a' && order[1]) targets.push(order[1]);
       if (t.k === 'weasley' && t.spec === 'b') targets = [best, best, best];
       let dragon = false;
-      const splashMul = Math.max(0.2, 1 + MOD('splash_radius'));
+      const splashMul = Math.max(0.2, 1 + MOD('splash_radius')) * (1 + (t.synSplash || 0));
       const panEvery = Math.round(AP(t, 'panEvery')) || 4;
       targets.forEach((tg, i) => {
         const shot = { k:t.k, src:t, x:o.x, y:o.y, target:tg, tx:tg.x, ty:tg.y - 4, dmg:st.dmg, kind:t.def.kind, splash:(t.def.splash || 0) * splashMul, trail:[], delay:type === 'volley' ? i * 0.07 : 0 };
@@ -1980,7 +2411,7 @@ function update(dt) {
         }
         if (t.def.stun && !e.def.flying && !e.dead) {
           applyStun(e, t.def.stun * (t.spec === 'a' ? 1.6 : 1));
-          if (t.spec === 'b') { addRoot(e, e.stun + 0.6); e.snareT = Math.max(e.snareT || 0, e.stun + 0.6); } // Devil's Snare holds a while longer
+          if (t.spec === 'b') { addRoot(e, e.stun + 0.6); e.snareT = Math.max(e.snareT || 0, e.stun + 0.6); e.snareS = t; } // Devil's Snare holds a while longer
           ART.vines(B, e, Math.max(e.stun, e.rootT || 0));
         }
       }
@@ -2179,12 +2610,19 @@ function updateDive(t, st, dt) {
   } else if (d.phase === 1 && d.t >= 0.45) { t.dive = null; t.multi = null; }
 }
 
-// Fenrir Greyback howls: two werewolves join him and nearby werewolves run faster
+// Fenrir Greyback howls: two werewolves join him and nearby werewolves run faster. v1.4 (C): the howl is marked 0.7 s
+// ahead (head thrown back, a ring of its reach); below 40 % life the pack is fast for good (phase 2).
 function bossFenrir(e, dt) {
   if (e.howl > 0) e.howl -= dt;
+  if (e.phase === 1 && e.hp <= e.maxHp * 0.4) setPhase(e, 2, 'A falka megvadul!', 'A vérfarkasok mostantól gyorsabbak');
+  if (e.phase >= 2) for (const o of B.enemies) if (o.k === 'farkas' && !o.dead && !(o.hasteT > 0.2)) o.hasteT = 0.3;
   e.howlT = (e.howlT == null ? 6 : e.howlT) - dt;
-  if (e.howlT > 0) return;
-  e.howlT = asc() >= 10 ? 5.5 : 7; e.howl = 1.2;
+  if (e.howlT > 0 || e.howlPend) return;
+  e.howlT = asc() >= 10 ? 5.5 : 7; e.howl = HOWL_WIND + 0.05; e.howlPend = true;
+  addTelegraph({ kind:'circle', x:e.x, y:e.y + 8, dy:8, r:160, dur:HOWL_WIND, col:'#d8d0ff', label:'Üvöltés', owner:e, follow:true, pend:'howlPend', fire:m => fenrirHowlNow(m.owner) });
+}
+function fenrirHowlNow(e) {
+  e.howl = 1.2;
   const hm = (B.waves[Math.max(0, B.wave - 1)] || {}).hpMul || 1;
   for (let i = 0; i < 2; i++) {
     spawn({ k:'farkas', hpMul:hm });
@@ -2195,20 +2633,21 @@ function bossFenrir(e, dt) {
   if (ART.fenrirHowl) ART.fenrirHowl(B, e); else floatText(e.x, e.y - 50, 'Auuu!', '#ddd', 1, 15);
   AUDIO.sfx('howl', { x:e.x });
 }
-// Voldemort: Nagini shields him; every few seconds a killing curse knocks out the most valuable tower nearby
+// Voldemort: Nagini shields him; every few seconds a killing curse knocks out the most valuable tower nearby.
+// v1.4 (C): a green target ring 1.2 s ahead (blocked by the hero next to the tower or by Protego, see avadaFire);
+// when Nagini is dead (phase 2) the curses come 30 % faster.
 function bossVoldemort(e, dt) {
   e.shielded = B.enemies.some(o => o.k === 'nagini' && !o.dead);
+  if (e.shielded) e.hadNagini = true;
+  else if (e.phase === 1 && e.hadNagini) setPhase(e, 2, 'Voldemort dühöng!', 'Nagini elesett: gyorsabb Avada Kedavra');
   if (e.cast > 0) e.cast -= dt;
   e.curseT = (e.curseT == null ? 5 : e.curseT) - dt;
-  if (e.curseT > 0) return;
-  e.curseT = asc() >= 10 ? 4.5 : 6;
+  if (e.curseT > 0 || e.avadaPend) return;
   const tg = B.towers.filter(t => !(t.drop > 0) && !(t.disabled > 0) && dist(t, e) < 300).sort((a, b) => b.spent - a.spent)[0];
   if (!tg) return;
-  tg.disabled = 4; e.cast = 0.6;
-  if (ART.killCurse) ART.killCurse(B, e, tg);
-  else B.fx.push({ type:'chain', x:e.x, y:e.y - 20, x2:tg.x, y2:tg.y - 10, t:0.4, max:0.4 });
-  floatText(tg.x, tg.y - 34, 'Avada Kedavra!', '#7dff8a', 1.2, 13);
-  AUDIO.sfx('avada', { x:e.x });
+  e.curseT = (asc() >= 10 ? 4.5 : 6) * (e.phase >= 2 ? 0.7 : 1); e.avadaPend = true;
+  if (Math.abs(tg.x - e.x) > 2) e.face = tg.x > e.x ? 1 : -1;
+  addTelegraph({ kind:'circle', x:tg.x, y:tg.y + 4, r:34, dur:AVADA_WIND, col:'#5aff78', label:'Avada Kedavra', owner:e, tower:tg, avada:true, pend:'avadaPend', fire:avadaFire });
 }
 
 // End of act I or II: heal, gold and a relic, then the next act begins
@@ -2352,9 +2791,9 @@ function heroOrder(x, y) {
 function heroEngage() {
   for (const e of B.enemies) e.heroLock = false;
   const c = B.champ;
-  if (!heroAlive() || c.state === 'walk' || B.freeze > 0) return;
+  if (!heroAlive() || c.state === 'walk' || B.freeze > 0 || c.stoneT > 0) return;
   let n = 0;
-  const cand = B.enemies.filter(e => !e.dead && !e.def.flying && !e.def.boss && !(e.spawnT > 0) && Math.abs(e.x - c.x) < 30 && Math.abs(e.y - c.y) < 30 && dist(e, c) < 30);
+  const cand = B.enemies.filter(e => !e.dead && !e.def.flying && !e.def.boss && !(e.spawnT > 0) && !untargetable(e) && Math.abs(e.x - c.x) < 30 && Math.abs(e.y - c.y) < 30 && dist(e, c) < 30);
   if (cand.length > 1) cand.sort((a, b) => dist(a, c) - dist(b, c));
   for (const e of cand) { if (n >= c.st.block) break; e.heroLock = true; n++; }
 }
@@ -2407,7 +2846,7 @@ const abv = (v, r) => Array.isArray(v) ? v[r - 1] : v;
 // An auto skill: returns true if it fired (its trigger was met)
 function heroSkill(s, r) {
   const c = B.champ, st = c.st, o = ART.heroPos(B);
-  const near = rad => B.enemies.filter(e => !e.dead && !(e.spawnT > 0) && dist(e, c) <= rad);
+  const near = rad => B.enemies.filter(e => !e.dead && !(e.spawnT > 0) && !untargetable(e) && dist(e, c) <= rad);
   const crowd = (list, rad) => { let best = null, bn = 0; for (const e of list) { let n = 0; for (const x of list) if (Math.hypot(x.x - e.x, x.y - e.y) <= rad) n++; if (n > bn) { bn = n; best = e; } } return { e:best, n:bn }; };
   let tx = c.x, ty = c.y, col = '#ffe9a0';
   if (s.id === 'stupor') {
@@ -2469,6 +2908,7 @@ function heroTick(dt) {
   if (c.shieldT > 0) { c.shieldT -= dt; if (c.shieldT <= 0) c.shield = 0; }
   heroCurses(dt);
   if (c.state === 'dying') { c.dieT -= dt; if (c.dieT <= 0) c.state = 'dead'; return; }
+  if (c.stoneT > 0 && c.state !== 'dead') { c.stoneT -= dt; return; } // petrified by the basilisk's gaze (v1.4 C)
   if (c.state === 'dead') {
     c.respawn -= dt;
     c.hp = c.maxHp * (1 - Math.max(0, c.respawn) / c.respawnMax); // heals during the countdown
@@ -2504,7 +2944,7 @@ function heroTick(dt) {
   }
   c.atkT -= dt; c.boltT -= dt;
   let mt = null;
-  for (const e of B.enemies) if (!e.dead && !e.def.flying && !(e.spawnT > 0) && (e.heroLock || dist(e, c) < 30) && (!mt || e.heroLock > mt.heroLock)) mt = e;
+  for (const e of B.enemies) if (!e.dead && !e.def.flying && !(e.spawnT > 0) && !untargetable(e) && (e.heroLock || dist(e, c) < 30) && (!mt || e.heroLock > mt.heroLock)) mt = e;
   if (mt) {
     c.state = 'fight';
     if (c.atkT <= 0) { // basic attack, close: a golden wand strike
@@ -2519,7 +2959,7 @@ function heroTick(dt) {
   } else c.state = 'idle';
   if (c.boltT <= 0 && !(mt && c.atkT < st.meleeT * 0.5)) { // basic attack, ranged: a golden bolt (also at flyers)
     let tg = null;
-    for (const e of B.enemies) if (!e.dead && !(e.spawnT > 0) && e !== mt && dist(e, c) <= st.range && (!tg || eLeft(e) < eLeft(tg))) tg = e;
+    for (const e of B.enemies) if (!e.dead && !(e.spawnT > 0) && !untargetable(e) && e !== mt && dist(e, c) <= st.range && (!tg || eLeft(e) < eLeft(tg))) tg = e;
     if (!tg && mt) tg = mt;
     if (tg) {
       c.boltT = st.boltT; c.aim = Math.atan2(tg.y - 10 - (c.y - 18), tg.x - c.x); c.cast = 0.35;
@@ -2591,7 +3031,7 @@ function spellsKnown() {
 }
 // Practised spells (run rewards): +30% power and -15% cooldown per level, max 3
 const spellLv = k => (run && run.spellLv && run.spellLv[k]) || 0;
-const spellCd = k => SPELLS[k].cd * (1 - 0.15 * spellLv(k));
+const spellCd = k => SPELLS[k].cd * (1 - 0.15 * spellLv(k)) * (k === 'serege' && B && B.synDa ? 1 - B.synDa : 1); // Dumbledore Serege synergy (v1.4 C)
 const spellPow = k => 1 + 0.3 * spellLv(k);
 const heroFrom = () => (ART.heroPos ? ART.heroPos(B) : { x:W - 50, y:B.path.pts[B.path.pts.length - 1].y - 40 });
 function spellReady(k) { return B && !B.over && !(B.spellCd && B.spellCd[k] > 0); }
@@ -2615,7 +3055,7 @@ function castSpell(k, x, y) {
   }
   if (ART.heroCast) ART.heroCast(B, k, x, y);
   if (k === 'stupor') { // a red bolt from the hero to the enemy nearest to the click
-    const e = B.enemies.filter(o => !o.dead).sort((a, b) => Math.hypot(a.x - x, a.y - y) - Math.hypot(b.x - x, b.y - y))[0];
+    const e = B.enemies.filter(o => !o.dead && !untargetable(o)).sort((a, b) => Math.hypot(a.x - x, a.y - y) - Math.hypot(b.x - x, b.y - y))[0];
     if (!e || Math.hypot(e.x - x, e.y - y) > sp.r * 2) { B.spellCd[k] = 0; B.casting = k; floatText(x, y - 10, 'Nincs cél', '#ccc', 0.8, 12); return; }
     const o = heroFrom();
     B.shots.push({ k:'diak', src:null, x:o.x, y:o.y, target:e, tx:e.x, ty:e.y - 4, dmg:(30 + F * 6) * pw, kind:'spell', splash:0, stun:2, trail:[], delay:0, spd:950 });
@@ -2642,7 +3082,7 @@ function castSpell(k, x, y) {
     B.fx.push({ type:'ring', x, y, r:8, r2:sp.r, color:'#a8d8ff', t:0.6, max:0.6, w:5, glow:true });
     AUDIO.sfx('icy', { x });
   } else if (k === 'leviosa') {
-    const e = B.enemies.filter(o => !o.dead && !o.def.boss).sort((a, b) => Math.hypot(a.x - x, a.y - y) - Math.hypot(b.x - x, b.y - y))[0];
+    const e = B.enemies.filter(o => !o.dead && !o.def.boss && !untargetable(o)).sort((a, b) => Math.hypot(a.x - x, a.y - y) - Math.hypot(b.x - x, b.y - y))[0];
     if (e && Math.hypot(e.x - x, e.y - y) <= sp.r * 2) {
       ART.sparks(B, e.x, e.y - 10, 20, ['#fff', '#ffe9a0'], 120, 0.6);
       e.d = Math.max(0, e.d - 150 * pw); Object.assign(e, posAt(ePath(e), e.d)); applyStun(e, 1);
@@ -2687,9 +3127,11 @@ function usePotion(i) {
   AUDIO.sfx('upgrade'); saveRun(); updateHud(); renderBar();
 }
 
-function castleHit(n) {
-  if (B.protegoT > 0) { floatText(W - 60, B.path.pts[B.path.pts.length - 1].y - 40, 'Protego!', '#a8d8ff', 0.8, 14); AUDIO.sfx('clang'); return; }
+// e (optional): the enemy that got through, for the leak statistics (v1.4)
+function castleHit(n, e) {
+  if (B.protegoT > 0) { floatText(W - 60, B.path.pts[B.path.pts.length - 1].y - 40, 'Protego!', '#a8d8ff', 0.8, 14); AUDIO.sfx('clang'); if (e) recordLeak(e, 0); return; }
   if (asc() >= 5) n += 1;
+  if (e) recordLeak(e, n);
   run.hp -= n;
   AUDIO.sfx('castle');
   B.castleFlash = 0.4; B.shake = Math.max(B.shake, n >= 5 ? 0.45 : 0.15);
@@ -2711,6 +3153,8 @@ function castleHit(n) {
 
 function winBattle() {
   B.over = true;
+  meterCommit();
+  run.lastHeroes = battleHeroes();
   const type = B.node.type;
   if (type === 'boss') {
     if (threeActs() && actOf(run.floor) < 3) { actComplete(actOf(run.floor)); return; }
@@ -2728,6 +3172,521 @@ function winBattle() {
   else { run.rewards = genRewards(rewardCount()); saveRun(); showReward(); }
 }
 
+// Screen shake for any effect (B.shake decays in update; render applies it only when the Képrázkódás option is on)
+function addShake(v) { if (B) B.shake = Math.max(B.shake || 0, v); }
+
+/* ---------- Damage meter, upgrade preview (v1.4 item 3) ----------
+ * Every tower and the hero collect t.dmgDone / t.kills in hurt(); sold towers stay in B.sold. Battle fields only,
+ * nothing new is saved except run.allyDmg ({ allyKey: damage over the run }, optional) and run.lastHeroes (the
+ * "A csata hősei" strip of the reward screen, cleared on the next floor). */
+const icK = (k, fb) => (typeof ICON !== 'undefined' && ICON.has && ICON.has(k)) ? k : fb; // a v1.4 icon, or an old one
+const fmtN = v => v >= 10000 ? Math.round(v / 1000) + 'e' : v >= 1000 ? (v / 1000).toFixed(1).replace('.', ',') + 'e' : String(Math.round(v));
+const num2 = v => v.toFixed(2).replace('.', ',');
+function meterTotal() {
+  let s = B.champ && B.champ.dmgDone > 0 ? B.champ.dmgDone : 0;
+  for (const t of B.towers) s += t.dmgDone || 0;
+  for (const t of B.sold || []) s += t.dmgDone || 0;
+  return s;
+}
+function meterCommit() {
+  if (!B || B.meterDone || !run) return;
+  B.meterDone = true;
+  const a = run.allyDmg = (run.allyDmg && typeof run.allyDmg === 'object') ? run.allyDmg : {};
+  for (const t of B.towers.concat(B.sold || [])) if (t.dmgDone > 0) a[t.k] = Math.round((a[t.k] || 0) + t.dmgDone);
+}
+// Top 3 allies of the battle and the hero, with their share of the damage
+function battleHeroes() {
+  if (!B) return null;
+  const all = B.towers.concat(B.sold || []).filter(t => t.dmgDone > 0), total = meterTotal();
+  if (!(total > 0)) return null;
+  const c = B.champ || {};
+  return { top:all.sort((a, b) => b.dmgDone - a.dmgDone).slice(0, 3).map(t => ({ k:t.k, lvl:t.lvl, d:Math.round(t.dmgDone), n:t.kills || 0, p:Math.round(t.dmgDone / total * 100) })),
+    hero:{ d:Math.round(c.dmgDone || 0), n:c.kills || 0, p:Math.round((c.dmgDone || 0) / total * 100) } };
+}
+function heroesHtml(h) {
+  if (!h || !Array.isArray(h.top) || !h.top.length) return '';
+  const chip = (img, name, p, n, cls) => `<span class="hz${cls ? ' ' + cls : ''}"><img src="${img}" alt=""><span class="hzn">${name}</span><b>${p}%</b><small>${n} ölés</small></span>`;
+  return `<div class="heroes"><div class="hz-t">${IH(icK('meter', 'star'), 15)} A csata hősei</div><div class="hz-row">`
+    + h.top.filter(t => TOWERS[t.k]).map((t, i) => chip(ART.portrait(t.k, 64), TOWERS[t.k].name, t.p, t.n, i === 0 ? 'best' : '')).join('')
+    + (h.hero ? chip(ART.iconURL('hero', 64), 'Védelmező', h.hero.p, h.hero.n, 'hero') : '') + '</div></div>';
+}
+// The tower after the next upgrade (spec: the chosen specialisation at level 2 -> 3)
+const nextLevel = (t, spec) => ({ ...t, lvl:t.lvl + 1, spec:t.lvl === 2 ? spec : t.spec });
+// "Sebzés 24 → 36 · Táv 130 → 145 · Ütem 1,10 → 0,95 mp" (an unchanged value is shown once)
+function statPreview(t, next) {
+  const a = towerStats(t), b = towerStats(next);
+  const ar = (x, y, f) => f(x) === f(y) ? f(x) : `${f(x)} → <b>${f(y)}</b>`, R = v => String(Math.round(v));
+  if (t.def.type === 'knight') return `Kőlovag ${ar(a.khp, b.khp, R)} élet · Táv ${ar(a.range, b.range, R)}`;
+  return `Sebzés ${ar(a.dmg, b.dmg, R)} · Táv ${ar(a.range, b.range, R)} · Ütem ${ar(a.rate, b.rate, num2)} mp`;
+}
+// Next-level range preview (dashed ring) while the upgrade / specialisation button is hovered or armed
+function drawDashedRange(x, y, r) {
+  if (ART.drawRangeDashed) { ART.drawRangeDashed(ctx, x, y, r, '#ffe9a0'); return; }
+  ctx.save(); ctx.setLineDash([9, 7]); ctx.lineDashOffset = -performance.now() / 50;
+  ctx.lineWidth = 2.5; ctx.strokeStyle = 'rgba(255,233,160,.9)'; ctx.shadowColor = '#000'; ctx.shadowBlur = 3;
+  ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+}
+
+/* ---------- Leaks, defeat summary and adaptive tips (v1.4 item 4) ----------
+ * Run fields (optional, old saves have none): run.leaks { enemyKey: [count, shield lost] }, run.leakFloors
+ * [{ f:floor, m:map, s:shield }], run.leakWhy { tipKey: weight }, run.leakHints [tipKey] (in-battle hint shown). */
+const LEAK_TIPS = {
+  dementor_nopat:{ short:'Dementor jutott át: csak a Patrónus sebzi rendesen!', tip:'A dementort csak a patrónus-sebzés bántja igazán (Patrónus, Luna, Aberforth, ×3): minden más alig karcolja. Állíts patrónus-védőt az útjuk mellé, és használd az Expecto Patronumot (E).' },
+  dementor:{ short:'Dementor jutott át: több patrónus kell!', tip:'A dementorok ellen kevés volt a patrónus-sebzés: fejleszd a Patrónust (az Ezüst pajzs ötszörös sebzést ad ellenük), és a hidegük a többi tornyot is lassítja.' },
+  hinkypunk:{ short:'Láthatatlan lidércfény: terület-sebzés felfedi!', tip:'A lidércfény láthatatlan, amíg terület-sebzés nem éri vagy toronyhoz nem ér: a Weasley-ikrek tűzijátéka, Bimba mandragórája vagy Grop dobbantása felfedi, utána mindenki lőheti.' },
+  vorossapkas:{ short:'Vörössapkás bújt át a föld alatt!', tip:'A vörössapkások időnként a föld alá bújnak, és a lovagok alatt is átjutnak: kell sebzés az út második felében is, ahol újra felbukkannak.' },
+  tundermano:{ short:'Repülő manók: a lovag nem állítja meg őket!', tip:'A cornwalli tündérmanók repülnek és cikáznak, a lovagok nem állják útjukat: gyors vagy területre ható sebzés kell (Weasley-ikrek, Kentaurok, Flitwick).' },
+  mumus:{ short:'Mumus: keverd a fizikai és varázssebzést!', tip:'A mumus alakot vált: hol a fizikai, hol a varázssebzés nem hat rá. Legyen mindkét fajta a pálya ugyanazon szakaszán.' },
+  fejvadasz:{ short:'Fejvadász szökött be: galleont is lop!', tip:'A fejvadászok gyorsak, párban jönnek, és galleont is lopnak: Luna lassítása vagy egy bénító átok megfogja őket az út elején.' },
+  durrfarku:{ short:'Szurcsók: a páncélján csak varázs és tűz hatol át!', tip:'A durrfarkú szurcsók páncélja vastag, és időnként előrerobban: varázs- vagy tűzsebzés hat rá, a fizikai alig.' },
+  grindylow:{ short:'Vízidémon: a víz mellett nagyon gyors!', tip:'A bundás vízidémon a víz melletti úton nagyon gyors: ott legyen a védelem, ahol az út a vizet követi.' },
+  dolohov:{ short:'Dolohov átjutott: a lila kör előre jelzi az átkát!', tip:'Dolohov átka megbénítja a legközelebbi tornyot, de a lila kör előre jelzi: ha a hősöd a torony mellett áll, vagy él a Protego, az átok lepattan; bénítással vagy lefegyverzéssel meg is szakíthatod.' },
+  bazilliszkusz:{ short:'Baziliszkusz: lépj ki a pillantása elől!', tip:'A baziliszkusz pillantása előtt egy másodpercig látszik a kúp: a tornyokat és a hőst is kővé dermeszti benne. Vidd ki a hőst, építs oldalra, és egy bénító átok megszakítja a pillantást.' },
+  voldemort:{ short:'Voldemort áttört: a zöld kör az Avada Kedavra célja!', tip:'Voldemort halálos átka előtt zöld kör jelzi a célzott tornyot: vidd oda a hősödet, vagy használd a Protegót (W), és az átok lepattan. Előbb Naginit öld meg, utána Voldemort sebezhető, de dühösebb.' },
+  bellatrix:{ short:'Bellatrix áttört: félúton előrehoppanál!', tip:'Bellatrix fél életnél dühbe gurul: előrehoppanál, és két halálfalót hív. Tartogass sebzést az út második felére is.' },
+  fenrir:{ short:'Fenrir áttört: az üvöltés gyorsítja a falkát!', tip:'Fenrir üvöltése előtt hátraveti a fejét: a körében lévő vérfarkasok felgyorsulnak, 40 % élet alatt pedig az egész falka végleg gyorsabb. Lassítás (Luna, Bimba) és terület-sebzés kell.' },
+  boss:{ short:'A főellenség áttört: Molly és a Protego segít!', tip:'A főellenség ellen Molly Weasley háromszoros sebzést ad, a Protego (W) pedig az utolsó pillanatban megmentheti a pajzsot. Tartsd meg rájuk a varázserőt.' },
+  big:{ short:'Óriás vagy troll tört át: kell a nagy sebzés!', tip:'Az óriásoknak és trolloknak sok élete van: Hagrid, Csikócsőr és Molly erős ellenük, az óriás viszont ellenáll a varázslatoknak.' },
+  fast:{ short:'Gyors vérfarkasok: lassítás kell!', tip:'A vérfarkasok gyorsak: Luna lassítása, Bimba bénítása vagy McGalagony lovagja megfogja őket.' },
+  inferus:{ short:'Inferus jutott át: félnek a tűztől!', tip:'Az inferusok lassúak, de szívósak, és félnek a tűztől: a Weasley-ikrek tűzijátéka két és félszeres sebzést okoz nekik.' },
+  early:{ short:'Korai hívás: a két hullám együtt áttört!', tip:'Korán hívott hullám jutott át, mert a két hullám egyszerre támadt: hívd a következőt csak akkor, ha az előző már gyengül, vagy erősíts előtte.' },
+  swarm:{ short:'Sokan jutottak át: kell terület-sebzés!', tip:'Sok kis ellenfél jutott át: a terület-sebzés (Weasley-ikrek, Bimba, Kingsley láncátka) és a meglévő tornyok fejlesztése segít.' },
+};
+function leakWhy(e) {
+  const d = e.def, own = k => B.towers.some(t => t.k === k);
+  if (d.dementor) return own('patronus') || own('luna') || own('aberforth') ? 'dementor' : 'dementor_nopat';
+  if (d.stealth) return 'hinkypunk';
+  if (d.burrower) return 'vorossapkas';
+  if (d.zigzag) return 'tundermano';
+  if (d.shifter) return 'mumus';
+  if (d.steal) return 'fejvadasz';
+  if (d.dasher) return 'durrfarku';
+  if (d.waterOnly) return 'grindylow';
+  if (e.k === 'dolohov' || e.k === 'bazilliszkusz') return e.k;
+  if (e.k === 'voldemort' || e.k === 'bellatrix' || e.k === 'fenrir') return e.k;
+  if (d.boss) return 'boss';
+  if (d.elite || e.k === 'troll') return 'big';
+  if (e.k === 'farkas') return 'fast';
+  if (d.fireWeak) return 'inferus';
+  return 'swarm';
+}
+const objF = v => (v && typeof v === 'object' && !Array.isArray(v)) ? v : {};
+// An enemy reached the goal and took `lost` shield (0 under Protego)
+function recordLeak(e, lost) {
+  if (!run || !B) return;
+  const L = run.leaks = objF(run.leaks), r = Array.isArray(L[e.k]) ? L[e.k] : (L[e.k] = [0, 0]);
+  r[0]++; r[1] += lost;
+  const lf = run.leakFloors = Array.isArray(run.leakFloors) ? run.leakFloors : [];
+  let f = lf.find(x => x.f === run.floor);
+  if (!f) { f = { f:run.floor, m:B.node.map, s:0 }; lf.push(f); }
+  f.s += lost;
+  const why = leakWhy(e), W2 = run.leakWhy = objF(run.leakWhy), wt = Math.max(1, lost);
+  W2[why] = (W2[why] || 0) + wt;
+  if (e.early) W2.early = (W2.early || 0) + wt * 0.8;
+  const key = e.early && !(Array.isArray(run.leakHints) && run.leakHints.includes('early')) && lost > 0 ? 'early' : why;
+  const seen = run.leakHints = Array.isArray(run.leakHints) ? run.leakHints : [];
+  if (!seen.includes(key) && LEAK_TIPS[key]) { seen.push(key); B.msg = { text:LEAK_TIPS[key].short, icon:icK('leak', 'shield'), t:3.5 }; }
+}
+const floorName = f => threeActs() ? `${ROMAN[actOf(f)]} felvonás ${floorInAct(f)}. szint` : `${f}. szint`;
+// The defeat panel: what got through, where the shield went, the run's best ally and one tailored tip
+function defeatHtml() {
+  const L = objF(run.leaks), ks = Object.keys(L).filter(k => ENEMIES[k] && Array.isArray(L[k])).sort((a, b) => (L[b][1] - L[a][1]) || (L[b][0] - L[a][0]));
+  let h = '<div class="defeat">';
+  if (ks.length) {
+    h += `<div class="df-h">${IH(icK('leak', 'shield'), 16)} Ők jutottak át</div><div class="df-leaks">`
+      + ks.slice(0, 10).map(k => `<span class="df-lk" title="${ENEMIES[k].name}"><img src="${ART.enemyIconURL(k, ENEMIES[k], 40)}" alt=""><b>×${L[k][0]}</b><small>−${L[k][1]}</small></span>`).join('') + '</div>';
+  }
+  const lf = (Array.isArray(run.leakFloors) ? run.leakFloors : []).filter(x => x && x.s > 0).sort((a, b) => b.s - a.s)[0];
+  if (lf) h += `<div class="df-row">A legtöbb pajzs itt veszett el: <b>${floorName(lf.f)}</b>${MAPS[lf.m] ? ' — ' + MAPS[lf.m].name : ''} (−${lf.s})</div>`;
+  const A = objF(run.allyDmg), best = Object.keys(A).filter(k => TOWERS[k]).sort((a, b) => A[b] - A[a])[0];
+  if (best) h += `<div class="df-row">${IH(icK('crown', 'star'), 16)} A menet legjobb szövetségese: <img class="df-pt" src="${ART.portrait(best, 64)}" alt=""> <b>${TOWERS[best].name}</b> (${fmtN(A[best])} sebzés)</div>`;
+  const Wh = objF(run.leakWhy), tk = Object.keys(Wh).filter(k => LEAK_TIPS[k]).sort((a, b) => Wh[b] - Wh[a])[0];
+  if (tk) h += `<div class="df-tip"><b>Tipp a következő menetre:</b> ${LEAK_TIPS[tk].tip}</div>`;
+  return h + '</div>';
+}
+
+/* ---------- v1.4 (C): telegraphs, boss phases, boss bar, map nodes, wave preview, new enemies, group synergies ----------
+ * Nothing here is saved except optional fields: run.choices[i].seed / .threat (map nodes; an old node without them keeps
+ * the old unseeded waves) and OPTS.seen (enemy types met, settings save). Battle state (B.telegraphs, e.phase, B.syn)
+ * lives only in the battle. */
+
+// A deterministic Math.random for fn (mulberry32): a map node's waves are generated from its seed, so the threats shown
+// on the map are the ones that come. Restores the previous Math.random even if fn throws (the test bot swaps it too).
+function seeded(seed, fn) {
+  const real = Math.random;
+  let a = seed | 0;
+  Math.random = () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  try { return fn(); } finally { Math.random = real; }
+}
+const mapPathCount = mi => 1 + ((MAPS[mi] && MAPS[mi].alt) || []).length;
+// The waves of a battle node: seeded when the node has a seed (v1.4 C), the old random waves otherwise
+function nodeWaves(node, f) {
+  const gen = () => genWaves(f, node.type, node.boss, mapPathCount(node.map), MAPS[node.map]);
+  return node.seed != null ? seeded(node.seed, gen) : gen();
+}
+// How dangerous an enemy type looks on the map node (the 2-3 shown threats): bosses and elites, then special mechanics
+function threatScore(k) {
+  const d = ENEMIES[k];
+  if (d.boss) return 100;
+  if (k === 'bazilliszkusz') return 92;
+  if (k === 'dolohov') return 88;
+  if (d.elite) return 80;
+  if (d.dementor) return 60;
+  if (d.stealth) return 56;
+  if (d.flying) return 52;
+  if (d.burrower) return 48;
+  if (d.shifter) return 46;
+  if (d.dasher) return 44;
+  if (k === 'troll') return 42;
+  if (d.steal) return 40;
+  if (d.waterOnly) return 38;
+  if (d.fireWeak) return 30;
+  return 10;
+}
+function wavesThreats(waves) {
+  const cnt = {};
+  for (const w of waves) for (const k of w.list) cnt[k] = (cnt[k] || 0) + 1;
+  return Object.keys(cnt).sort((a, b) => threatScore(b) - threatScore(a) || cnt[b] - cnt[a]).slice(0, 3);
+}
+// New battle nodes get a wave seed and their threat list (called by genChoices)
+function nodeInfo(o, f) {
+  if (o.type !== 'harc' && o.type !== 'elit' && o.type !== 'boss') return o;
+  o.seed = rnd(1e9) + 1;
+  try { o.threat = wavesThreats(nodeWaves(o, f)); } catch (e) { o.threat = null; }
+  return o;
+}
+// One line about the map's trick, from its features
+function mapGimmick(m) {
+  const g = [];
+  if (m.rail) g.push('Roxfort Expressz a síneken');
+  if (m.willow) g.push('Fúriafűz');
+  if (m.chasm) g.push('szakadék, két híd');
+  if (m.channels) g.push('vízcsatornák (lassítanak)');
+  else if (m.water) g.push('víz az út mellett');
+  if (m.fountain) g.push('szökőkút, kettéváló út');
+  const ents = new Set([m.pts].concat(m.alt || []).map(p => p[0].join(','))).size;
+  if (ents > 1) g.push(ents > 2 ? ents + ' bejárat' : 'két bejárat');
+  else if (m.alt) g.push('elágazó út');
+  return g.join(' · ') || 'egyetlen kanyargó út';
+}
+// Short tag of an enemy type for the wave preview and the map node; [text, css class]
+function enemyTag(k) {
+  const d = ENEMIES[k];
+  if (d.boss) return ['főellenség', 'boss'];
+  if (d.elite) return ['elit', 'boss'];
+  if (d.dementor) return ['csak patrónus', 'mag'];
+  if (d.stealth) return ['láthatatlan', 'mag'];
+  if (d.flying) return ['repül', 'fly'];
+  if (d.burrower) return ['föld alá bújik', 'mag'];
+  if (d.shifter) return ['alakváltó', 'mag'];
+  if ((d.armor || 0) >= 0.4) return ['páncélos', 'arm'];
+  if (d.fireWeak) return ['tűzre érzékeny', 'fire'];
+  if (d.speed >= 80) return ['gyors', 'fast'];
+  if (d.steal) return ['galleont lop', 'fast'];
+  if (d.waterOnly) return ['vízben gyors', 'fly'];
+  return null;
+}
+// An enemy chip: drawn icon, optional count, the tag and an "ÚJ" mark for a type never met
+function enemyChip(k, n, size, lite) {
+  const t = lite ? null : enemyTag(k), nw = !seenSet().has(k);
+  return `<span class="ech" title="${ENEMIES[k].name}"><img src="${ART.enemyIconURL(k, ENEMIES[k], 40)}" width="${size}" height="${size}" alt="">`
+    + (n ? `<b>×${n}</b>` : '') + (t ? `<i class="tg ${t[1]}">${t[0]}</i>` : '') + (nw ? '<i class="tg new">ÚJ</i>' : '') + '</span>';
+}
+const NODE_REWARD = { harc:['handshake', 'szövetséges, gyakorlás vagy galleon'], elit:['gem', 'ereklye'], boss:['crown', 'a felvonás vége: ereklye, pajzs'] };
+// A battle node on the map: thumbnail, map name and trick, threats, reward type (old nodes: no threat row)
+function nodeCardHtml(c, i, title, icon) {
+  const m = MAPS[c.map], rw = c.type === 'boss' && (!threeActs() || actOf(run.floor) === 3) ? ['trophy', 'Roxfort megmenekül'] : NODE_REWARD[c.type];
+  const thumb = ART.mapThumbURL ? ART.mapThumbURL(c.map, 360, 225) : '';
+  const thr = Array.isArray(c.threat) ? c.threat.filter(k => ENEMIES[k]) : [];
+  return `<div class="opt nodex" data-act="node" data-arg="${i}"><div class="ic">${thumb ? `<img class="mthumb" src="${thumb}" alt="">` : ''}<span class="nx-ty">${IH(icon, 30)}</span></div>`
+    + `<div class="nm">${title}</div><div class="ds"><div class="nx-map"><b>${m.name}</b><span class="nx-gim">${mapGimmick(m)}</span></div>`
+    + (thr.length ? `<div class="nx-thr">${thr.map(k => enemyChip(k, 0, 26)).join('')}</div>` : '')
+    + `<div class="nx-rw">${IH(rw[0], 16)} Jutalom: ${rw[1]}</div></div></div>`;
+}
+
+/* Enemy types met so far (OPTS.seen, settings save). A player with earlier progress starts with the original enemies
+ * marked as seen, so only the newer types get the "Új ellenfél" card. */
+const OLD_ENEMIES = ['halalfalo', 'farkas', 'akromantula', 'inferus', 'troll', 'dementor', 'orias', 'bellatrix', 'fenrir', 'nagini', 'voldemort'];
+let SEEN = null;
+function seenSet() {
+  if (SEEN) return SEEN;
+  let list = Array.isArray(OPTS.seen) ? OPTS.seen.filter(k => typeof k === 'string') : null;
+  if (!list) {
+    let old = false;
+    try { const s = META.state || {}; old = !!tutFlag() || (s.earned || 0) > 0 || (s.winsTotal || 0) > 0; } catch (e) { old = true; }
+    list = old ? OLD_ENEMIES.slice() : [];
+  }
+  SEEN = new Set(list);
+  return SEEN;
+}
+const encQueue = [];
+let encTimer = 0;
+// First sighting of an enemy type: remember it and queue the small "Új ellenfél" card
+function noteSeen(k) {
+  const s = seenSet(); if (s.has(k)) return;
+  s.add(k); OPTS.seen = [...s]; saveOpts();
+  if (B && !B.botPaused && !encQueue.includes(k)) { encQueue.push(k); if (!encTimer) showEncCard(); }
+}
+function enemyNote(k) {
+  const d = ENEMIES[k];
+  if (ENEMY_NOTE[k]) return ENEMY_NOTE[k];
+  if (d.dementor) return 'Repül; csak a patrónus sebzi rendesen';
+  if (d.fireWeak) return 'Lassú és szívós, de fél a tűztől';
+  if (d.boss) return 'Főellenség';
+  if (d.elite) return 'Elit: sok élete van, ellenáll a varázslatoknak';
+  if (k === 'farkas') return 'Gyors: lassítás kell ellene';
+  if (k === 'akromantula') return 'Rajban jön: terület-sebzés kell';
+  if (d.wand) return 'Pálcás: a Capitulatus kiütheti a pálcáját';
+  return 'Erős, lassú ellenfél';
+}
+// The non-blocking card at the right edge (6 s, one at a time); a click opens the enemy encyclopedia at its entry
+function showEncCard() {
+  let el = $('encCard');
+  const k = encQueue.shift();
+  if (!k || !B || B.over) { if (el) el.classList.remove('show'); encTimer = 0; return; }
+  if (!el) { el = document.createElement('button'); el.id = 'encCard'; el.className = 'on'; $('hud').appendChild(el); el.onclick = () => openEncyclopedia(el.dataset.k); }
+  el.dataset.k = k;
+  el.innerHTML = `<img src="${ART.enemyIconURL(k, ENEMIES[k], 64)}" alt=""><span class="ec-t"><small>${IH(icK('newmark', 'star'), 13)} Új ellenfél</small><b>${ENEMIES[k].name}</b><span>${enemyNote(k)}</span></span>`;
+  el.classList.remove('show'); void el.offsetWidth; el.classList.add('show');
+  AUDIO.sfx('newEnemy');
+  encTimer = setTimeout(() => { encTimer = 0; showEncCard(); }, 6000);
+}
+function openEncyclopedia(k) {
+  toggleHelp(true);
+  const row = $('enc-' + k);
+  if (row) { row.classList.add('hot'); row.scrollIntoView({ block:'center' }); }
+}
+
+/* Telegraphs: B.telegraphs items (drawn by ART.drawTelegraphs) plus game fields the art ignores: owner (the caster),
+ * fire (called once when t reaches dur), follow (x/y stay on the owner), interrupt (a stun / disarm of the owner cancels
+ * it), pend (the owner flag cleared on fire or cancel), tower (the target), avada / curse (for the bot and the tips). */
+const AVADA_WIND = 1.2, CURSE_WIND = 0.8, GAZE_WIND = 1, HOWL_WIND = 0.7, CURSE_GUARD = 60;
+const GAZE_HALF = 0.61, GAZE_LEN = 180, PHASE_SLOWMO = 0.5;
+function addTelegraph(m) {
+  m.t = 0;
+  (B.telegraphs || (B.telegraphs = [])).push(m);
+  AUDIO.sfx('telegraph', { x:m.x });
+  return m;
+}
+function dropTelegraph(m) { m.done = true; m.t = m.dur + 1; if (m.pend && m.owner) m.owner[m.pend] = false; }
+function tickTelegraphs(dt) {
+  const L = B.telegraphs; if (!L || !L.length) return;
+  for (const m of L) {
+    const o = m.owner;
+    if (!m.done && o) {
+      if (o.dead) { dropTelegraph(m); continue; }
+      if (m.interrupt && (o.stun > 0 || o.disT > 0)) { dropTelegraph(m); floatText(o.x, o.y - 50, 'Megszakítva!', '#ffe9a0', 1, 14); continue; }
+      if (m.follow) { m.x = o.x; m.y = o.y + (m.dy || 0); }
+    }
+    m.t += dt;
+    if (!m.done && m.t >= m.dur) { m.done = true; if (m.pend && o) o[m.pend] = false; if (m.fire) m.fire(m); }
+  }
+  for (let i = L.length - 1; i >= 0; i--) if (L[i].t > L[i].dur + 0.25) L.splice(i, 1);
+}
+// A curse aimed at a tower is turned aside by the hero standing close to it or by the player's Protego
+function curseBlocked(tg) {
+  const c = B.champ;
+  if (B.protegoT > 0) return 'protego';
+  if (heroAlive() && !(c.stoneT > 0) && Math.hypot(c.x - tg.x, c.y - tg.y) <= CURSE_GUARD) return 'hero';
+  return '';
+}
+function parryFx(tg, how) {
+  floatText(tg.x, tg.y - 46, 'Protego!', '#bfe0ff', 1.2, 17);
+  AUDIO.sfx('parry', { x:tg.x });
+  B.fx.push({ type:'ring', x:tg.x, y:tg.y - 6, r:8, r2:46, color:'#bfe0ff', t:0.5, max:0.5, w:4, glow:true });
+  ART.sparks(B, tg.x, tg.y - 14, 18, ['#bfe0ff', '#ffffff'], 140, 0.5);
+  if (how === 'hero') {
+    const c = B.champ;
+    c.cast = 0.45; c.skillT = 0.6; c.skillCol = '#bfe0ff'; c.aim = Math.atan2(tg.y - (c.y - 18), tg.x - c.x);
+    if (ART.heroSkillFx) ART.heroSkillFx(B, 'protego', c.x, c.y, 30);
+  }
+  B.cBlocked = (B.cBlocked || 0) + 1;
+}
+const inCone = (o, m) => { const dx = o.x - m.x, dy = o.y - m.y; if (dx * dx + dy * dy > m.len * m.len) return false; let da = Math.atan2(dy, dx) - m.ang; da = Math.atan2(Math.sin(da), Math.cos(da)); return Math.abs(da) <= m.spread / 2; };
+function avadaFire(m) {
+  const e = m.owner, tg = m.tower;
+  if (!B.towers.includes(tg)) return;
+  e.cast = 0.6;
+  if (Math.abs(tg.x - e.x) > 2) e.face = tg.x > e.x ? 1 : -1;
+  if (ART.killCurse) ART.killCurse(B, e, tg);
+  else { B.fx.push({ type:'chain', x:e.x, y:e.y - 20, x2:tg.x, y2:tg.y - 10, t:0.4, max:0.4 }); AUDIO.sfx('avada', { x:e.x }); }
+  const how = curseBlocked(tg);
+  if (how) { parryFx(tg, how); return; }
+  tg.disabled = 4; B.cLanded = (B.cLanded || 0) + 1;
+  floatText(tg.x, tg.y - 34, 'Avada Kedavra!', '#7dff8a', 1.2, 13);
+}
+function dolohovFire(m) {
+  const e = m.owner, tg = m.tower;
+  if (!B.towers.includes(tg)) return;
+  e.castT = 0.6; e.castAt = { x:tg.x, y:tg.y };
+  if (Math.abs(tg.x - e.x) > 2) e.face = tg.x > e.x ? 1 : -1;
+  AUDIO.sfx('deepZap', { x:tg.x, vol:0.7 });
+  const how = curseBlocked(tg);
+  if (how) { parryFx(tg, how); return; }
+  tg.cursed = 2.5; B.cLanded = (B.cLanded || 0) + 1;
+  floatText(tg.x, tg.y - 40, 'Megátkozva!', '#d090ff', 1.1, 13);
+}
+// The basilisk's gaze lands on everything still in the marked cone: towers and the hero (who can step out in time)
+function gazeFire(m) {
+  const e = m.owner;
+  e.gazeT = 1.2; e.gazeDir = m.ang;
+  let n = 0;
+  for (const t of B.towers) if (inCone(t, m)) { t.stone = 2.5; t.wind = 0; t.armed = false; n++; }
+  const c = B.champ;
+  if (heroAlive() && inCone(c, m)) { c.stoneT = 2.5; c.route = []; c.tx = null; if (c.state === 'walk') c.state = 'idle'; floatText(c.x, c.y - 50, 'Kővé dermedt!', '#c8e0a0', 1.2, 14); n++; }
+  // (the marker already named the gaze; no second floating title)
+  AUDIO.sfx('hiss', { x:e.x });
+}
+// Is anything worth a gaze in the cone ahead of the basilisk?
+function gazeHasTarget(m) {
+  if (B.towers.some(t => inCone(t, m))) return true;
+  return heroAlive() && inCone(B.champ, m);
+}
+
+/* Boss phases: e.phase 1-3 and e.phaseT (seconds since the change; the art draws the burst and the stronger aura).
+ * Bellatrix at 50 %, Fenrir at 40 % (life ticks on the boss bar), Voldemort when Nagini dies. */
+const BOSS_PHASE_AT = { bellatrix:[0.5], fenrir:[0.4] };
+function setPhase(e, ph, text, sub) {
+  e.phase = ph; e.phaseT = 0;
+  AUDIO.sfx('phase', { x:e.x });
+  B.slowmo = Math.max(B.slowmo || 0, PHASE_SLOWMO * Math.min(1, B.speed || 1)); // at most 0.5 s of real time at any speed
+  addShake(0.35);
+  if (text) ART.banner(B, text, sub || e.def.name, true);
+}
+function bossBellatrix(e) {
+  if (e.phase !== 1 || e.hp > e.maxHp * 0.5) return;
+  setPhase(e, 2, 'Bellatrix dühbe gurul!', 'Előrehoppanál, és halálfalókat hív');
+  const P = ePath(e);
+  ART.apparate(B, e.x, e.y); AUDIO.sfx('apparate', { x:e.x });
+  e.d = Math.max(e.d, Math.min(e.d + 80, P.len - 70)); Object.assign(e, posAt(P, e.d));
+  ART.apparate(B, e.x, e.y);
+  e.appT = Math.max(e.appT, 2.5);
+  const hm = (B.waves[Math.max(0, B.wave - 1)] || {}).hpMul || 1;
+  for (let i = 0; i < 2; i++) {
+    spawn({ k:'halalfalo', hpMul:hm, wv:e.wv });
+    const w = B.enemies[B.enemies.length - 1];
+    w.pi = e.pi || 0; w.d = Math.max(0, e.d - 22 - i * 18); Object.assign(w, posAt(ePath(w), w.d));
+  }
+}
+
+/* The boss bar: a wide life bar at the top with the name, the phase ticks and a thin second bar (Nagini, a second
+ * elite). placeBossBar() finds a spot clear of the HUD and the wave skulls (called from placeSkulls on every fit). */
+function placeBossBar(boxes) {
+  const k = typeof MOBILE !== 'undefined' && MOBILE ? 1.3 : 1, h = Math.round(48 * k), pad = 4;
+  const all = boxes.map(b => [b[0] - pad, b[1] - pad, b[2] + pad, b[3] + pad]);
+  for (const en of B.ents || []) all.push([en.x - 28, en.y - 28, en.x + 28, en.y + 28]);
+  const hit = r => all.some(b => r[0] < b[2] && r[2] > b[0] && r[1] < b[3] && r[3] > b[1]);
+  for (let w = Math.round(330 * k); w >= 190; w -= 28) {
+    for (let y = 6; y <= 120; y += 4) {
+      for (const dx of [0, -70, 70, -140, 140]) {
+        const x = Math.round(W / 2 - w / 2 + dx);
+        if (x < 4 || x + w > W - 4) continue;
+        if (!hit([x, y, x + w, y + h])) { B.barBox = { x, y, w, k }; return; }
+      }
+    }
+  }
+  B.barBox = { x:Math.round(W / 2 - 100 * k), y:6, w:Math.round(200 * k), k };
+}
+function drawBossBar() {
+  B.barBottom = 0;
+  let a = null, b = null;
+  const rank = e => (e.def.boss ? 1e6 : 0) + e.maxHp;
+  for (const e of B.enemies) {
+    if (e.dead || !(e.def.boss || e.def.elite)) continue;
+    if (!a || rank(e) > rank(a)) { b = a; a = e; } else if (!b || rank(e) > rank(b)) b = e;
+  }
+  if (!a) return;
+  if (!B.barBox) placeBossBar(hudBoxes());
+  const bx = B.barBox || { x:W / 2 - 165, y:8, w:330, k:1 }, k = bx.k || 1, x = bx.x, y = bx.y, w = bx.w;
+  const h = Math.round((b ? 46 : 34) * k), ic = Math.round(28 * k), fr = Math.max(0, a.hp / a.maxHp);
+  ctx.save();
+  ctx.fillStyle = 'rgba(18,11,7,.86)'; ART.roundRectPath(ctx, x, y, w, h, 9 * k); ctx.fill();
+  ctx.strokeStyle = a.def.boss ? (a.phase >= 2 ? '#ff7a50' : '#c8503a') : '#a8823a'; ctx.lineWidth = 1.5; ctx.stroke();
+  const icx = x + 3 * k + ic / 2, icy = y + 3 * k + ic / 2; // a lit medallion, so dark figures (Voldemort) stay readable
+  const ig = ctx.createRadialGradient(icx, icy - ic * 0.1, 1, icx, icy, ic * 0.55);
+  ig.addColorStop(0, '#7a6a52'); ig.addColorStop(1, '#2a1e12');
+  ctx.fillStyle = ig; ctx.beginPath(); ctx.arc(icx, icy, ic * 0.52, 0, Math.PI * 2); ctx.fill();
+  ctx.drawImage(ART.enemyIcon(a.k, a.def, 40), x + 3 * k, y + 3 * k, ic, ic);
+  const tx = x + ic + 7 * k, bw = x + w - 8 * k - tx;
+  ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.font = `bold ${Math.round(13 * k)}px Georgia`;
+  let label = a.def.name;
+  if (a.phase >= 2) label += ` · ${a.phase}. fázis`;
+  if (a.shielded) label += ' · Nagini védi';
+  ctx.lineWidth = 3; ctx.strokeStyle = '#000'; ctx.strokeText(label, tx, y + 10 * k, bw); ctx.fillStyle = a.phase >= 2 ? '#ffc8a8' : '#f3d98a'; ctx.fillText(label, tx, y + 10 * k, bw);
+  const by = y + 19 * k, bh = Math.round(10 * k);
+  ctx.fillStyle = '#0a0604'; ctx.fillRect(tx, by, bw, bh);
+  ctx.fillStyle = a.def.boss ? (a.phase >= 2 ? '#ff5a3a' : '#d0382a') : '#d0a040'; ctx.fillRect(tx, by, bw * fr, bh);
+  ctx.fillStyle = 'rgba(255,255,255,.18)'; ctx.fillRect(tx, by, bw * fr, Math.max(1, bh * 0.35));
+  for (const p of BOSS_PHASE_AT[a.k] || []) { // phase ticks: bright ahead, dim once passed
+    const px = Math.round(tx + bw * p) + 0.5;
+    ctx.fillStyle = fr > p ? '#ffe9a0' : 'rgba(255,233,160,.35)'; ctx.fillRect(px - 1, by - 3 * k, 2, bh + 6 * k);
+  }
+  ctx.strokeStyle = 'rgba(255,233,160,.5)'; ctx.lineWidth = 1; ctx.strokeRect(tx + 0.5, by + 0.5, bw - 1, bh - 1);
+  if (b) { // the second big enemy: a thin bar with its name
+    const y2 = y + 33 * k, f2 = Math.max(0, b.hp / b.maxHp);
+    ctx.font = `bold ${Math.round(10 * k)}px Georgia`; ctx.fillStyle = '#e8d8b0'; ctx.fillText(b.def.name, x + 8 * k, y2 + 3 * k, ic + 40 * k);
+    const t2 = x + ic + 50 * k, w2 = x + w - 8 * k - t2;
+    ctx.fillStyle = '#0a0604'; ctx.fillRect(t2, y2, w2, 6 * k);
+    ctx.fillStyle = b.def.boss ? '#d0382a' : '#c89040'; ctx.fillRect(t2, y2, w2 * f2, 6 * k);
+  }
+  ctx.restore();
+  B.barBottom = y + h;
+}
+
+/* Canon group synergies: distinct members on the field (counted on place / sell only, cached on the towers).
+ * "A roxforti csata lényei" is a descriptive label (they all fought in the Battle of Hogwarts), not a book group name. */
+const GROUPS = [
+  { id:'weasley', name:'A Weasley család', icon:'grp_weasley', members:['molly', 'weasley'],
+    tiers:[{ n:2, dmg:0.08, splash:0.2, d:'+8% sebzés, a tűzijáték 20%-kal nagyobb körben robban' }] },
+  { id:'teachers', name:'Roxfort tanárai', icon:'grp_teachers', members:['flitwick', 'bimba', 'mcgalagony', 'hagrid'],
+    tiers:[{ n:2, rate:0.08, d:'+8% támadási sebesség' }, { n:3, rate:0.15, d:'+15% támadási sebesség' }] },
+  { id:'order', name:'A Főnix Rendje', icon:'grp_order', members:['kingsley', 'molly', 'hagrid', 'aberforth'],
+    tiers:[{ n:2, dmg:0.08, d:'+8% sebzés' }, { n:3, dmg:0.15, d:'+15% sebzés' }] },
+  { id:'da', name:'Dumbledore Serege', icon:'grp_da', members:['diak', 'neville', 'luna'],
+    tiers:[{ n:2, range:0.06, daCd:0.2, d:'+6% hatótáv, a DS-hívás 20%-kal hamarabb töltődik' }, { n:3, range:0.1, daCd:0.35, d:'+10% hatótáv, a DS-hívás 35%-kal hamarabb töltődik' }] },
+  { id:'creatures', name:'A roxforti csata lényei', icon:'grp_creatures', members:['csikocsor', 'kentaur', 'manok', 'grop'],
+    tiers:[{ n:2, dmg:0.08, d:'+8% sebzés' }, { n:3, dmg:0.12, range:0.06, d:'+12% sebzés, +6% hatótáv' }] },
+];
+const groupsOf = k => GROUPS.filter(g => g.members.includes(k));
+const groupTier = (g, n) => { let t = null; for (const x of g.tiers) if (n >= x.n) t = x; return t; };
+const groupMax = g => g.tiers[g.tiers.length - 1].n;
+// Rebuilds B.syn ({ groupId: distinct members placed }) and the per-tower bonuses; announces a group that just levelled up
+function recalcSynergy(announce) {
+  if (!B) return;
+  const old = B.syn || {}, syn = {};
+  for (const g of GROUPS) { const ks = new Set(); for (const t of B.towers) if (g.members.includes(t.k)) ks.add(t.k); syn[g.id] = ks.size; }
+  B.syn = syn; B.synDa = 0;
+  for (const t of B.towers) { t.synDmg = 0; t.synRate = 0; t.synRange = 0; t.synSplash = 0; }
+  for (const g of GROUPS) {
+    const tr = groupTier(g, syn[g.id]); if (!tr) continue;
+    for (const t of B.towers) if (g.members.includes(t.k)) { t.synDmg += tr.dmg || 0; t.synRate += tr.rate || 0; t.synRange += tr.range || 0; t.synSplash += tr.splash || 0; }
+    if (tr.daCd) B.synDa = Math.max(B.synDa, tr.daCd);
+    if (announce && groupTier(g, old[g.id] || 0) !== tr && (old[g.id] || 0) < syn[g.id]) {
+      B.msg = { text:`Csoportbónusz — ${g.name}: ${tr.d}`, icon:icK(g.icon, 'star'), t:3 };
+      AUDIO.sfx('synergy');
+    }
+  }
+  renderSynBadges();
+}
+// HUD badges: every group with a member on the field that could still grow from the allies of this run (bright = active)
+function renderSynBadges() {
+  const el = $('hSyn'); if (!el) return;
+  if (!B || !B.syn) { setHtml(el, ''); return; }
+  setHtml(el, GROUPS.filter(g => B.syn[g.id] > 0 && (B.syn[g.id] >= 2 || g.members.filter(k => k in run.cards).length >= 2)).map(g => {
+    const n = B.syn[g.id], tr = groupTier(g, n), nx = g.tiers.find(x => x.n > n);
+    const tip = `${g.name} (${Math.min(n, groupMax(g))}/${groupMax(g)}): ${tr ? tr.d : 'még nincs bónusz'}${nx ? ` — ${nx.n} tagnál: ${nx.d}` : ''}. Tagok: ${g.members.filter(k => TOWERS[k]).map(k => TOWERS[k].name).join(', ')}`;
+    return `<span class="syb${tr ? ' act' : ''}" title="${tip}">${IH(icK(g.icon, 'star'), 18)}<b>${n}</b></span>`;
+  }).join(''));
+  B.barBox = null; // the badge row may have changed size
+}
+// "Csoport: A Főnix Rendje (1/3)" lines for an ally (battle: members on the field; menus: allies owned in this run)
+function groupLines(k, sep) {
+  return groupsOf(k).map(g => {
+    const n = B && B.syn ? B.syn[g.id] || 0 : g.members.filter(m => run && m in run.cards).length;
+    return `Csoport: ${g.name} (${Math.min(n, groupMax(g))}/${groupMax(g)})`;
+  }).join(sep || '<br>');
+}
+
 /* ---------- Rendering ---------- */
 function hpBar(x, y, w, frac, col) {
   ctx.fillStyle = '#000a'; ctx.fillRect(x - w / 2, y, w, 4);
@@ -2735,7 +3694,8 @@ function hpBar(x, y, w, frac, col) {
 }
 
 // Approximate figure heights, used to place health bars above the sprites.
-const FIG_H = { halalfalo:30, bellatrix:46, farkas:26, akromantula:16, inferus:28, troll:40, orias:60, dementor:42, fenrir:52, nagini:22, voldemort:48 };
+const FIG_H = { halalfalo:30, bellatrix:46, farkas:26, akromantula:16, inferus:28, troll:40, orias:60, dementor:42, fenrir:52, nagini:22, voldemort:48,
+  fejvadasz:30, vorossapkas:18, tundermano:14, durrfarku:24, mumus:30, hinkypunk:26, grindylow:20, dolohov:32, bazilliszkusz:26 };
 if (ART.FIG_H) Object.assign(FIG_H, ART.FIG_H); // heights of the act bosses from the art module
 
 // Hover info: defences, weaknesses and active statuses of the enemy under the cursor
@@ -2744,7 +3704,7 @@ function drawEnemyInfo() {
   if (!B.mouse || B.sel) return;
   let best = null, bd = 22;
   for (const e of B.enemies) {
-    if (e.dead) continue;
+    if (e.dead || e.hidden) continue;
     const dd = Math.hypot(e.x - B.mouse.x, e.y - 10 - (e.def.flying ? 12 : 0) - B.mouse.y);
     if (dd < bd) { bd = dd; best = e; }
   }
@@ -2761,6 +3721,10 @@ function drawEnemyInfo() {
   if (d.wand) lines.push({ t:'Pálcás: a Capitulatus kiütheti', c:'#9fd0ff' });
   if (d.undead) lines.push({ t:'A méreg nem hat rá', c:'#9ad070' });
   if (d.flying) lines.push({ t:'Repül: nem bénítható, a lovag nem állja útját', c:'#cfe8ff' });
+  const sp13 = ENEMY_NOTE[e.k];
+  if (sp13) lines.push({ t:sp13, c:'#e0c8ff' });
+  if (d.shifter && e.form) lines.push({ t:e.form === 'phys' ? 'Most: a fizikai sebzés nem hat rá' : 'Most: a varázssebzés nem hat rá', c:'#ffd0a0' });
+  if (e.burrow) lines.push({ t:'A föld alatt: nem célozható', c:'#ffd0a0' });
   const st = [];
   if (e.stun > 0) st.push('kábult');
   if (e.burnT > 0) st.push('ég');
@@ -2778,15 +3742,37 @@ function drawEnemyInfo() {
   ART.drawInfoBox(ctx, e.x, top, lines);
 }
 
+// Until js/art.js has ART.drawMapLive: a plain train block and a willow swing marker, so the gimmicks stay readable
+function drawMapLiveFallback(time) {
+  if (B.train) {
+    const ry = B.map.rail.y * T + T / 2;
+    if (B.train.warn > 0 && Math.sin(time * 18) > 0) { ctx.fillStyle = 'rgba(255,60,40,.35)'; ctx.fillRect(0, ry - 18, W, 36); }
+    if (B.train.x > -9000) {
+      ctx.fillStyle = '#5a1a14'; ctx.fillRect(B.train.x - TRAIN_LEN, ry - 16, TRAIN_LEN, 32);
+      ctx.fillStyle = '#2a2a2a'; ctx.fillRect(B.train.x - 46, ry - 20, 46, 40);
+    }
+  }
+  if (B.willow && B.willow.swing > 0) {
+    const cx = (B.map.willow[0] + 1) * T, cy = (B.map.willow[1] + 1) * T, a = B.willowAng, s = Math.sin(B.willow.swing * Math.PI);
+    ctx.strokeStyle = '#4a3420'; ctx.lineWidth = 8; ctx.beginPath(); ctx.moveTo(cx, cy - 20); ctx.lineTo(cx + Math.cos(a) * 110 * s, cy - 20 + Math.sin(a) * 110 * s); ctx.stroke();
+  }
+}
 function render() {
   if (!B) { ctx.fillStyle = '#1b1610'; ctx.fillRect(0, 0, W, H); return; }
   const time = B.time;
   ctx.save();
-  if (B.shake > 0) ctx.translate((Math.random() - 0.5) * 16 * B.shake, (Math.random() - 0.5) * 16 * B.shake);
+  // screen shake: B.shake decays in update(); the art module may provide its own offset (ART.shakeOffset, v1.4)
+  if (B.shake > 0 && OPTS.shake) {
+    const so = ART.shakeOffset ? ART.shakeOffset(B, time) : null;
+    if (so) ctx.translate(so.x || 0, so.y || 0);
+    else ctx.translate((Math.random() - 0.5) * 16 * B.shake, (Math.random() - 0.5) * 16 * B.shake);
+  }
   ctx.drawImage(B.bg, 0, 0);
   ART.drawGround(ctx, B, time);
+  if (ART.drawMapLive) ART.drawMapLive(ctx, B, time); else drawMapLiveFallback(time);
   ART.drawAuras(ctx, B, time);
   ART.drawZones(ctx, B, time);
+  if (ART.drawTelegraphs && B.telegraphs && B.telegraphs.length) ART.drawTelegraphs(ctx, B, time); // v1.4 (C) wind-up markers
   if (B.spots) {
     const spr = spotSprite();
     for (const key of B.spots) {
@@ -2810,6 +3796,7 @@ function render() {
   }
   if (B.selTower) {
     ART.drawRange(ctx, B.selTower.x, B.selTower.y, towerStats(B.selTower).range, time, true);
+    if (B.rangePrev && B.rangePrev.t === B.selTower && B.selTower.lvl < MAX_LVL) drawDashedRange(B.selTower.x, B.selTower.y, B.rangePrev.r);
   }
 
   if (B.casting && B.mouse) ART.drawRange(ctx, B.mouse.x, B.mouse.y, SPELLS[B.casting].r, time, true);
@@ -2822,6 +3809,7 @@ function render() {
   for (const e of B.enemies) items.push({ y:e.y + 8 + (e.def.flying ? 16 : 0), f:() => ART.drawEnemy(ctx, e, time, B.freeze > 0) });
   items.sort((a, b) => a.y - b.y);
   for (const it of items) it.f();
+  if (B.champ && B.champ.stoneT > 0 && heroAlive()) drawHeroStone(B.champ, time);
   ART.drawCastle(ctx, B, time);
   ART.drawAtmosphere(ctx, B);
 
@@ -2848,13 +3836,13 @@ function render() {
   for (const k of B.knights) if (k.hp > 0 && k.hp < k.maxHp) hpBar(k.x, k.y - 30, 20, k.hp / k.maxHp, '#9cf');
   for (const e of B.enemies) {
     const big = e.def.boss || e.def.elite;
-    if (e.hp >= e.maxHp && !big) continue;
+    if ((e.hp >= e.maxHp && !big) || e.hidden) continue;
     const top = e.y + 8 - (FIG_H[e.k] || 28) * 1.3 - (e.def.flying ? 8 : 0) - 6;
     hpBar(e.x, top, big ? 44 : 22, e.hp / e.maxHp);
   }
   // Status icons above the enemies
   for (const e of B.enemies) {
-    if (!(e.burnT > 0 || e.poiT > 0 || e.bleT > 0 || e.slowT > 0 || e.rootT > 0 || e.shredT > 0 || e.vulnT > 0 || e.disT > 0 || e.markT > 0 || e.confuse > 0)) continue;
+    if (e.hidden || !(e.burnT > 0 || e.poiT > 0 || e.bleT > 0 || e.slowT > 0 || e.rootT > 0 || e.shredT > 0 || e.vulnT > 0 || e.disT > 0 || e.markT > 0 || e.confuse > 0)) continue;
     const top = e.y + 8 - (FIG_H[e.k] || 28) * 1.3 - (e.def.flying ? 8 : 0) - 14;
     ART.drawStatus(ctx, e, top, time);
   }
@@ -2878,29 +3866,35 @@ function render() {
   if (B.freeze > 0) { ctx.fillStyle = 'rgba(120,160,255,.16)'; ctx.fillRect(0, 0, W, H); }
   if (B.castleFlash > 0) {
     const vg = ctx.createRadialGradient(W / 2, H / 2, H * 0.4, W / 2, H / 2, H);
-    vg.addColorStop(0, 'rgba(255,0,0,0)'); vg.addColorStop(1, `rgba(200,20,20,${B.castleFlash})`);
+    vg.addColorStop(0, 'rgba(255,0,0,0)'); vg.addColorStop(1, `rgba(200,20,20,${B.castleFlash * (OPTS.flash ? 1 : 0.4)})`);
     ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
   }
   ctx.restore();
+  drawBossBar(); // v1.4 (C): top boss health bar (sets B.barBottom)
 
   // Messages: a scroll between the top-left status and the top-right buttons (shrunk to fit)
   let msg = B.msg && B.msg.text;
-  if (!msg && !B.active && B.wave === 0) msg = 'Állítsd fel a védőket, majd kattints a koponyára (vagy Szóköz)!';
-  if (!msg && !B.active && B.nextT > 0) msg = `Következő hullám ${Math.ceil(B.nextT)} mp múlva — koponya / Szóköz: most (+${earlyBonus()} varázserő)`;
+  if (!msg && !B.active && B.wave === 0) msg = 'Állítsd fel a védőket, majd jöhet a hullám: koponya, hullám-gomb vagy Szóköz!';
+  if (!msg && !B.active && B.nextT > 0) msg = `Következő hullám ${Math.ceil(B.nextT)} mp múlva — most hívva +${earlyBonus()} varázserő`;
   if (msg) {
     ctx.save();
     ctx.font = '15px Georgia'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     const mi = B.msg && B.msg.text === msg && B.msg.icon, iw = mi ? 22 : 0;
     const tw = ctx.measureText(msg).width + iw, maxW = 400, k = Math.min(1, maxW / (tw + 30)), w = Math.min(maxW, tw + 30);
-    ctx.fillStyle = 'rgba(20,14,8,.84)'; ART.roundRectPath(ctx, W / 2 - w / 2, 10, w, 28, 12); ctx.fill();
+    // a wave skull at a northern entrance must stay visible: the scroll then moves down a little
+    let my = skulls.some(s => s.y < 64 && Math.abs(s.x - W / 2) < w / 2 + 26) ? 66 : 10;
+    if (B.barBottom && B.barBox && Math.abs(B.barBox.x + B.barBox.w / 2 - W / 2) < (B.barBox.w + w) / 2 && B.barBox.y < my + 28) my = Math.max(my, B.barBottom + 4);
+    B.msgBottom = my + 28;
+    ctx.fillStyle = 'rgba(20,14,8,.84)'; ART.roundRectPath(ctx, W / 2 - w / 2, my, w, 28, 12); ctx.fill();
     ctx.strokeStyle = '#8a6a3a'; ctx.lineWidth = 1.5; ctx.stroke();
-    ctx.translate(W / 2, 24.5); ctx.scale(k, 1);
+    ctx.translate(W / 2, my + 14.5); ctx.scale(k, 1);
     if (mi) ICON.draw(ctx, mi, -tw / 2 + 9, 0, 18);
     ctx.fillStyle = '#f3e6c4'; ctx.fillText(msg, iw / 2, 0);
     ctx.restore();
   }
   tutDraw();
-  if (B.paused && !PM.open) {
+  if (B.tacPause && !PM.open) drawTacPill();
+  else if (B.paused && !PM.open && !B.botPaused) {
     ctx.fillStyle = 'rgba(8,6,4,.45)'; ctx.fillRect(0, 0, W, H);
     ctx.save(); ctx.font = '900 46px Georgia'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.lineWidth = 7; ctx.strokeStyle = '#1a0e06'; ctx.strokeText('Szünet', W / 2, H / 2 - 10);
@@ -2910,13 +3904,36 @@ function render() {
   }
 }
 
+// The hero turned to stone by the basilisk's gaze (v1.4 C): a grey wash and a cracked ring until it wears off
+function drawHeroStone(c, time) {
+  const a = Math.min(1, c.stoneT / 0.4);
+  ctx.save();
+  ctx.globalAlpha = 0.55 * a; ctx.fillStyle = '#9a9e94';
+  ctx.beginPath(); ctx.ellipse(c.x, c.y - 16, 15, 24, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.globalAlpha = 0.9 * a; ctx.strokeStyle = '#c8d0b8'; ctx.lineWidth = 2; ctx.setLineDash([6, 4]); ctx.lineDashOffset = -time * 10;
+  ctx.beginPath(); ctx.ellipse(c.x, c.y + 6, 20, 7, 0, 0, Math.PI * 2); ctx.stroke();
+  ctx.restore();
+}
+// Tactical pause: a small pulsing pill under the message scroll instead of the dimmed screen (the map stays usable)
+function drawTacPill() {
+  const t = performance.now() / 1000, a = 0.75 + 0.25 * Math.sin(t * 4), big = OPTS.bigText ? 1.2 : 1;
+  const w = 150 * big, h = 24 * big, x = W / 2 - w / 2, y = Math.max(44, (B.barBottom || 0) + 4, B.msg && B.msg.text ? (B.msgBottom || 0) + 4 : 0);
+  ctx.save();
+  ctx.globalAlpha = a; ctx.fillStyle = 'rgba(20,14,8,.88)'; ART.roundRectPath(ctx, x, y, w, h, h / 2); ctx.fill();
+  ctx.strokeStyle = '#e8c46a'; ctx.lineWidth = 1.5; ctx.stroke();
+  ctx.fillStyle = '#e8c46a'; ctx.fillRect(x + 12 * big, y + 6 * big, 3.5 * big, h - 12 * big); ctx.fillRect(x + 18 * big, y + 6 * big, 3.5 * big, h - 12 * big);
+  ctx.globalAlpha = 1; ctx.font = `bold ${Math.round(13 * big)}px Georgia`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillStyle = '#f3e6c4'; ctx.fillText('Szünet — építhetsz', W / 2 + 8 * big, y + h / 2 + 0.5);
+  ctx.restore();
+}
+
 /* ---------- Wave-call skulls (one per entrance the next wave uses) ---------- */
 function skullList() {
-  if (!B || B.over || B.active || B.wave >= B.waves.length) return [];
+  if (!B || canCallWave() !== '') return [];
   const w = B.waves[B.wave], used = new Set();
   for (let i = 0; i < w.list.length; i++) { const p = B.paths[(w.pis && w.pis[i]) || 0]; used.add(p ? p.ent : 0); }
-  const out = [];
-  B.ents.forEach((en, i) => { if (used.has(i)) out.push({ i, x:en.x, y:en.y, ring:B.nextT > 0 ? Math.min(1, B.nextT / 10) : -1, hot:B.skullHot === i, first:B.wave === 0 }); });
+  const out = [], ring = waveRing();
+  B.ents.forEach((en, i) => { if (used.has(i)) out.push({ i, x:en.x, y:en.y, ring, hot:B.skullHot === i, first:B.wave === 0 }); });
   return out;
 }
 function skullAt(x, y) {
@@ -2929,7 +3946,7 @@ function drawSkullTip(s) {
   for (let i = 0; i < w.list.length; i++) { const p = B.paths[(w.pis && w.pis[i]) || 0]; if ((p ? p.ent : 0) === s.i) cnt[w.list[i]] = (cnt[w.list[i]] || 0) + 1; }
   const ks = Object.keys(cnt);
   const multi = B.ents.length > 1 && w.pis && new Set(w.pis.map(pi => B.paths[pi].ent)).size > 1;
-  const title = `${B.wave + 1}. hullám — ${B.ents[s.i].name}`, foot = B.nextT > 0 ? `Kattints: azonnal indul (+${earlyBonus()} varázserő)` : 'Kattints a hullám indításához (Szóköz)';
+  const title = `${B.wave + 1}. hullám — ${B.ents[s.i].name}`, foot = waveEarly() ? `Kattints: azonnal indul (+${earlyBonus()} varázserő)` : 'Kattints a hullám indításához (Szóköz)';
   ctx.save(); ctx.font = 'bold 12px Georgia';
   const cellW = 62, cols = Math.min(4, ks.length), rows = Math.ceil(ks.length / 4);
   const bw = Math.max(ctx.measureText(title).width + 20, cols * cellW + 16, (ctx.font = '12px Georgia', ctx.measureText(foot).width + 20));
@@ -2970,7 +3987,7 @@ function updateHud() {
   setHtml($('relics'), run.relics.map(k => `<span title="${RELICS[k].name}: ${RELICS[k].desc}">${IH(RELICS[k].icon, 22)}</span>`).join(''));
   $('bTurner').style.display = has('idonyero') ? '' : 'none';
   $('bTurner').disabled = !B || B.turnerUsed;
-  $('bSpeed').textContent = (B ? B.speed : 1) + '×';
+  $('bSpeed').textContent = speedLabel(B ? B.speed : 1);
   if (!B) return;
   // battle HUD
   setText('hHp', run.hp); $('hHpCap').classList.toggle('low', run.hp <= run.maxHp * 0.3);
@@ -2979,8 +3996,10 @@ function updateHud() {
   $('hAscCap').style.display = asc() ? '' : 'none'; setText('hAsc', asc());
   setHtml($('hRelics'), run.relics.map(k => `<span title="${RELICS[k].name}: ${RELICS[k].desc}">${relicIco(k)}</span>`).join(''));
   $('hTurner').style.display = has('idonyero') ? '' : 'none'; $('hTurner').disabled = B.turnerUsed;
-  setText('hSpeed', B.speed + '×'); setIco('hPause', B.paused ? 'play' : 'pause');
-  $('hPause').classList.toggle('act', !!B.paused); $('hSpeed').classList.toggle('act', B.speed > 1);
+  setText('hSpeed', speedLabel(B.speed)); setIco('hPause', B.paused && !B.tacPause ? 'play' : 'pause');
+  $('hPause').classList.toggle('act', !!B.paused && !B.tacPause); $('hSpeed').classList.toggle('act', B.speed !== 1);
+  const tac = $('hTac'); tac.classList.toggle('act', !!B.tacPause);
+  if (tac._on !== !!B.tacPause) { tac._on = !!B.tacPause; tac.innerHTML = B.tacPause ? ICO('play') : IH('hammer', 22, 'ico'); }
   setIco('hSound', AUDIO.settings.muted ? 'mute' : 'sound');
   const c = B.champ;
   if (c) {
@@ -2998,21 +4017,35 @@ function renderHeroPanel() {
   const el = $('hPanel'), c = B && B.champ;
   if (!c || !B.heroSel || B.over) { el.classList.add('hidden'); return; }
   el.classList.remove('hidden');
-  const st = c.st, pips = r => [1, 2, 3].map(k => `<i class="${k <= r ? 'on' : ''}"></i>`).join('');
-  const xp = c.lv >= HERO_MAX ? 'max. szint' : `${Math.floor(run.heroXp)} / ${heroNeed(c.lv)} TP`;
-  let h = `<div class="ph"><b>Roxfort védelmezője</b> — ${c.lv}. szint <small>(${xp})</small></div>
-    <div class="ps">Életerő <b>${Math.ceil(c.hp)}/${Math.round(c.maxHp)}</b> · páncél <b>${Math.round(st.armor * 100)}%</b><br>
-    Közelharc <b>${st.melee.toFixed(0)}</b> / ${st.meleeT.toFixed(2)} mp · pálca <b>${st.bolt.toFixed(0)}</b> / ${st.boltT.toFixed(2)} mp, ${Math.round(st.range)} hatótáv<br>
-    Feltart ${st.block} ellenfelet · újraéledés ${Math.round(c.respawnMax)} mp${c.shield > 0 ? ` · Protego: ${Math.ceil(c.shield)}` : ''}</div>
-    <div class="pp">${run.heroSp > 0 ? `Elkölthető képességpont: ${run.heroSp}` : 'Képességpontot minden szintlépéskor kapsz.'}</div>`;
+  const pips = r => [1, 2, 3].map(k => `<i class="${k <= r ? 'on' : ''}"></i>`).join('');
+  const xp = c.lv >= HERO_MAX ? 'max.' : `${Math.floor(run.heroXp)}/${heroNeed(c.lv)} TP`;
+  // compact rows: the descriptions and the full stats are in the bubble (hover / long press)
+  let h = `<div class="ph" data-tip="hstat"><b>Védelmező</b> · ${c.lv}. szint <small>${xp}</small></div>
+    <div class="ps" data-tip="hstat">Élet <b>${Math.ceil(c.hp)}/${Math.round(c.maxHp)}</b> · páncél ${Math.round(c.st.armor * 100)}%${c.shield > 0 ? ` · Protego ${Math.ceil(c.shield)}` : ''}</div>
+    ${run.heroSp > 0 ? `<div class="pp">Képességpont: ${run.heroSp}</div>` : ''}`;
   for (const s of HERO_SKILLS) {
     const r = heroRank(s.id), can = run.heroSp > 0 && r < 3;
-    h += `<div class="hr"><img src="${ART.iconURL(s.icon, 64)}" alt=""><div class="tx"><b>${s.name}</b> <span class="pips">${pips(r)}</span><br><small>${s.desc(Math.max(1, Math.min(3, r + (r < 3 && r ? 1 : 0) || 1)))}${r && r < 3 ? ' (következő fok)' : ''}</small></div>
-      <button class="lp" data-learn="${s.id}" ${can ? '' : 'disabled'} title="Képességpont elköltése">+</button></div>`;
+    h += `<div class="hr" data-tip="hsk:${s.id}"><img src="${ART.iconURL(s.icon, 64)}" alt=""><span class="tx"><b>${s.name}</b></span><span class="pips">${pips(r)}</span><button class="lp" data-learn="${s.id}" ${can ? '' : 'disabled'} aria-label="Képességpont elköltése">+</button></div>`;
   }
-  h += `<div class="hr"><img src="${ART.iconURL(HERO_PASSIVE.icon, 64)}" alt=""><div class="tx"><b>${HERO_PASSIVE.name}</b> <small>(passzív)</small><br><small>${HERO_PASSIVE.desc}</small></div></div>
-    <div class="hr"><img src="${ART.iconURL(HERO_ULT.icon, 64)}" alt=""><div class="tx"><b>${HERO_ULT.name}</b> <small>(${HERO_ULT.key} gomb, ${Math.round(heroUltCd())} mp)</small><br><small>${HERO_ULT.desc}</small></div></div>`;
+  h += `<div class="hx"><span data-tip="hpas"><img src="${ART.iconURL(HERO_PASSIVE.icon, 64)}" alt="">${HERO_PASSIVE.name}</span><span data-tip="ult"><img src="${ART.iconURL(HERO_ULT.icon, 64)}" alt="">Patrónus (${HERO_ULT.key})</span></div>`;
   setHtml(el, h);
+}
+// Bubble texts of the hero popover
+function heroTipHtml(a, b) {
+  const c = B && B.champ; if (!c) return '';
+  if (a === 'hstat') {
+    const st = c.st, xp = c.lv >= HERO_MAX ? 'max. szint' : `${Math.floor(run.heroXp)} / ${heroNeed(c.lv)} TP`;
+    return `<b>Roxfort védelmezője</b> — ${c.lv}. szint (${xp})<br><span class="st2">Életerő ${Math.ceil(c.hp)}/${Math.round(c.maxHp)} · páncél ${Math.round(st.armor * 100)}%<br>
+      Közelharc ${st.melee.toFixed(0)} / ${st.meleeT.toFixed(2)} mp · pálca ${st.bolt.toFixed(0)} / ${st.boltT.toFixed(2)} mp, ${Math.round(st.range)} hatótáv<br>
+      Feltart ${st.block} ellenfelet · újraéledés ${Math.round(c.respawnMax)} mp</span>${run.heroSp > 0 ? '' : '<br><span class="dt">Képességpontot minden szintlépéskor kapsz.</span>'}`;
+  }
+  if (a === 'hpas') return `<b>${HERO_PASSIVE.name}</b> <span class="dt">(passzív)</span><br>${HERO_PASSIVE.desc}`;
+  if (a === 'hsk') {
+    const s = HERO_SKILLS.find(x => x.id === b); if (!s) return '';
+    const r = heroRank(s.id);
+    return `<b>${s.name}</b> ${r ? ['I', 'II', 'III'][r - 1] : '(nincs)'}<br>` + (r ? `Most: ${s.desc(r)}` : s.desc(1)) + (r && r < 3 ? `<br><span class="dt">Következő fok: ${s.desc(r + 1)}</span>` : '') + (r < 3 ? '<br><span class="dt">A + gombbal egy képességpontért fejleszted.</span>' : '');
+  }
+  return '';
 }
 $('hPanel').addEventListener('click', ev => { const b = ev.target.closest('[data-learn]'); if (b && !b.disabled) heroLearn(b.dataset.learn); });
 $('hUlt').onclick = () => heroUlt();
@@ -3038,8 +4071,42 @@ function renderBar() {
     return `<button class="sb${B.casting === k ? ' sel' : ''}" data-spell="${k}" data-tip="spell:${k}">${ICO(k, 'ic')}${lv ? `<span class="st">${IH('star', 10).repeat(lv)}</span>` : ''}<span class="cdn num"></span><span class="hk">${sp.key}</span></button>`;
   }).join('') + (run.potions || []).map((p, i) => p.used ? '' : `<button class="sb potion" data-potion="${i}" data-tip="potion:${i}">${ICO(p.k, 'ic')}</button>`).join(''));
 }
+// The next-wave button: visible while a wave can be called; the badge shows the early-call bonus, the corner the countdown
+function waveTipHtml() {
+  if (!B || B.wave >= B.waves.length) return '';
+  const why = canCallWave(), early = waveEarly();
+  // v1.4 (C): the next wave and the one after it, as icon chips with count and tag ("ÚJ" = never met yet)
+  const row = wi => {
+    const w = B.waves[wi]; if (!w) return '';
+    const cnt = {};
+    for (const k of w.list) if (ENEMIES[k]) cnt[k] = (cnt[k] || 0) + 1;
+    const ks = Object.keys(cnt).sort((x, y) => threatScore(y) - threatScore(x));
+    return `<div class="wtrow${wi > B.wave ? ' nx' : ''}"><span class="wtn">${wi + 1}.</span>${ks.map(k => enemyChip(k, cnt[k], wi > B.wave ? 20 : 22, wi > B.wave)).join('')}</div>`;
+  };
+  return `<b>${B.wave + 1}. hullám</b> <span class="k">(Szóköz)</span>${row(B.wave)}`
+    + (B.wave + 1 < B.waves.length ? `<span class="dt">Utána:</span>${row(B.wave + 1)}` : '')
+    + (why === 'full' ? '<span class="k">Túl sok ellenfél van a pályán: előbb ritkítsd őket.</span>'
+      : early ? `Azonnal indítod: +${earlyBonus()} ${MI()}${B.overlap ? `, a varázslatok ${(1 + Math.min(1, earlySave() / 30)).toFixed(1).replace('.', ',')} mp-cel hamarabb töltődnek` : ''} (még ${Math.ceil(earlySave())} mp)`
+        + (B.overlap && B.active ? '<br><span class="dt">Az előző hullám még a pályán van: a kettő együtt támad!</span>' : '')
+      : 'Indítsd, ha készen állsz.');
+}
+function tickWaveBtn() {
+  const b = $('hNextWave'), why = canCallWave(), can = why === '' || why === 'full';
+  if (b._can !== can) { b._can = can; b.classList.toggle('hidden', !can); }
+  if (!can) return;
+  b.classList.toggle('first', B.wave === 0);
+  b.classList.toggle('full', why === 'full');
+  const early = waveEarly() && why === '', save = early ? earlySave() : 0;
+  const s = early ? String(Math.ceil(save)) : '', badge = why === 'full' ? 'Tele' : early ? '+' + earlyBonus() : 'Indít';
+  if (b._s !== s) { b._s = s; b.querySelector('.cdn').textContent = s; }
+  if (b._b !== badge) { b._b = badge; b.querySelector('.wb').textContent = badge; }
+  const ring = early ? waveRing().toFixed(3) : '0';
+  if (b._r !== ring) { b._r = ring; b.style.setProperty('--ring', ring); }
+}
+$('hNextWave').onclick = () => { if (B && !B.over) { closeRadial(); if (callWave()) AUDIO.sfx('skull'); renderInfo(); } };
 // Cooldown sweeps every frame (only the CSS variable and the seconds change)
 function tickSpells() {
+  tickWaveBtn();
   const u = $('hUlt'), c = B.champ;
   if (c) {
     const f = c.ultCd > 0 ? Math.min(1, c.ultCd / heroUltCd()) : 0, v = (heroAlive() ? f : 1).toFixed(3);
@@ -3129,6 +4196,7 @@ function stagePos(el) { let x = 0, y = 0; while (el && el.id !== 'stage') { x +=
 // Places the bubble next to (x, y) in canvas pixels, preferring the right side
 function placeTip(html, x, y, prefer) {
   tipEl.innerHTML = html; tipEl.classList.add('show');
+  if (tipEl.parentElement && tipEl.parentElement.id === 'mDockInfo') return; // phone: docked in the side gutter (js/mobile.js)
   const w = tipEl.offsetWidth, h = tipEl.offsetHeight;
   let lx = prefer === 'above' ? x - w / 2 : x + 18, ly = prefer === 'above' ? y - h - 12 : y - h / 2;
   if (prefer !== 'above' && lx + w > W - 6) lx = x - 18 - w;
@@ -3138,10 +4206,15 @@ function placeTip(html, x, y, prefer) {
 function towerInfoHtml(t) {
   const st = towerStats(t), sp = t.spec ? SPECS[t.k][t.spec === 'a' ? 0 : 1] : null;
   const lvlName = t.lvl >= 4 ? 'Mester' : `${t.lvl}. szint / ${MAX_LVL}`;
-  let h = `<b>${t.def.name}</b> <span class="dt">(${t.def.spell})</span><br>${lvlName} · <span class="dt">${DT_NAME[t.def.kind]} sebzés</span><br>`;
-  h += t.def.type === 'knight' ? `Kőlovag életereje: ${Math.round(st.khp)}` : `Sebzés <b>${st.dmg.toFixed(1)}</b> · hatótáv ${Math.round(st.range)} · ${st.rate.toFixed(2)} mp`;
-  if (sp) h += `<br><span class="k">${sp.n}</span> — ${sp.d}`;
-  if (t.lvl >= 4) h += abList(t).map(ab => { const r = abRank(t, ab); return `<br><span class="k">${ab.n}</span> ${r ? ['I', 'II', 'III'][r - 1] : '(nincs)'}${ab.type ? '' : ' (passzív)'}`; }).join('');
+  // compact: name and level, one stat line, the specialisation / ability names only (details on the ring buttons)
+  let h = `<b>${t.def.name}</b> <span class="dt">${lvlName}</span><br><span class="st2">`;
+  h += t.def.type === 'knight' ? `Kőlovag ${Math.round(st.khp)} élet` : `${st.dmg.toFixed(0)} ${DT_NAME[t.def.kind]} · ${Math.round(st.range)} táv · ${st.rate.toFixed(2)} mp`;
+  h += '</span>';
+  if (sp) h += `<br><span class="k">${sp.n}</span>`;
+  if (t.lvl >= 4) h += ': ' + abList(t).map(ab => { const r = abRank(t, ab); return `${ab.n} ${r ? ['I', 'II', 'III'][r - 1] : '–'}`; }).join(', ');
+  if (t.dmgDone > 0) { const tot = meterTotal(); h += `<br><span class="mt">${fmtN(t.dmgDone)} sebzés${tot > 0 ? ` (${Math.round(t.dmgDone / tot * 100)}%)` : ''} · ${t.kills || 0} ölés</span>`; } // damage meter
+  if (t.stone > 0) h += `<br><span class="k">Kővé dermedt (${t.stone.toFixed(1)} mp)</span>`;
+  else if (t.cursed > 0) h += `<br><span class="k">Megátkozva (${t.cursed.toFixed(1)} mp)</span>`;
   return h;
 }
 function showTowerTip() {
@@ -3152,12 +4225,15 @@ function showTowerTip() {
 function tipHtml(key) {
   const t = B && B.selTower;
   const [a, b] = key.split(':');
-  if (a === 'card') { const d = TOWERS[b]; return `<b>${d.name}</b> <span class="dt">— ${d.spell}</span><br><span class="dt">${DT_NAME[d.kind]} sebzés · ${towerCost(b)} ${MI()}${run.cards[b] ? ' · képzettség ' + STARS(run.cards[b]) : ''}</span><br>${d.desc}`; }
+  if (a === 'card') { const d = TOWERS[b]; return `<b>${d.name}</b> <span class="dt">— ${d.spell}</span><br><span class="dt">${DT_NAME[d.kind]} sebzés · ${towerCost(b)} ${MI()}${run.cards[b] ? ' · képzettség ' + STARS(run.cards[b]) : ''}</span><br>${d.desc}${groupsOf(b).length ? `<br><span class="grl">${groupLines(b)}</span>` : ''}`; }
   if (a === 'spell') { const sp = SPELLS[b], lv = spellLv(b); return `<b>${sp.name}</b> <span class="k">(${sp.key})</span>${lv ? ' ' + STARS(lv) : ''}<br>${sp.desc}<br><span class="dt">Újratöltés: ${Math.round(spellCd(b))} mp</span>`; }
   if (a === 'potion') { const p = run.potions[+b]; return p ? `<b>${POTIONS[p.k].name}</b><br>${POTIONS[p.k].desc}<br><span class="dt">Csatánként egyszer</span>` : ''; }
+  if (a === 'hstat' || a === 'hpas' || a === 'hsk') return heroTipHtml(a, b);
+  if (a === 'wave') return waveTipHtml();
+  if (a === 'ult') { const c = B && B.champ; return `<b>${HERO_ULT.name}</b> <span class="k">(${HERO_ULT.key})</span><br>${HERO_ULT.desc}<br><span class="dt">Újratöltés: ${Math.round(heroUltCd())} mp${c && c.ultCd > 0 ? ` (még ${Math.ceil(c.ultCd)} mp)` : ''}</span>`; }
   if (!t) return '';
-  if (a === 'up') return `<b>${t.lvl === 3 ? 'Mester (4. szint)' : 'Fejlesztés'}</b> <span class="k">(U)</span> — ${upgradeCost(t)} ${MI()}<br>${t.lvl === 3 ? 'Két új képesség nyílik, fokonként fejleszthetők: ' + abList(t).map(x => x.n).join(', ') + '.' : '+50% sebzés, nagyobb hatótáv, gyorsabb varázslás.'}`;
-  if (a === 'spa' || a === 'spb') { const sp = SPECS[t.k][a === 'spa' ? 0 : 1]; return `<b>${sp.n}</b> <span class="k">(${a === 'spa' ? 'U' : 'I'})</span> — ${upgradeCost(t)} ${MI()}<br>${sp.d}<br><span class="dt">Szakosodás: a 3. szinten a két irány közül egyet választhatsz.</span>`; }
+  if (a === 'up') return `<b>${t.lvl === 3 ? 'Mester (4. szint)' : 'Fejlesztés'}</b> <span class="k">(U)</span> — ${upgradeCost(t)} ${MI()}<br><span class="pv">${statPreview(t, nextLevel(t))}</span><br>${t.lvl === 3 ? 'Két új képesség nyílik, fokonként fejleszthetők: ' + abList(t).map(x => x.n).join(', ') + '.' : '+50% sebzés, nagyobb hatótáv, gyorsabb varázslás.'}`;
+  if (a === 'spa' || a === 'spb') { const sp = SPECS[t.k][a === 'spa' ? 0 : 1]; return `<b>${sp.n}</b> <span class="k">(${a === 'spa' ? 'U' : 'I'})</span> — ${upgradeCost(t)} ${MI()}<br><span class="pv">${statPreview(t, nextLevel(t, a === 'spa' ? 'a' : 'b'))}</span><br>${sp.d}<br><span class="dt">Szakosodás: a 3. szinten a két irány közül egyet választhatsz.</span>`; }
   if (a === 'ab0' || a === 'ab1') {
     const ab = abList(t)[+a[2]]; if (!ab) return '';
     const r = abRank(t, ab);
@@ -3172,8 +4248,11 @@ $('stage').addEventListener('mouseover', ev => {
   if (!b) return;
   const html = tipHtml(b.dataset.tip); if (!html) return;
   tipEl._hover = b;
+  const tk = b.dataset.tip; // next-level range preview of the upgrade / specialisation button
+  if (B) B.rangePrev = B.selTower && (tk === 'up' || tk === 'spa' || tk === 'spb') ? { t:B.selTower, r:towerStats(nextLevel(B.selTower, tk === 'spb' ? 'b' : 'a')).range } : null;
   const p = stagePos(b), cx = p.x + b.offsetWidth / 2, cy = p.y + b.offsetHeight / 2;
   if (b.id === 'hUlt') placeTip(html, p.x + b.offsetWidth, cy, 'right');
+  else if (b.closest('#hPanel')) { const pp = stagePos($('hPanel')); placeTip(html, pp.x + $('hPanel').offsetWidth - 10, cy, 'right'); }
   else if (b.classList.contains('sb')) placeTip(html, cx, p.y, 'above');
   else {
     const R = B && B.radial ? B.radial : null, o = R ? R.o : B && B.selTower ? ringCenter(B.selTower.x, B.selTower.y, TRING) : { x:cx, y:cy };
@@ -3186,6 +4265,7 @@ $('stage').addEventListener('mouseout', ev => {
   const b = ev.target.closest('[data-tip]');
   if (!b || (ev.relatedTarget && b.contains(ev.relatedTarget))) return;
   tipEl._hover = null;
+  if (B) B.rangePrev = null;
   if (B && B.selTower) showTowerTip(); else hideTip();
 });
 
@@ -3198,21 +4278,22 @@ function helpHtml() {
     if (d.flying) notes.push('repül');
     if (d.wand) notes.push('pálcás (Capitulatus)');
     if (d.undead) notes.push('méreg nem hat');
+    if (ENEMY_NOTE[k]) notes.push(ENEMY_NOTE[k].charAt(0).toLowerCase() + ENEMY_NOTE[k].slice(1));
     if (d.boss) notes.push('főellenség'); else if (d.elite) notes.push('elit');
-    return `<tr><td class="i"><img src="${ART.enemyIconURL(k, d, 40)}" width="34" height="34" alt=""></td><td><b>${d.name}</b></td><td>${d.hp} élet</td><td>páncél ${pct(d.armor || 0)} · mágia-ell. ${pct(d.mres || 0)}</td><td>${notes.join(', ')}</td></tr>`;
+    return `<tr id="enc-${k}"><td class="i"><img src="${ART.enemyIconURL(k, d, 40)}" width="34" height="34" alt=""></td><td><b>${d.name}</b></td><td>${d.hp} élet</td><td>páncél ${pct(d.armor || 0)} · mágia-ell. ${pct(d.mres || 0)}</td><td>${notes.join(', ')}</td></tr>`;
   }).join('');
   return `<button class="rb on" data-close="1" title="Bezárás (Esc)">${ICO('close')}</button><h3>Ellenfelek</h3><table>${rows}</table>
     <h3>Irányítás</h3>
     <div>• Építés: kattints egy zászlós helyre, majd válassz a körből (vagy 1–9 gyorsgomb, utána a helyre). Toronyra kattintva: fejlesztés (U / I), képességek (Z / X), eladás (S).<br>
     • <b>Roxfort védelmezője</b>: kattints rá vagy a portréjára (Tab / V), majd bárhova a csatatéren — odasétál, feltartja és megsebzi az ellenfeleket. Tapasztalatot gyűjt, szintet lép (max. 10), minden szintlépéskor képességpontot kap (a portréra kattintva költheted). B: a védelmező patrónusa. Ha elesik, ${Math.round(heroRespawnT())} mp múlva visszatér.<br>
     • Varázslatok (bal lent): ${spellsKnown().map(k => SPELLS[k].name + ' (' + SPELLS[k].key + ')').join(', ')}.<br>
-    • Hullám: kattints a bejáratnál lüktető koponyára, vagy Szóköz. Korai hívás: +${earlyBonus()} varázserő.<br>
-    • P: szünet · F: gyorsítás · M: hang · Esc / jobb klikk: mégse.</div>`;
+    • Hullám: a bejáratnál lüktető koponya, a jobb alsó hullám-gomb vagy Szóköz. A következő hullám már akkor hívható, amikor az előző mind megjelent — minél korábban, annál több varázserő (a gyűrű fogy), és a varázslatok is hamarabb töltődnek; de akkor a két hullám együtt támad.<br>
+    • P: szünet és menü · O: taktikai szünet (közben építhetsz) · F: gyorsítás · M: hang · Esc / jobb klikk: mégse.</div>`;
 }
 function toggleHelp(on) {
   const p = $('hHelpPanel'), show = on == null ? p.classList.contains('hidden') : on;
   if (show) { p.innerHTML = helpHtml(); p.classList.remove('hidden'); if (B && !B.paused) { B.paused = true; B.helpPaused = true; } }
-  else { p.classList.add('hidden'); if (B && B.helpPaused) { B.paused = false; B.helpPaused = false; } }
+  else { p.classList.add('hidden'); if (B && B.helpPaused) { B.paused = !!B.tacPause; B.helpPaused = false; } }
   updateHud();
 }
 $('hHelpPanel').addEventListener('click', ev => { if (ev.target.closest('[data-close]')) toggleHelp(false); });
@@ -3232,10 +4313,15 @@ function syncMode() {
 function fitApp() {
   const app = $('app'), m = app.classList.contains('battle');
   app.style.zoom = '';
-  const z = Math.min(1, (innerWidth - 4) / 964, m ? (innerHeight - 8) / 606 : 1);
+  // a phone may widen its layout viewport to fit an oversized page: measure the real screen (visual viewport x scale)
+  const vv = window.visualViewport, vw = vv ? Math.min(innerWidth, vv.width * vv.scale) : innerWidth, vh = vv ? Math.min(innerHeight, vv.height * vv.scale) : innerHeight;
+  const z = Math.min(1, (vw - 4) / 964, m ? (vh - 8) / 606 : 1);
   if (z < 0.999) app.style.zoom = z.toFixed(3);
+  if (typeof mobileDock === 'function') mobileDock(); // phone: move the HUD into the side gutters when they are wide enough
+  if (m && B) placeSkulls();
 }
 addEventListener('resize', fitApp);
+if (window.visualViewport && typeof MOBILE !== 'undefined' && MOBILE) visualViewport.addEventListener('resize', fitApp);
 
 /* ---------- Input ---------- */
 const keys = { shift:false };
@@ -3244,10 +4330,25 @@ $('hSpells').addEventListener('click', ev => {
   if (c.dataset.spell) { startCast(c.dataset.spell); renderInfo(); return; }
   if (c.dataset.potion != null) usePotion(+c.dataset.potion);
 });
-const setSpeed = () => { if (B) { B.speed = B.speed === 1 ? 2 : B.speed === 2 ? 3 : 1; updateHud(); } };
+// F / the speed button: 1x -> 2x -> 3x -> 1x; with 0.5x chosen in the settings the cycle starts at 0.5x
+const setSpeed = () => {
+  if (!B) return;
+  const cyc = OPTS.speed === 0.5 ? [0.5, 1, 2, 3] : [1, 2, 3], i = cyc.indexOf(B.speed);
+  B.speed = cyc[(i + 1) % cyc.length]; updateHud();
+};
 const togglePause = () => { if (PM.open) closePause(); else openPause(); }; // P / the pause button: the pause menu
+/* Tactical pause (v1.4, Defender's Quest style): time stops, but building, upgrading, selling, aiming spells and
+ * calling waves still work; only a small "Szünet" pill shows instead of the dimmed pause screen. */
+function toggleTacPause(on) {
+  if (!B || B.over || PM.open) return;
+  const want = on == null ? !B.tacPause : !!on;
+  B.tacPause = want; B.paused = want;
+  if (!want) B.helpPaused = false;
+  AUDIO.sfx('pause'); updateHud();
+}
 $('bSpeed').onclick = setSpeed; $('hSpeed').onclick = setSpeed;
 $('hPause').onclick = togglePause;
+$('hTac').onclick = () => toggleTacPause();
 $('bTurner').onclick = useTurner; $('hTurner').onclick = useTurner;
 $('hHero').onclick = () => { if (B && !B.over) selectHero(); };
 // Sound settings popover
@@ -3303,7 +4404,7 @@ cv.addEventListener('click', ev => {
   const m = canvasPt(ev);
   if (B.casting) { castSpell(B.casting, m.x, m.y); renderBar(); renderInfo(); return; }
   const sk = skullAt(m.x, m.y);
-  if (sk >= 0) { closeRadial(); AUDIO.sfx('skull'); callWave(); return; }
+  if (sk >= 0) { closeRadial(); if (callWave()) AUDIO.sfx('skull'); return; }
   if (B.heroSel) {
     B.heroSel = false;
     if (heroHit(m.x, m.y) || heroOrder(m.x, m.y)) { renderInfo(); updateHud(); return; }
@@ -3334,6 +4435,7 @@ document.addEventListener('keydown', ev => {
   else if (ev.key === ' ') { ev.preventDefault(); callWave(); }
   else if (key === 'f') setSpeed();
   else if (key === 'p') togglePause();
+  else if (key === 'o' || ev.key === 'Pause') toggleTacPause();
   else if (key === 'v' || ev.key === 'Tab') { ev.preventDefault(); selectHero(); }
   else if (key === 'b') heroUlt();
   else if (ev.key === '?') toggleHelp();
@@ -3347,12 +4449,27 @@ document.addEventListener('keydown', ev => {
 });
 document.addEventListener('keyup', ev => { if (ev.key === 'Shift') keys.shift = false; });
 
-/* ---------- Player options (per browser): base speed, comic hit words, damage numbers ---------- */
+/* ---------- Player options (per browser): base speed, comic hit words, damage numbers ----------
+ * v1.4 comfort keys (all optional, old settings load with these defaults): shake (screen shake), flash (strong
+ * full-screen flashes; false = soft ones), bigText (larger bubbles / panels), hand ('right' | 'left': which side
+ * the phone dock puts the buttons and the info panel). speed may also be 0.5. */
 const OPT_KEY = 'roxfort-vedelem-settings';
-const OPTS = { speed:1, words:true, dmgNums:true };
-try { Object.assign(OPTS, JSON.parse(localStorage.getItem(OPT_KEY) || '{}')); } catch (e) { /* storage unavailable */ }
-if (![1, 2, 3].includes(OPTS.speed)) OPTS.speed = 1;
+const OPTS = { speed:1, words:true, dmgNums:true, shake:true, flash:true, bigText:false, hand:'right' };
+try { const o = JSON.parse(localStorage.getItem(OPT_KEY) || '{}'); if (o && typeof o === 'object') Object.assign(OPTS, o); } catch (e) { /* storage unavailable */ }
+if (![0.5, 1, 2, 3].includes(OPTS.speed)) OPTS.speed = 1;
+for (const k of ['words', 'dmgNums', 'shake', 'flash']) if (typeof OPTS[k] !== 'boolean') OPTS[k] = true;
+OPTS.bigText = OPTS.bigText === true;
+if (OPTS.hand !== 'left') OPTS.hand = 'right';
 function saveOpts() { try { localStorage.setItem(OPT_KEY, JSON.stringify(OPTS)); } catch (e) { /* ignore */ } }
+// Applies the comfort options: the art effects (guarded: ART.setFx is new in v1.4) and the html classes of the layout
+function applyComfort() {
+  try { if (ART.setFx) ART.setFx({ shake:OPTS.shake, flash:OPTS.flash }); } catch (e) { /* art without the hook */ }
+  const root = document.documentElement;
+  root.classList.toggle('bigtext', OPTS.bigText);
+  root.classList.toggle('lefthand', OPTS.hand === 'left');
+}
+applyComfort();
+const speedLabel = s => (s === 0.5 ? '0,5' : String(s)) + '×';
 
 /* ---------- Graphics quality: Automatikus / Alacsony / Közepes / Magas ----------
  * Stored in localStorage 'roxfort-vedelem-gfx' as { mode, auto }. 'auto' starts at the level it learned last time
@@ -3420,9 +4537,15 @@ function settingsHtml() {
     <div class="pm-row"><span class="pm-l">Zene</span><input type="range" min="0" max="100" data-vol="music" value="${Math.round(a.music * 100)}"><span class="pm-v" id="pmVmusic">${Math.round(a.music * 100)}%</span></div>
     <div class="pm-row"><span class="pm-l">Hangeffektek</span><input type="range" min="0" max="100" data-vol="sfx" value="${Math.round(a.sfx * 100)}"><span class="pm-v" id="pmVsfx">${Math.round(a.sfx * 100)}%</span></div>
     <div class="pm-row"><span class="pm-l">Hang</span>${pmSeg('mute', a.muted ? 1 : 0, [[0, 'Be'], [1, 'Némítva (M)']])}</div>
-    <div class="pm-row"><span class="pm-l">Csata sebessége</span>${pmSeg('speed', OPTS.speed, [[1, '1×'], [2, '2×'], [3, '3×']])}</div>
+    <div class="pm-row"><span class="pm-l">Csata sebessége</span>${pmSeg('speed', OPTS.speed, [[0.5, '0,5×'], [1, '1×'], [2, '2×'], [3, '3×']])}</div>
     <div class="pm-row"><span class="pm-l">Képregényes feliratok</span>${pmSeg('words', OPTS.words ? 1 : 0, [[1, 'Be'], [0, 'Ki']])}</div>
     <div class="pm-row"><span class="pm-l">Sebzésszámok</span>${pmSeg('dmg', OPTS.dmgNums ? 1 : 0, [[1, 'Be'], [0, 'Ki']])}</div>
+    <h3 class="pm-h3">Kényelem</h3>
+    <div class="pm-row"><span class="pm-l">Képrázkódás</span>${pmSeg('shake', OPTS.shake ? 1 : 0, [[1, 'Be'], [0, 'Ki']])}</div>
+    <div class="pm-row"><span class="pm-l">Erős villanások</span>${pmSeg('flash', OPTS.flash ? 1 : 0, [[1, 'Be'], [0, 'Tompítva']])}</div>
+    <div class="pm-row"><span class="pm-l">Betűméret</span>${pmSeg('big', OPTS.bigText ? 1 : 0, [[0, 'Normál'], [1, 'Nagyobb']])}</div>
+    <div class="pm-row"><span class="pm-l">Telefonos gombsor</span>${pmSeg('hand', OPTS.hand, [['right', 'Jobb oldalt'], ['left', 'Bal oldalt']])}</div>
+    <div class="pm-note">Tompított villanás: az Avada Kedavra, a villám, a vonat fénye és a halál-villanás halványabb. A gombsor helye a telefon két oldalsávját cseréli fel (balkezeseknek).</div>
     <div class="pm-btns"><button class="big" data-pm="${PM.battle ? 'main' : 'close'}">Vissza</button></div>`;
 }
 function controlsHtml() {
@@ -3431,7 +4554,8 @@ function controlsHtml() {
     <p><b>Torony:</b> kattints rá — fejlesztés (U, a 3. szintnél U / I a két irány), képességek (Z / X), eladás (S).</p>
     <p><b>Roxfort védelmezője:</b> kattints rá vagy a portréjára (Tab / V), majd bárhova a csatatéren. B: a védelmező patrónusa. H: Dumbledore Serege.</p>
     <p><b>Varázslatok:</b> a bal alsó kerek gombok (Q, W, E, G, R, A, D), majd kattints a célra.</p>
-    <p><b>Hullám:</b> a bejáratnál lüktető koponya vagy Szóköz. Korán hívva több varázserőt kapsz.</p>
+    <p><b>Hullám:</b> a bejáratnál lüktető koponya, a hullám-gomb vagy Szóköz. Amint az előző hullám mind megjelent, hívhatod a következőt: minél korábban, annál több varázserőt kapsz, és a varázslatok is hamarabb töltődnek — de a két hullám együtt támad.</p>
+    <p><b>Taktikai szünet:</b> O vagy a kalapács gomb. Megáll az idő, de közben építhetsz, fejleszthetsz, eladhatsz.</p>
     <p><b>Egyéb:</b> P: szünet és ez a menü · F: gyorsítás · T: Időnyerő · M: hang · ?: ellenfelek · Esc / jobb klikk: mégse.</p>
     <p class="pm-fan">${FAN_LINE}</p></div>
     <div class="pm-btns"><button data-pm="credits">Készítők</button><button class="big" data-pm="${PM.battle ? 'main' : 'close'}">Vissza</button></div>`;
@@ -3492,7 +4616,7 @@ function openMenuPanel(view) {
 function closePause() {
   PM.open = false;
   $('pmenu').classList.add('hidden');
-  if (PM.battle && B && !B.over) { B.paused = false; AUDIO.sfx('pause'); }
+  if (PM.battle && B && !B.over) { B.paused = !!B.tacPause; AUDIO.sfx('pause'); } // back to the tactical pause if it was on
   PM.battle = false;
   updateHud();
 }
@@ -3518,9 +4642,13 @@ $('pmenu').addEventListener('click', ev => {
     const v = b.dataset.v;
     if (set === 'gfx') setGfxMode(v);
     else if (set === 'mute') { if (!!AUDIO.settings.muted !== (v === '1')) AUDIO.toggleMute(); syncSoundUi(); }
-    else if (set === 'speed') { OPTS.speed = +v; saveOpts(); }
+    else if (set === 'speed') { OPTS.speed = +v; saveOpts(); if (B) B.speed = OPTS.speed; }
     else if (set === 'words') { OPTS.words = v === '1'; saveOpts(); }
     else if (set === 'dmg') { OPTS.dmgNums = v === '1'; saveOpts(); }
+    else if (set === 'shake') { OPTS.shake = v === '1'; saveOpts(); applyComfort(); }
+    else if (set === 'flash') { OPTS.flash = v === '1'; saveOpts(); applyComfort(); }
+    else if (set === 'big') { OPTS.bigText = v === '1'; saveOpts(); applyComfort(); }
+    else if (set === 'hand') { OPTS.hand = v === 'left' ? 'left' : 'right'; saveOpts(); applyComfort(); }
     renderPM('settings');
   }
 });
@@ -3591,10 +4719,10 @@ const TUT_STEPS = [
   { id:'ring', text:'Ez a <b>fejlesztő gyűrű</b>: felül a fejlesztés (U), alul az eladás (S). A 3. szinttől két irány közül választhatsz, a 4. szinten képességeket veszel. Vidd rá az egeret a gombokra!',
     at:() => { const t = B.selTower; return t ? { x:t.x, y:t.y, r:70, noArrow:true } : null; }, hl:'#radial .rbtn', next:'Értem',
     done:() => !B.selTower || B.selTower.lvl > TUT.lvl0 },
-  { id:'skull', text:'Ha készen állsz, kattints a bejáratnál lüktető <b>koponyára</b> (vagy Szóköz): indul az első hullám.',
+  { id:'skull', text:'Ha készen állsz, kattints a bejáratnál lüktető <b>koponyára</b> vagy a <b>hullám-gombra</b> (Szóköz): indul az első hullám.',
     at:() => { const s = skullList()[0]; return s ? { x:s.x, y:s.y, r:24 } : null; }, done:() => B.active || B.wave > 0 },
   { id:'spell', text:'Varázsolj te is! Kattints a <b>Stupor</b> gombra (vagy Q), majd egy ellenfélre.', hl:'#hSpells .sb[data-spell="stupor"]',
-    at:() => tutElPos(document.querySelector('#hSpells .sb[data-spell="stupor"]')), wait:() => B.enemies.length > 0,
+    at:() => { const p = tutElPos(document.querySelector('#hSpells .sb[data-spell="stupor"]')); return p && p.x > 0 && p.x < W && p.y > 0 && p.y < H ? p : null; }, wait:() => B.enemies.length > 0,
     done:() => !!(B.spellCd && Object.keys(B.spellCd).some(k => B.spellCd[k] > 0)) },
   { id:'end', text:'Remek, ennyi az alap! Szünet és beállítások: <b>P</b> vagy a szünet gomb. Ellenfelek és súgó: jobb lent.', at:() => null, next:'Kész', auto:7 },
 ];
@@ -3686,7 +4814,8 @@ function frame(now) {
   const dt = Math.min(0.05, (now - last) / 1000); last = now;
   syncMode();
   if (B && !B.over && ov.classList.contains('hidden')) {
-    if (!B.paused) for (let i = 0; i < B.speed; i++) { update(dt); if (B.over) break; }
+    // 0.5x: one half step per frame; 2x / 3x: whole steps (the fixed-step loop keeps the physics the same)
+    if (!B.paused) for (let i = 0, n = Math.max(1, B.speed), sdt = B.speed < 1 ? dt * B.speed : dt; i < n; i++) { update(sdt); if (B.over) break; }
     hudT -= dt;
     if (hudT <= 0) { hudT = 0.2; updateHud(); renderBar(); renderInfo(); }
     if (B && !B.over) { tickSpells(); drawHeroPortrait(now); }

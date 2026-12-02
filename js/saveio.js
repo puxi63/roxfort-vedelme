@@ -10,6 +10,7 @@
 (() => {
   const PREFIX = 'roxfort-vedelem-';
   const KEY_RE = /^roxfort-vedelem-[A-Za-z0-9_.-]{1,64}$/;
+  const PLAIN_KEYS = [PREFIX + 'tut'];
   const FORMAT = 1;
   const MAX_FILE = 5 * 1024 * 1024;
 
@@ -98,7 +99,8 @@
       if (!KEY_RE.test(k)) return { ok:false, msg:`Ismeretlen kulcs a fájlban: ${String(k).slice(0, 60)}` };
       const raw = typeof v === 'string' ? v : JSON.stringify(v);
       if (raw === undefined) return { ok:false, msg:`Hibás érték: ${k}` };
-      try { JSON.parse(raw); } catch (e) { return { ok:false, msg:`Sérült érték a fájlban: ${k}` }; }
+      // every key holds JSON except the tutorial flag, which is plain text ('done', 'old', ...)
+      if (!PLAIN_KEYS.includes(k)) { try { JSON.parse(raw); } catch (e) { return { ok:false, msg:`Sérült érték a fájlban: ${k}` }; } }
       keys[k] = raw;
     }
     if (!Object.keys(keys).length) return { ok:false, msg:'A fájlban nincs játékállás.' };
@@ -285,6 +287,7 @@
   function scan(ov) {
     const newBtn = ov.querySelector('button[data-act="new"]');
     if (!newBtn || ov.querySelector('.sio-btn')) return;
+    injectCss(); // the chest icon of the button needs the .sio-ic size before the dialog is ever opened
     const b = document.createElement('button');
     b.className = 'big sio-btn';
     b.type = 'button';
