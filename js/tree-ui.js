@@ -183,7 +183,7 @@ const TREEUI = (() => {
 
     function resize() {
       const w = root.clientWidth || LW, h = root.clientHeight || LH;
-      dpr = Math.min(2, window.devicePixelRatio || 1);
+      dpr = typeof uiPixelRatio === 'function' ? uiPixelRatio(3) : Math.min(2, window.devicePixelRatio || 1); // includes the PC zoom of #app
       W = w; H = h;
       cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
       cv.style.width = w + 'px'; cv.style.height = h + 'px';
@@ -279,6 +279,7 @@ const TREEUI = (() => {
     let ro = null;
     if (typeof ResizeObserver !== 'undefined') { ro = new ResizeObserver(() => { resize(); }); ro.observe(root); }
     else window.addEventListener('resize', resize);
+    window.addEventListener('uizoom', resize); // the zoom of #app changed: same CSS size, new pixel ratio
 
     /* ----- purchase animation ----- */
     const AV_X = CX, AV_Y = CY + 64, AV_S = 1.3;
@@ -510,6 +511,7 @@ const TREEUI = (() => {
         if (respecArmed) clearTimeout(respecArmed);
         window.removeEventListener('keydown', onKey, true);
         if (ro) ro.disconnect(); else window.removeEventListener('resize', resize);
+        window.removeEventListener('uizoom', resize);
         root.remove();
       },
       refresh,

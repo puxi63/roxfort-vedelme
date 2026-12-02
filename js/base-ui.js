@@ -159,7 +159,7 @@ const BASEUI = (() => {
     /* ----- geometry ----- */
     function resize() {
       const w = root.clientWidth || LW, h = root.clientHeight || LH;
-      dpr = Math.min(2, window.devicePixelRatio || 1);
+      dpr = typeof uiPixelRatio === 'function' ? uiPixelRatio(3) : Math.min(2, window.devicePixelRatio || 1); // includes the PC zoom of #app
       CW = w; CH = h;
       cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
       cv.style.width = w + 'px'; cv.style.height = h + 'px';
@@ -381,6 +381,7 @@ const BASEUI = (() => {
     let ro = null;
     if (typeof ResizeObserver !== 'undefined') { ro = new ResizeObserver(() => resize()); ro.observe(root); }
     else window.addEventListener('resize', resize);
+    window.addEventListener('uizoom', resize); // the zoom of #app changed: same CSS size, new pixel ratio
 
     /* ----- screen-space labels (cached sprites) ----- */
     const labelCache = new Map();
@@ -546,6 +547,7 @@ const BASEUI = (() => {
         alive = false; cancelAnimationFrame(raf); unsub();
         window.removeEventListener('keydown', onKey, true);
         if (ro) ro.disconnect(); else window.removeEventListener('resize', resize);
+        window.removeEventListener('uizoom', resize);
         tiles.clear(); labelCache.clear();
         root.remove();
       },

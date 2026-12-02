@@ -74,9 +74,6 @@ html.mobile #mTip b { color:#5a1a0a; } html.mobile #mTip .dt { color:#6a4a2a; fo
 html.mobile #mTip .k { color:#8a2a10; font-weight:bold; } html.mobile #mTip .st2 { color:#4a3420; font-size:12px; }
 
 /* compact overlay HUD (gutters too narrow to dock): smaller hero popover and bubble, so the map stays visible */
-html.mobile:not(.dock) #hPanel { left:120px; top:70px; width:250px; max-height:330px; font-size:12px; }
-html.mobile:not(.dock) #hPanel .hr { padding:4px 0; }
-html.mobile:not(.dock) #hPanel button.lp { width:30px; height:30px; font-size:17px; }
 html.mobile:not(.dock) .h-tip { font-size:12px; max-width:220px; }
 html.mobile .sb.wave { width:58px; height:58px; }
 
@@ -117,14 +114,6 @@ html.mobile.dock #mDockR .sb.wave { width:52px; height:52px; }
 html.mobile.dock #mCancel { position:static; transform:none; width:100%; height:32px; border-radius:16px; flex:none; flex-direction:row; gap:4px; font-size:11px; }
 html.mobile.dock #mCancel img { width:16px; height:16px; }
 #mDockInfo { flex:1; min-height:0; overflow-y:auto; overflow-x:hidden; display:flex; flex-direction:column; gap:4px; }
-html.dock #mDockInfo #hPanel { position:static; width:auto; max-height:none; overflow:visible; padding:3px 5px 4px; font-size:10px; }
-html.dock #mDockInfo #hPanel .ph { white-space:normal; font-size:11px; }
-html.dock #mDockInfo #hPanel .ph small { display:block; }
-html.dock #mDockInfo #hPanel .ps { display:none; } /* full stats: long press on the header */
-html.dock #mDockInfo #hPanel .hr { justify-content:space-between; padding:3px 0; }
-html.dock #mDockInfo #hPanel .hr .tx { display:none; } /* the icon names the skill; a long press shows name and details */
-html.dock #mDockInfo #hPanel button.lp { width:26px; height:26px; font-size:15px; }
-html.dock #mDockInfo #hPanel .hx { flex-direction:column; gap:2px; }
 html.dock #mDockInfo .h-tip { position:static; min-width:0; max-width:none; padding:3px 5px 4px; font-size:10.5px; line-height:1.2; }
 html.dock #mDockInfo .h-tip b { font-size:11px; }
 
@@ -142,6 +131,13 @@ html.mobile.bigtext #mTip { font-size:15px; max-width:300px; }
 html.bigtext.dock #mDockInfo .h-tip { font-size:12.5px; }
 html.bigtext.dock #mDockInfo .h-tip b { font-size:13px; }
 html.bigtext.dock #mDockInfo .h-tip .st2, html.bigtext.dock #mDockInfo .h-tip .pv, html.bigtext.dock #mDockInfo .h-tip .mt { font-size:11.5px; }
+html.mobile:not(.dock) #hPanel { left:152px; top:72px; } /* hero skill strip: bigger icons for fingers */
+html.mobile:not(.dock) #hPanel .hk { width:40px; }
+html.mobile:not(.dock) #hPanel .hk img { width:36px; height:36px; }
+html.dock #mDockInfo #hPanel { position:static; padding:3px 4px 4px; font-size:10px; }
+html.dock #mDockInfo #hPanel .ph { white-space:normal; font-size:10.5px; }
+html.dock #mDockInfo #hPanel .hrow { flex-wrap:wrap; justify-content:center; row-gap:4px; }
+html.dock #mDockInfo #hPanel .hsep { display:none; }
 html.bigtext.dock #mDockInfo #hPanel { font-size:12px; }
 /* defeat / victory panels: tighter on a phone, the screen scrolls */
 html.mobile .defeat { font-size:12.5px; padding:6px 9px; }

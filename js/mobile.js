@@ -13,6 +13,11 @@
  *  - a floating cancel button instead of right click / Esc;
  *  - no context menu on long press (it would cancel the selection).
  */
+/* CSS zoom of #app above 1 (big PC window), set by fitApp() of index.html, which then fires a 'uizoom' window
+ * event. Defined here because this script loads first; the menu canvases multiply their pixel ratio by it. */
+var UI_ZOOM = 1;
+function uiPixelRatio(cap) { return Math.max(1, Math.min(cap, (window.devicePixelRatio || 1) * UI_ZOOM)); }
+
 const MOBILE = (() => {
   const q = location.search.match(/[?&]mobile=([01])\b/);
   if (q) return q[1] === '1';

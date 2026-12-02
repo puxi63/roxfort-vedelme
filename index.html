@@ -164,24 +164,29 @@
   @keyframes spp { 50% { box-shadow:0 0 10px #9fe0ff; } }
   .sb.ult { width:44px; height:44px; border-color:#cfe6ff; box-shadow:0 0 0 2px #2a1c0e, 0 0 0 4px #4a6a8a, 0 4px 10px #000d, inset 0 0 8px #000; }
   .sb.ult img { width:30px; height:30px; display:block; filter:drop-shadow(0 2px 2px #000); }
-  /* hero skill popover: short rows, the details are in the parchment bubble on hover / long press */
-  #hPanel { position:absolute; left:134px; top:76px; width:224px; max-height:300px; overflow:auto; padding:4px 7px 5px; border-radius:8px; font-size:10.5px; line-height:1.2; z-index:4;
-    background:linear-gradient(180deg, #f3e6c4, #dcc595); color:#3a2612; border:1.5px solid #7a5222; box-shadow:0 4px 12px #000b; }
+  /* hero skill strip (v1.4.1): one icon per skill beside the portrait instead of a tall card; the click learns,
+     the details are in the parchment bubble on hover / long press */
+  #hPanel { position:absolute; left:134px; top:76px; padding:3px 6px 5px; border-radius:8px; font-size:10.5px; line-height:1.2; z-index:4;
+    background:linear-gradient(180deg, #f3e6c4e8, #dcc595e8); color:#3a2612; border:1.5px solid #7a5222; box-shadow:0 3px 10px #000a; }
   #hPanel.hidden { display:none; }
-  #hPanel .ph { font-size:12px; color:#5a1a0a; margin-bottom:1px; white-space:nowrap; }
+  #hPanel .ph { font-size:11px; color:#5a1a0a; margin-bottom:3px; white-space:nowrap; cursor:help; }
   #hPanel .ph small { color:#6a4a2a; font-size:10px; }
-  #hPanel .ps { color:#4a3420; margin-bottom:2px; font-size:10px; }
-  #hPanel .pp { font-weight:bold; color:#1a4a7a; margin:1px 0 2px; font-size:10.5px; }
-  #hPanel .hr { display:flex; gap:5px; align-items:center; padding:2px 0; border-top:1px solid #b8965a88; cursor:help; }
-  #hPanel .hr img { width:20px; height:20px; border-radius:50%; background:#2a1c0e; padding:1px; flex:none; }
-  #hPanel .hr .tx { flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  #hPanel .pips { flex:none; }
-  #hPanel .pips i { display:inline-block; width:7px; height:7px; margin-left:2px; border-radius:50%; border:1px solid #7a5222; background:#e8d8b0; }
+  #hPanel .ph .sp { color:#1a4a7a; }
+  #hPanel .hrow { display:flex; gap:4px; align-items:flex-start; }
+  #hPanel .hk { position:relative; width:34px; padding:0; border:none; background:none; cursor:help; display:flex; flex-direction:column; align-items:center; gap:2px; }
+  #hPanel .hk img { width:30px; height:30px; border-radius:50%; background:#2a1c0e; padding:1px; border:1.5px solid #7a5222; display:block; }
+  #hPanel .hk.can { cursor:pointer; }
+  #hPanel .hk.can img { border-color:#2a70b0; box-shadow:0 0 6px #6fc0ff; }
+  #hPanel .hk.can:hover img { box-shadow:0 0 10px #9fe0ff; }
+  #hPanel .hk .plus { position:absolute; right:-2px; top:-3px; width:15px; height:15px; border-radius:50%; font-size:13px; font-weight:bold; line-height:14px; color:#fff;
+    background:radial-gradient(circle at 40% 35%, #9fe0ff, #2a70b0); border:1px solid #10243a; text-align:center; }
+  #hPanel .hk.armed img { box-shadow:0 0 0 2px #fff0b0, 0 0 10px #ffd070; }
+  #hPanel .hk.side img { width:24px; height:24px; margin-top:3px; opacity:.9; }
+  #hPanel .hk.side { width:28px; }
+  #hPanel .hsep { width:1px; align-self:stretch; background:#b8965a88; margin:0 1px; }
+  #hPanel .pips { display:flex; gap:2px; }
+  #hPanel .pips i { display:block; width:6px; height:6px; border-radius:50%; border:1px solid #7a5222; background:#e8d8b0; }
   #hPanel .pips i.on { background:#c9a54a; box-shadow:0 0 3px #c9a54a; }
-  #hPanel button.lp { width:21px; height:21px; padding:0; border-radius:50%; font-weight:bold; font-size:14px; line-height:1; flex:none; }
-  #hPanel .hx { display:flex; gap:4px; border-top:1px solid #b8965a88; padding-top:2px; }
-  #hPanel .hx span { flex:1; display:flex; align-items:center; gap:3px; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-size:10px; cursor:help; }
-  #hPanel .hx img { width:16px; height:16px; border-radius:50%; background:#2a1c0e; flex:none; }
   /* round buttons */
   .rb { width:40px; height:40px; border-radius:50%; padding:0; font-size:17px; display:inline-flex; align-items:center; justify-content:center;
     background:radial-gradient(circle at 50% 35%, #5a4428, #1c130a 75%); border:2px solid #c9a54a; box-shadow:0 0 0 2px #2a1c0e, 0 3px 8px #000c; color:#fff6dc; }
@@ -330,25 +335,25 @@
   <div id="overlay"></div>
   <div id="pmenu" class="hidden"><div id="pmBox" class="pm-box"></div></div>
 </div>
-<script src="js/mobile.js?v=9"></script>
-<script src="js/icons.js?v=9"></script>
-<script src="js/art.js?v=9"></script>
-<script src="js/menu-art.js?v=9"></script>
-<script src="js/audio.js?v=9"></script>
-<script src="js/meta.js?v=9"></script>
+<script src="js/mobile.js?v=11"></script>
+<script src="js/icons.js?v=11"></script>
+<script src="js/art.js?v=11"></script>
+<script src="js/menu-art.js?v=11"></script>
+<script src="js/audio.js?v=11"></script>
+<script src="js/meta.js?v=11"></script>
 <!-- Skill tree screen and avatar (v0.8); the game falls back to the old tree view while they are missing -->
-<link rel="stylesheet" href="css/tree.css?v=9">
-<link rel="stylesheet" href="css/base.css?v=9">
-<link rel="stylesheet" href="css/cards.css?v=9">
-<link rel="stylesheet" href="css/polish.css?v=9">
-<link rel="stylesheet" href="css/mobile.css?v=9">
-<script src="js/cards.js?v=9"></script>
-<script src="js/saveio.js?v=9"></script>
-<script src="js/avatar.js?v=9"></script>
-<script src="js/tree-ui.js?v=9"></script>
-<script src="js/base.js?v=9"></script>
-<script src="js/base-art.js?v=9"></script>
-<script src="js/base-ui.js?v=9"></script>
+<link rel="stylesheet" href="css/tree.css?v=11">
+<link rel="stylesheet" href="css/base.css?v=11">
+<link rel="stylesheet" href="css/cards.css?v=11">
+<link rel="stylesheet" href="css/polish.css?v=11">
+<link rel="stylesheet" href="css/mobile.css?v=11">
+<script src="js/cards.js?v=11"></script>
+<script src="js/saveio.js?v=11"></script>
+<script src="js/avatar.js?v=11"></script>
+<script src="js/tree-ui.js?v=11"></script>
+<script src="js/base.js?v=11"></script>
+<script src="js/base-art.js?v=11"></script>
+<script src="js/base-ui.js?v=11"></script>
 <script>
 'use strict';
 /* ---------- Constants and data ---------- */
@@ -3208,7 +3213,7 @@ function heroesHtml(h) {
   const chip = (img, name, p, n, cls) => `<span class="hz${cls ? ' ' + cls : ''}"><img src="${img}" alt=""><span class="hzn">${name}</span><b>${p}%</b><small>${n} ölés</small></span>`;
   return `<div class="heroes"><div class="hz-t">${IH(icK('meter', 'star'), 15)} A csata hősei</div><div class="hz-row">`
     + h.top.filter(t => TOWERS[t.k]).map((t, i) => chip(ART.portrait(t.k, 64), TOWERS[t.k].name, t.p, t.n, i === 0 ? 'best' : '')).join('')
-    + (h.hero ? chip(ART.iconURL('hero', 64), 'Védelmező', h.hero.p, h.hero.n, 'hero') : '') + '</div></div>';
+    + (h.hero ? chip(ART.iconURL('hero', 64), 'Védelmező', h.hero.p, h.hero.n, 'hzme') : '') + '</div></div>';
 }
 // The tower after the next upgrade (spec: the chosen specialisation at level 2 -> 3)
 const nextLevel = (t, spec) => ({ ...t, lvl:t.lvl + 1, spec:t.lvl === 2 ? spec : t.spec });
@@ -4016,20 +4021,30 @@ function updateHud() {
 // Hero panel (opens with the hero selected): stats, skill points, the four skills, the passive and the ultimate
 function renderHeroPanel() {
   const el = $('hPanel'), c = B && B.champ;
-  if (!c || !B.heroSel || B.over) { el.classList.add('hidden'); return; }
+  if (!c || !B.heroSel || B.over) { el.classList.add('hidden'); heroArmed = null; return; }
   el.classList.remove('hidden');
   const pips = r => [1, 2, 3].map(k => `<i class="${k <= r ? 'on' : ''}"></i>`).join('');
   const xp = c.lv >= HERO_MAX ? 'max.' : `${Math.floor(run.heroXp)}/${heroNeed(c.lv)} TP`;
-  // compact rows: the descriptions and the full stats are in the bubble (hover / long press)
-  let h = `<div class="ph" data-tip="hstat"><b>Védelmező</b> · ${c.lv}. szint <small>${xp}</small></div>
-    <div class="ps" data-tip="hstat">Élet <b>${Math.ceil(c.hp)}/${Math.round(c.maxHp)}</b> · páncél ${Math.round(c.st.armor * 100)}%${c.shield > 0 ? ` · Protego ${Math.ceil(c.shield)}` : ''}</div>
-    ${run.heroSp > 0 ? `<div class="pp">Képességpont: ${run.heroSp}</div>` : ''}`;
+  // one icon per skill (rank pips below, "+" when a point can be spent); descriptions and full stats in the bubble
+  let h = `<div class="ph" data-tip="hstat"><b>${c.lv}. szint</b> <small>${xp}</small>${run.heroSp > 0 ? ` · <b class="sp">${run.heroSp} pont</b>` : ''}</div><div class="hrow">`;
   for (const s of HERO_SKILLS) {
     const r = heroRank(s.id), can = run.heroSp > 0 && r < 3;
-    h += `<div class="hr" data-tip="hsk:${s.id}"><img src="${ART.iconURL(s.icon, 64)}" alt=""><span class="tx"><b>${s.name}</b></span><span class="pips">${pips(r)}</span><button class="lp" data-learn="${s.id}" ${can ? '' : 'disabled'} aria-label="Képességpont elköltése">+</button></div>`;
+    h += `<button class="hk${can ? ' can' : ''}${heroArmed === s.id ? ' armed' : ''}" data-tip="hsk:${s.id}" ${can ? `data-learn="${s.id}"` : ''} aria-label="${s.name}"><img src="${ART.iconURL(s.icon, 64)}" alt="">${can ? '<span class="plus">+</span>' : ''}<span class="pips">${pips(r)}</span></button>`;
   }
-  h += `<div class="hx"><span data-tip="hpas"><img src="${ART.iconURL(HERO_PASSIVE.icon, 64)}" alt="">${HERO_PASSIVE.name}</span><span data-tip="ult"><img src="${ART.iconURL(HERO_ULT.icon, 64)}" alt="">Patrónus (${HERO_ULT.key})</span></div>`;
+  h += `<span class="hsep"></span><span class="hk side" data-tip="hpas"><img src="${ART.iconURL(HERO_PASSIVE.icon, 64)}" alt=""></span><span class="hk side" data-tip="ult"><img src="${ART.iconURL(HERO_ULT.icon, 64)}" alt=""></span></div>`;
   setHtml(el, h);
+  placeHeroPanel(el);
+}
+// Keep the strip beside the portrait row (right of the Patronus button): relics and group badges above it push the
+// row down, so a fixed position would cover them. The docked phone layout places the strip itself.
+function placeHeroPanel(el) {
+  if (document.documentElement.classList.contains('dock') || !el.offsetParent) return;
+  const row = document.querySelector('#hud .herow'), ult = $('hUlt'); if (!row || !ult) return;
+  const z = parseFloat($('app').style.zoom) || 1, o = el.offsetParent.getBoundingClientRect();
+  const rr = row.getBoundingClientRect(), ur = ult.getBoundingClientRect();
+  const left = Math.round((ur.right - o.left) / z + 8) + 'px', top = Math.round((rr.top - o.top) / z) + 'px';
+  if (el.style.left !== left) el.style.left = left;
+  if (el.style.top !== top) el.style.top = top;
 }
 // Bubble texts of the hero popover
 function heroTipHtml(a, b) {
@@ -4044,11 +4059,18 @@ function heroTipHtml(a, b) {
   if (a === 'hsk') {
     const s = HERO_SKILLS.find(x => x.id === b); if (!s) return '';
     const r = heroRank(s.id);
-    return `<b>${s.name}</b> ${r ? ['I', 'II', 'III'][r - 1] : '(nincs)'}<br>` + (r ? `Most: ${s.desc(r)}` : s.desc(1)) + (r && r < 3 ? `<br><span class="dt">Következő fok: ${s.desc(r + 1)}</span>` : '') + (r < 3 ? '<br><span class="dt">A + gombbal egy képességpontért fejleszted.</span>' : '');
+    return `<b>${s.name}</b> ${r ? ['I', 'II', 'III'][r - 1] : '(nincs)'}<br>` + (r ? `Most: ${s.desc(r)}` : s.desc(1)) + (r && r < 3 ? `<br><span class="dt">Következő fok: ${s.desc(r + 1)}</span>` : '') + (r < 3 ? (run.heroSp > 0 ? `<br><span class="dt">${typeof MOBILE !== 'undefined' && MOBILE ? 'Koppints rá kétszer' : 'Kattints az ikonra'}: egy képességpontért fejleszted.</span>` : '') : '');
   }
   return '';
 }
-$('hPanel').addEventListener('click', ev => { const b = ev.target.closest('[data-learn]'); if (b && !b.disabled) heroLearn(b.dataset.learn); });
+// a click on a skill icon spends a point; on a phone the first tap only marks it (the bubble: long press), the second learns
+let heroArmed = null;
+$('hPanel').addEventListener('click', ev => {
+  const b = ev.target.closest('[data-learn]'); if (!b) return;
+  const id = b.dataset.learn;
+  if (typeof MOBILE !== 'undefined' && MOBILE && heroArmed !== id) { heroArmed = id; AUDIO.sfx('click'); renderHeroPanel(); return; }
+  heroArmed = null; heroLearn(id);
+});
 $('hUlt').onclick = () => heroUlt();
 // The hero's portrait (the skill-tree avatar, AVATAR.draw) is redrawn a few times per second
 let portraitT = 0;
@@ -4327,11 +4349,16 @@ function fitApp() {
   app.style.zoom = '';
   // a phone may widen its layout viewport to fit an oversized page: measure the real screen (visual viewport x scale)
   const vv = window.visualViewport, vw = vv ? Math.min(innerWidth, vv.width * vv.scale) : innerWidth, vh = vv ? Math.min(innerHeight, vv.height * vv.scale) : innerHeight;
-  // PC battle: grow with the window (up to 2.5x) instead of staying at 960 x 600; menus and phones never grow
-  const zMax = m && !(typeof MOBILE !== 'undefined' && MOBILE) ? 2.5 : 1;
-  const z = Math.min(zMax, (vw - 4) / 964, m ? (vh - 8) / 606 : 1);
+  // PC: battle and menus grow with the window (up to 2.5x) instead of staying at 960 px wide; phones never grow.
+  // Menus fit their natural height (top bar + stage + bars), measured here while the zoom is reset.
+  const mob = typeof MOBILE !== 'undefined' && MOBILE, zMax = mob ? 1 : 2.5;
+  const fitH = m ? 606 : mob ? 0 : app.offsetHeight + 18;
+  const z = Math.min(zMax, (vw - 4) / 964, fitH ? (vh - 8) / fitH : 1);
   if (Math.abs(z - 1) > 0.001) app.style.zoom = z.toFixed(3);
   setRenderScale(m ? z : 1);
+  // the menu canvases (title scene, skill tree, base) render at this extra scale to stay sharp when zoomed
+  const uz = Math.max(1, z);
+  if (Math.abs(uz - UI_ZOOM) > 0.01) { UI_ZOOM = uz; dispatchEvent(new Event('uizoom')); }
   if (typeof mobileDock === 'function') mobileDock(); // phone: move the HUD into the side gutters when they are wide enough
   if (m && B) placeSkulls();
 }

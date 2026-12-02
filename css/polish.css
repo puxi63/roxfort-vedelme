@@ -88,7 +88,7 @@ img.icx { vertical-align:-0.18em; }
 .h-tip .pv { color:#2a4018; font-size:10.5px; } .h-tip .pv b { color:#14600e; }
 .h-tip .mt { color:#6a3a10; font-size:10.5px; }
 /* "A csata hősei" strip on the reward / victory screen */
-.heroes { margin:6px auto 8px; max-width:600px; padding:5px 8px 7px; background:rgba(20,14,8,.78); border:1px solid #7a5d34; border-radius:10px; }
+.heroes { margin:6px auto 8px; max-width:780px; padding:5px 8px 7px; background:rgba(20,14,8,.78); border:1px solid #7a5d34; border-radius:10px; }
 .hz-t { font-size:13px; color:var(--gold); margin-bottom:4px; }
 .hz-t img { vertical-align:-3px; }
 .hz-row { display:flex; gap:6px; justify-content:center; flex-wrap:wrap; }
@@ -96,7 +96,7 @@ img.icx { vertical-align:-0.18em; }
 .hz img { width:28px; height:28px; border-radius:50%; display:block; }
 .hz b { color:var(--gold); } .hz small { color:var(--dim); font-size:11px; }
 .hz.best { border-color:#e8c46a; box-shadow:0 0 6px #e8c46a66; }
-.hz.hero { border-color:#7fb0d8; }
+.hz.hzme { border-color:#7fb0d8; } /* not .hero: that is the HUD portrait class */
 /* defeat summary: leaks, the worst battle, the run's best ally, one tip */
 .defeat { margin:8px auto; max-width:600px; padding:8px 12px; text-align:left; background:rgba(20,14,8,.84); border:1px solid #7a5d34; border-radius:10px; font-size:13.5px; color:#e8dcc4; line-height:1.4; }
 .df-h { color:var(--gold); margin-bottom:4px; }

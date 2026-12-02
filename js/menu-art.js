@@ -20,7 +20,7 @@ const MENUART = (() => {
     let s = (seed >>> 0) || 1;
     return () => { s ^= s << 13; s >>>= 0; s ^= s >> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; };
   }
-  function getDpr() { return clamp(window.devicePixelRatio || 1, 1, 2); }
+  function getDpr() { return typeof uiPixelRatio === 'function' ? uiPixelRatio(3) : clamp(window.devicePixelRatio || 1, 1, 2); } // includes the PC zoom of #app
   function rgba(c, a) { return `rgba(${c[0]},${c[1]},${c[2]},${a})`; }
 
   // Offscreen layer in logical (CSS pixel) coordinates, backed at device resolution.
@@ -1011,6 +1011,7 @@ const MENUART = (() => {
     resize();
     let ro = null;
     if (window.ResizeObserver) { ro = new ResizeObserver(resize); ro.observe(container); } else window.addEventListener('resize', resize);
+    window.addEventListener('uizoom', resize); // the zoom of #app changed: same CSS size, new pixel ratio
 
     const PAL = {
       gold: [255, 200, 95], red: [255, 70, 60], green: [80, 255, 120], blue: [100, 165, 255], violet: [195, 110, 255],
@@ -1304,6 +1305,7 @@ const MENUART = (() => {
       destroy() {
         stop();
         if (ro) ro.disconnect(); else window.removeEventListener('resize', resize);
+        window.removeEventListener('uizoom', resize);
         cv.remove();
       },
     };
