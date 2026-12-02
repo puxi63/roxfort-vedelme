@@ -180,3 +180,34 @@ html.bigtext .defeat, html.bigtext .hz { font-size:15px; }
 #hSyn .syb.act { color:#f3d98a; border-color:#e8c46a; box-shadow:0 0 6px #e8c46a55; filter:none; }
 #hSyn .syb img { width:18px; height:18px; display:block; }
 @media (prefers-reduced-motion: reduce) { #encCard { transition:none; } }
+
+/* ---------- v1.5 (package A): house choice, rule chip, new relics, PROG notices ---------- */
+/* house screen: four house cards; the colours come from the tree branches (inline --c / --c2) */
+#overlay .scr.housescr { max-width:940px; }
+#overlay .houses .opt.hopt { width:206px; min-height:252px; }
+#overlay .hopt .opt-badge { min-height:12px; }
+#overlay .hopt .ds { display:flex; flex-direction:column; gap:5px; }
+#overlay .hopt .hgood { color:#bfe8a8; }
+#overlay .hopt .hbad { color:#f0a090; }
+#overlay .hopt .hwins { color:#e8c46a; font-size:11.5px; }
+#overlay .hopt .hwins img { width:14px; height:14px; vertical-align:-2px; }
+/* the house crest of the run (map heading, end screen) */
+.hcrest { display:inline-block; margin-right:8px; vertical-align:-4px; filter:drop-shadow(0 0 5px #000c); }
+.hcrest img { display:block; }
+/* battle HUD: the house crest and the Sötét Jegy rule count */
+.cap.housecap { padding:0 3px; }
+.cap.housecap .ci img { width:18px !important; height:18px !important; }
+.cap.rulecap { cursor:help; border-color:#8a5ad8; }
+.cap.rulecap .num { color:#e8d0ff; }
+/* the rules of the Sötét Jegy levels in the difficulty box */
+.asclist .ascrule { color:#dcc8f0; }
+.asclist .ascrule i { color:#c8a8ff; font-style:normal; font-weight:bold; }
+/* "ÚJ" mark on a newly unlocked relic (inside the card medallion, which js/cards.js leaves alone) */
+#overlay .opt .ic .newmark { position:absolute; right:-10px; top:-6px; padding:2px 7px; border-radius:9px; font:bold 11px Georgia, serif; letter-spacing:1px;
+  color:#2a1200; background:linear-gradient(180deg, #fff0a0, #ffb030); border:1px solid #7a4a10; box-shadow:0 0 10px #ffc04a, 0 2px 4px #000a; }
+/* PROG notices over the current menu screen; the overlay does not scroll under them */
+#overlay.prog-lock { overflow:hidden; }
+#overlay .prog-host { position:absolute; left:0; right:0; height:100%; z-index:20; display:flex; align-items:center; justify-content:center;
+  background:rgba(6,4,2,.72); }
+#overlay .prog-host:empty { display:none; } /* PROG may draw its notices in its own layer; then the host only marks the wait */
+#overlay .scr.albumscr { max-width:940px; width:100%; }

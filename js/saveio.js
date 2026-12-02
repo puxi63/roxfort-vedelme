@@ -11,6 +11,10 @@
   const PREFIX = 'roxfort-vedelem-';
   const KEY_RE = /^roxfort-vedelem-[A-Za-z0-9_.-]{1,64}$/;
   const PLAIN_KEYS = [PREFIX + 'tut'];
+  // v1.5: the Chocolate Frog album, feats and letters (js/progress.js) travel with the save; the test key of
+  // tools/progress-test.html never does
+  const PROG_KEY = PREFIX + 'prog-v1';
+  const SKIP_KEYS = [PREFIX + 'prog-test'];
   const FORMAT = 1;
   const MAX_FILE = 5 * 1024 * 1024;
 
@@ -47,7 +51,7 @@
     try {
       for (let i = 0; i < localStorage.length; i++) {
         const k = localStorage.key(i);
-        if (k && k.startsWith(PREFIX)) out[k] = localStorage.getItem(k);
+        if (k && k.startsWith(PREFIX) && !SKIP_KEYS.includes(k)) out[k] = localStorage.getItem(k);
       }
     } catch (e) { /* storage unavailable */ }
     return out;
@@ -59,6 +63,7 @@
     if (k.startsWith(PREFIX + 'meta')) return 'házpontok és a csillagfa';
     if (k.startsWith(PREFIX + 'base')) return 'a bázis';
     if (k.startsWith(PREFIX + 'audio')) return 'hangbeállítások';
+    if (k === PROG_KEY) return 'Csokibéka-album, teljesítmények és levelek';
     return k.slice(PREFIX.length);
   }
 
@@ -97,6 +102,7 @@
     for (const [k, v] of Object.entries(src)) {
       if (src === data && (k === 'game' || k === 'format' || k === 'exported')) continue;
       if (!KEY_RE.test(k)) return { ok:false, msg:`Ismeretlen kulcs a fájlban: ${String(k).slice(0, 60)}` };
+      if (SKIP_KEYS.includes(k)) continue;
       const raw = typeof v === 'string' ? v : JSON.stringify(v);
       if (raw === undefined) return { ok:false, msg:`Hibás érték: ${k}` };
       // every key holds JSON except the tutorial flag, which is plain text ('done', 'old', ...)

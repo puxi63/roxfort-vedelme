@@ -165,3 +165,16 @@ html.mobile #encCard img { width:38px; height:38px; }
 html.dock #mDockL #hSyn { justify-content:center; }
 html.dock #mDockL #hSyn .syb { font-size:11px; padding:0 4px 0 1px; }
 html.dock #mDockL #hSyn .syb img { width:15px; height:15px; }
+
+/* ---------- v1.5 (package A) ---------- */
+/* house screen: a 2 x 2 grid of compact cards */
+html.mobile #overlay .opts.houses { display:grid; grid-template-columns:repeat(2, 300px); justify-content:center; gap:10px; margin:8px 0; }
+html.mobile #overlay .houses .opt.hopt { width:300px; min-height:0; padding-bottom:8px; animation:none; }
+html.mobile #overlay .hopt .ic { width:60px; height:60px; margin:6px auto 2px; }
+html.mobile #overlay .hopt .ic img { width:52px !important; height:52px !important; }
+html.mobile #overlay .hopt .nm { font-size:15px; margin:0 8px 3px; }
+html.mobile #overlay .hopt .ds { font-size:12px; gap:2px; margin:0 10px; }
+html.mobile #overlay .scr.housescr h2 { margin:2px 0 2px; }
+html.mobile #overlay .scr.housescr p { margin:2px 0; }
+/* long-press bubble: multi-line titles (the rule chip lists one rule per line) */
+html.mobile #mTip { white-space:pre-line; }

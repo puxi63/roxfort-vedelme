@@ -299,6 +299,8 @@
           <div class="cap sm on" title="Hullám"><i class="ci" data-ico="skull"></i><span class="lbl">Hullám</span><span class="num" id="hWave">0/0</span></div>
           <div class="cap sm on" id="hFloorCap" title="Felvonás és szint"><i class="ci" data-ico="castle"></i><span class="num" id="hFloor">-</span></div>
           <div class="cap sm on" id="hAscCap" title="Nehézségi fokozat"><i class="ci" data-ico="mark"></i><span class="num" id="hAsc">0</span></div>
+          <div class="cap sm on rulecap" id="hRuleCap" style="display:none"><i class="ci" data-ico="skull"></i><span class="num" id="hRule">0</span></div>
+          <div class="cap sm on housecap" id="hHouseCap" style="display:none"></div>
         </div>
         <div id="hRelics"></div>
         <div id="hSyn"></div>
@@ -341,25 +343,27 @@
   <div id="overlay"></div>
   <div id="pmenu" class="hidden"><div id="pmBox" class="pm-box"></div></div>
 </div>
-<script src="js/mobile.js?v=13"></script>
-<script src="js/icons.js?v=13"></script>
-<script src="js/art.js?v=13"></script>
-<script src="js/menu-art.js?v=13"></script>
-<script src="js/audio.js?v=13"></script>
-<script src="js/meta.js?v=13"></script>
+<script src="js/mobile.js?v=14"></script>
+<script src="js/icons.js?v=14"></script>
+<script src="js/art.js?v=14"></script>
+<script src="js/menu-art.js?v=14"></script>
+<script src="js/audio.js?v=14"></script>
+<script src="js/meta.js?v=14"></script>
+<script src="js/progress.js?v=14"></script>
 <!-- Skill tree screen and avatar (v0.8); the game falls back to the old tree view while they are missing -->
-<link rel="stylesheet" href="css/tree.css?v=13">
-<link rel="stylesheet" href="css/base.css?v=13">
-<link rel="stylesheet" href="css/cards.css?v=13">
-<link rel="stylesheet" href="css/polish.css?v=13">
-<link rel="stylesheet" href="css/mobile.css?v=13">
-<script src="js/cards.js?v=13"></script>
-<script src="js/saveio.js?v=13"></script>
-<script src="js/avatar.js?v=13"></script>
-<script src="js/tree-ui.js?v=13"></script>
-<script src="js/base.js?v=13"></script>
-<script src="js/base-art.js?v=13"></script>
-<script src="js/base-ui.js?v=13"></script>
+<link rel="stylesheet" href="css/tree.css?v=14">
+<link rel="stylesheet" href="css/base.css?v=14">
+<link rel="stylesheet" href="css/cards.css?v=14">
+<link rel="stylesheet" href="css/polish.css?v=14">
+<link rel="stylesheet" href="css/mobile.css?v=14">
+<link rel="stylesheet" href="css/progress.css?v=14">
+<script src="js/cards.js?v=14"></script>
+<script src="js/saveio.js?v=14"></script>
+<script src="js/avatar.js?v=14"></script>
+<script src="js/tree-ui.js?v=14"></script>
+<script src="js/base.js?v=14"></script>
+<script src="js/base-art.js?v=14"></script>
+<script src="js/base-ui.js?v=14"></script>
 <script>
 'use strict';
 /* ---------- Constants and data ---------- */
@@ -601,7 +605,58 @@ const RELICS = {
   fonix:     { name:'Főnixkönny', icon:'tear', desc:'Egyszer megment: ha a pajzs elfogyna, visszatölt 10-re.' },
   terkep:    { name:'Tekergők Térképe', icon:'map', desc:'+12% hatótáv minden szövetségesednek.' },
   bodza:     { name:'Bodzapálca', icon:'elder_wand', desc:'+20% sebzés minden szövetségesednek.' },
+  // v1.5 (SPEC-v15.md): appended only, never reordered. They enter the relic pools (rewards, shop, elite, events)
+  // only when PROG.relicUnlocked(key) says a feat has unlocked them (relicInPool).
+  kopeny:    { name:'Láthatatlanná tévő köpeny', icon:'cloak', desc:'Csatánként az első 2 ellenfél, aki eléri a kastélyt, nem sebez.', v15:true },
+  ko:        { name:'Feltámadás köve', icon:'res_stone', desc:'A védelmező 50%-kal hamarabb tér vissza a harcba.', v15:true },
+  merengo:   { name:'Merengő', icon:'pensieve', desc:'Minden jutalomválasztásnál egyszer újrasorsolhatod a felkínált jutalmakat.', v15:true },
+  fenyolto:  { name:'Fényoltó', icon:'deluminator', desc:'Csatánként egyszer: amikor az első ellenfél útja háromnegyedénél jár, minden ellenfél 5 mp-re 40%-kal lelassul.', v15:true },
+  tuzvillam: { name:'Tűzvillám', icon:'firebolt', desc:'A védelmező 30%-kal gyorsabban mozog, és 15%-kal nagyobbat sebez.', v15:true },
+  gringotts: { name:'Gringotts-kulcs', icon:'gringotts_key', desc:'Megszerzésekor +40 galleon, és 10%-kal több galleon minden csatáért.', v15:true },
 };
+// A v1.5 relic is offered only after its feat (PROG, js/progress.js); without PROG the new relics stay out of the pools
+function relicInPool(k) {
+  if (!RELICS[k] || !RELICS[k].v15) return true;
+  try { return typeof PROG !== 'undefined' && !!PROG.relicUnlocked && !!PROG.relicUnlocked(k); } catch (e) { return false; }
+}
+// Icon of a relic that may be newer than the icon set (missing drawn icons fall back to a generic one)
+const relicIcon = k => (RELICS[k] && typeof ICON !== 'undefined' && ICON.has(RELICS[k].icon)) ? RELICS[k].icon : 'spark';
+
+/* ---------- v1.5: the house of the run (SPEC-v15.md item 4) ----------
+ * run.house ('gr' | 'ho' | 'hu' | 'ma') is optional: a run saved without it has no house effects. The effects are
+ * modifier keys added in MOD_RAW (HV), so they reach every MOD() user (max_hp, start_gold, dmg_all, range_all ...). */
+const HOUSES = {
+  gr:{ name:'Griffendél', good:'+10% sebzés minden szövetségesnek, a védelmező +20% sebzés', bad:'−2 max. pajzs' },
+  ho:{ name:'Hollóhát', good:'+1 jutalom a választáskor, +8% hatótáv', bad:'−20 kezdő galleon' },
+  hu:{ name:'Hugrabug', good:'+4 max. pajzs, minden csata után +1 pajzs', bad:'−5% sebzés' },
+  ma:{ name:'Mardekár', good:'+30 kezdő galleon, 15%-kal olcsóbb bolt, +10% galleon a csatákért', bad:'−1 max. pajzs, −10 kezdő varázserő' },
+};
+const HOUSE_FX = {
+  gr:{ dmg_all:0.10, hero_dmg:0.20, max_hp:-2 },
+  ho:{ reward_choices:1, range_all:0.08, start_gold:-20 },
+  hu:{ max_hp:4, heal_after_battle:1, dmg_all:-0.05 },
+  ma:{ start_gold:30, shop_discount:0.15, battle_gold:0.10, max_hp:-1, start_ve:-10 },
+};
+const houseOf = () => (run && run.house && HOUSES[run.house]) ? run.house : null;
+// Colours and crest of a house from the tree branches (js/meta.js): { icon, c1, c2, glow, motto }
+const houseLook = h => (typeof META !== 'undefined' && META.BRANCHES && META.BRANCHES.find(b => b.id === h)) || { icon:'shield', c1:'#7a5d34', c2:'#e8c46a', glow:'#e8c46a', motto:'' };
+function HV(k) { const h = houseOf(); return h ? (HOUSE_FX[h][k] || 0) : 0; }
+
+/* ---------- v1.5: PROG (js/progress.js, package B): every call guarded, a missing or failing PROG never breaks the game ---------- */
+const hasProg = () => typeof PROG !== 'undefined' && !!PROG;
+function PV(k) { try { return (hasProg() && PROG.mod) ? +PROG.mod(k) || 0 : 0; } catch (e) { return 0; } }
+function progEvent(name, data) { try { if (hasProg() && PROG.event) PROG.event(name, data); } catch (e) { console.error(e); } }
+// Queued notices (card drops, feats, letters) as a modal over the current overlay screen; the screen below stays as it is
+function progNotices() {
+  try { if (!hasProg() || !PROG.showNotices || !PROG.hasNotices || !PROG.hasNotices()) return; } catch (e) { return; }
+  const host = document.createElement('div');
+  host.className = 'prog-host';
+  host.style.top = ov.scrollTop + 'px';
+  host.addEventListener('click', ev => ev.stopPropagation()); // keep the overlay's data-act handler away from the notices
+  ov.appendChild(host); ov.classList.add('prog-lock');
+  const done = () => { host.remove(); if (!ov.querySelector('.prog-host')) ov.classList.remove('prog-lock'); };
+  try { PROG.showNotices(host, done); } catch (e) { console.error(e); done(); }
+}
 
 const NODES = {
   harc:    { name:'Csata', icon:'swords', desc:'Halálfalók és szövetségeseik támadnak.' },
@@ -708,7 +763,7 @@ const mapsOfAct = a => MAPS.map((m, i) => i).filter(i => (MAPS[i].act || 2) === 
 /* ---------- Skill tree modifier registry (META, js/meta.js) ----------
  * Safe shims: until the new meta.js provides mod/list/flag, every modifier is 0 / empty / false.
  * MOD values are cached; the cache is cleared whenever the tree can have changed (new run, battle, menus). */
-const MOD_RAW = k => ((typeof META !== 'undefined' && META.mod) ? +META.mod(k) || 0 : 0) + BV(k);
+const MOD_RAW = k => ((typeof META !== 'undefined' && META.mod) ? +META.mod(k) || 0 : 0) + BV(k) + HV(k) + PV(k); // HV: house, PV: card sets (v1.5)
 // The base (js/base.js): numbers, lists and flags of the upgraded places; all safe when BASE is missing
 function BV(k) { try { return (typeof BASE !== 'undefined' && BASE.val) ? +BASE.val(k) || 0 : 0; } catch (e) { return 0; } }
 function BL(k) { try { const l = (typeof BASE !== 'undefined' && BASE.list) ? BASE.list(k) : null; return Array.isArray(l) ? l : []; } catch (e) { return []; } }
@@ -738,8 +793,10 @@ const treeName = () => (typeof META !== 'undefined' && (META.treeName || (META.m
 let run = null;
 let B = null; // current battle
 
-function newRun() {
+function newRun(house) {
   run = { hp:20, maxHp:20, gold:60, cards:{ diak:0, patronus:0 }, relics:[], floor:1, choices:null, fonixUsed:false, shop:null, event:null, battlesWon:0, acts:3 };
+  if (house && HOUSES[house]) run.house = house; // v1.5: the house chosen on the house screen (before the modifiers below)
+  run.rulesV = 15; // v1.5: the Sötét Jegy levels 11-20 bring their rules (a run without this field keeps the old ones)
   // Permanent skill tree bonuses (modifier registry)
   resetMods();
   run.asc = META.state.ascSel || 0;
@@ -769,8 +826,25 @@ function newRun() {
     else run.potions = shuffle(avail).slice(0, ps).map(k => ({ k, used:false }));
   }
   saveRun();
+  progEvent('run_start', { house:run.house || null, asc:run.asc });
   nextPrepScreen();
+  progNotices(); // v1.5: e.g. the welcome letter, over the first prep screen
 }
+// v1.5: the house screen of "Új menet" (before the draft); choosing a house starts the run
+function showHouse() {
+  let wins = null;
+  try { if (hasProg() && PROG.houseWins) wins = PROG.houseWins(); } catch (e) { wins = null; }
+  let h = `<h2>${IH('sorting_hat', 26)} Melyik házzal indulsz?</h2><p>A ház a menet végéig ad egy előnyt és egy hátrányt.</p><div class="opts houses">`;
+  for (const id of Object.keys(HOUSES)) {
+    const H = HOUSES[id], L = houseLook(id), w = wins && wins[id] > 0 ? `<div class="hwins">${IH('trophy', 14)} ${wins[id]} győzelem</div>` : '';
+    h += `<div class="opt hopt" data-act="house" data-arg="${id}" style="--c:${L.glow};--c2:${L.c1}"><div class="opt-badge">${L.motto || ''}</div>`
+      + `<div class="ic">${IH(L.icon, 72, 'opt-ico')}</div><div class="nm">${H.name}</div>`
+      + `<div class="ds"><div class="hgood">${H.good}</div><div class="hbad">${H.bad}</div>${w}</div></div>`;
+  }
+  overlay(h + '</div><button data-act="title">Vissza</button>', 'housescr');
+}
+// The crest of the run's house as an icon ('' for an old run without a house)
+const houseCrest = size => { const h = houseOf(); return h ? `<span class="hcrest" title="${HOUSES[h].name}: ${HOUSES[h].good}; ${HOUSES[h].bad}">${IH(houseLook(h).icon, size || 20)}</span>` : ''; };
 // Shows the pending run-start choices (draft, potions) or the map
 function nextPrepScreen() {
   if (run.draftOpts && run.draftOpts.length && run.draftLeft > 0) showDraft();
@@ -851,7 +925,7 @@ function showTitle() {
   const saved = loadRun();
   overlay(`<h1>Roxfort védelmében</h1>
     <p>A halálfalók megindultak a kastély ellen. Állítsd fel a védőket, válaszd meg az utadat,<br>és állj ellen Voldemortnak!</p>
-    <div><button class="big" data-act="new">Új menet</button>${saved ? '<button class="big" data-act="continue">Folytatás</button>' : ''}<button class="big" data-act="tree">${IH('tree', 22)} ${treeName()}${META.state.points ? ` (${META.state.points})` : ''}</button>${typeof BASEUI !== 'undefined' ? `<button class="big" data-act="base">${IH('castle', 22)} A bázis</button>` : ''}<button class="big" data-act="settings">Beállítások</button></div>
+    <div><button class="big" data-act="new">Új menet</button>${saved ? '<button class="big" data-act="continue">Folytatás</button>' : ''}<button class="big" data-act="tree">${IH('tree', 22)} ${treeName()}${META.state.points ? ` (${META.state.points})` : ''}</button>${typeof BASEUI !== 'undefined' ? `<button class="big" data-act="base">${IH('castle', 22)} A bázis</button>` : ''}${albumBtn()}<button class="big" data-act="settings">Beállítások</button></div>
     <div id="ascBox" class="ascbox">${META.ascBox()}</div>
     <div class="help"><b>Hogyan?</b><br>
     • Egy menet három felvonás: Roxmorts, a kastély parkja és maga a kastély, mindegyik 6 szint, a végén főellenséggel (Fenrir Greyback, Bellatrix Lestrange, Voldemort).<br>
@@ -865,13 +939,29 @@ function showTitle() {
     • Ha a kastély pajzsa elfogy, a menet véget ér.</div>
     <div class="fanline">${FAN_LINE} <button class="linkbtn" data-act="credits">Készítők</button></div>`, 'title');
   mountTitleBg();
+  progNotices(); // v1.5: pending letters and notices
+}
+// v1.5: the Chocolate Frog album (PROG.showAlbum) from the title screen
+function albumBtn() {
+  if (!hasProg() || !PROG.showAlbum) return '';
+  let c = null;
+  try { c = PROG.cardCount ? PROG.cardCount() : null; } catch (e) { c = null; }
+  return `<button class="big" data-act="album">${IH(icK('chocofrog', 'star'), 22)} Csokibéka-album${c ? ` (${c.owned}/${c.total})` : ''}</button>`;
+}
+function showAlbum() {
+  B = null;
+  overlay('<div id="albumMount" class="album-mount"></div>', 'albumscr');
+  const m = $('albumMount');
+  m.addEventListener('click', ev => ev.stopPropagation()); // the album has its own buttons; keep the overlay handler out
+  try { PROG.showAlbum(m, () => showTitle()); } catch (e) { console.error(e); showTitle(); }
+  AUDIO.music('title');
 }
 
 function showMap() {
   B = null; renderBar(); renderInfo();
   const act = actOf(run.floor), fi = floorInAct(run.floor);
   const head = threeActs() ? `${ROMAN[act]} felvonás — ${ACTS[act].name} · ${fi}. szint` : `${run.floor}. szint`;
-  let h = `<div id="mapArt"></div><h2>${head} — merre tovább?</h2>`;
+  let h = `<div id="mapArt"></div><h2>${houseCrest(26)}${head} — merre tovább?</h2>`;
   if (threeActs() && fi === 1) h += `<p style="max-width:640px;margin:0 auto 6px;color:#d8ccb4"><i>${ACTS[act].intro}</i></p>`;
   h += '<div class="opts">';
   run.choices.forEach((c, i) => {
@@ -909,6 +999,7 @@ function finishNode() {
   run.lastHeroes = null;
   run.actBreak = null;
   run.shop = null; run.event = null; run.current = null;
+  run.rerollR = run.rerollP = undefined;
   if (threeActs() && floorInAct(run.floor) === 1) { // a new act begins
     run.hp = Math.min(run.maxHp, run.hp + Math.round(BV('act_heal_flat')) + (BF('act_choco') ? 3 : 0));
   }
@@ -940,7 +1031,7 @@ function rewardHtml(o, act, i, price) {
   if (o.kind === 'skill') { const t = TOWERS[o.k]; return optHtml(pt(o.k), 'Gyakorlás: ' + t.name + pr, `Képzettség ${run.cards[o.k]} ${IH('arrow_right', 12)} ${run.cards[o.k] + 1} (+20% sebzés)`, act, i, off); }
   if (o.kind === 'spell') { const sp = SPELLS[o.k]; return optHtml(sp.icon, 'Varázslat-gyakorlás: ' + sp.name + pr, `Szint ${spellLv(o.k)} ${IH('arrow_right', 12)} ${spellLv(o.k) + 1}: +30% erő, 15%-kal rövidebb újratöltés.`, act, i, off); }
   if (o.kind === 'gold') return optHtml('galleon', '+' + o.n + ' galleon', 'Gringotts-i tartalék.', act, i, off);
-  if (o.kind === 'relic') { const r = RELICS[o.k]; return optHtml(r.icon, r.name + pr, r.desc, act, i, off); }
+  if (o.kind === 'relic') { const r = RELICS[o.k]; return optHtml(IV(relicIcon(o.k)) + (o.fresh ? '<span class="newmark">ÚJ</span>' : ''), r.name + pr, r.desc, act, i, off); }
   if (o.kind === 'heal') return optHtml('chocolate', '+' + o.n + ' pajzs' + pr, 'Csokoládé a dementorok után.', act, i, off);
   return '';
 }
@@ -956,14 +1047,22 @@ function addRelic(k) {
   if (run.relics.includes(k)) return;
   run.relics.push(k);
   if (k === 'vajsor') { run.maxHp += 4; run.hp += 4; }
+  if (k === 'gringotts') run.gold += 40; // v1.5 Gringotts-kulcs: +40 galleon once, when it is gained
 }
-function relicOptions(n) { return shuffle(Object.keys(RELICS).filter(k => !run.relics.includes(k))).slice(0, n).map(k => ({ kind:'relic', k })); }
+// v1.5 Merengő: once per reward screen the offered rewards can be rolled again (run.rerollR / run.rerollP, cleared on the next floor)
+const rerollBtn = flag => has('merengo') && !run[flag] ? `<button data-act="reroll" data-arg="${flag}">${IH(icK('pensieve', 'swirl'), 18)} Merengő: újrasorsolás</button>` : '';
+function relicOptions(n) {
+  const out = shuffle(Object.keys(RELICS).filter(k => !run.relics.includes(k) && relicInPool(k))).slice(0, n).map(k => ({ kind:'relic', k }));
+  // v1.5: the first offer of a newly unlocked relic carries an "ÚJ" mark (kept on the saved option while it is shown)
+  for (const o of out) if (RELICS[o.k].v15) try { if (hasProg() && PROG.isNew && PROG.isNew('relic', o.k)) { o.fresh = true; if (PROG.markSeen) PROG.markSeen('relic', o.k); } } catch (e) { /* ignore */ }
+  return out;
+}
 
 function showReward(title) {
   run.rewards = run.rewards || genRewards(rewardCount());
   let h = floorsHtml() + `<h2>${title || 'Győzelem!'}</h2>${run.lastMats ? `<p style="color:#cfe0ff">${IH('wand', 18)} ${run.lastMats}</p>` : ''}${heroesHtml(run.lastHeroes)}<p>Válassz jutalmat:</p><div class="opts">`;
   run.rewards.forEach((o, i) => h += rewardHtml(o, 'reward', i));
-  overlay(h + '</div><button data-act="skipreward">Kihagyom</button>');
+  overlay(h + '</div>' + rerollBtn('rerollR') + '<button data-act="skipreward">Kihagyom</button>');
 }
 const relicChoiceCount = () => 3 + Math.max(0, Math.round(MOD('relic_choices')));
 function showRelicReward() {
@@ -974,12 +1073,22 @@ function showRelicReward() {
     : '<h2>Az óriás elesett!</h2><p>Válassz egy ereklyét:</p>';
   let h = floorsHtml() + head + heroesHtml(run.lastHeroes) + '<div class="opts">';
   run.relicPick.forEach((o, i) => h += rewardHtml(o, 'relicpick', i));
-  overlay(h + '</div>');
+  overlay(h + '</div>' + rerollBtn('rerollP'));
 }
 
 /* Shop */
 // Current difficulty level of the run (old saves have none -> 0)
 const asc = () => (run && run.asc) || 0;
+// v1.5: the rules of the Sötét Jegy levels 11-20 (js/meta.js ASC[n].rule) apply only to runs started with v1.5
+// (run.rulesV >= 15); an older run keeps the old levels (bigger stat step, no rules). In battle they are cached in B.rl.
+const newRules = () => !!(run && run.rulesV >= 15);
+// Stat step of every Sötét Jegy level for v1.5 runs (cumulative): enemy life and enemy count (wave budget)
+// (SPEC-v15 proposed +8% / +4%; the full-tree bot won every level-20 run with no shield lost at that step, so it was
+// tuned to +35% / +13%: level 15 -> 5/5 wins, level 20 -> 5/10 wins with the full tree, see TERV.md v1.5)
+const DARK_STEP = { hp:0.35, n:0.13 };
+const rule = n => newRules() && asc() >= n;
+const ruleCount = () => newRules() ? Math.max(0, Math.min(10, asc() - 10)) : 0;
+const ruleTip = () => { let s = ''; for (let n = 11; n <= 10 + ruleCount(); n++) { const a = META.ASC && META.ASC[n]; if (a) s += `\n${n}. ${a.rname}: ${a.rule}`; } return s; };
 const rewardCount = () => (has('suveg') ? 4 : 3) + Math.max(0, Math.round(MOD('reward_choices')));
 const sellRate = () => Math.min(0.95, 0.6 + MOD('sell_rate'));
 const towerCost = k => Math.max(1, Math.round(TOWERS[k].cost * Math.max(0.2, 1 - MOD('tower_discount') - (CREATURES.includes(k) ? BV('creature_discount') : 0))));
@@ -1086,6 +1195,10 @@ function showEnd(win) {
   if (win && !run.awarded) { baseNote('boss'); baseNote('win'); }
   const newLvl = win && !run.awarded ? META.unlockAfterWin(asc()) : 0;
   const pts = run.awarded ? 0 : META.runPoints(run, win);
+  if (!run.awarded) {
+    progEvent('run_end', { win:!!win, asc:asc(), house:run.house || null, floor:run.floor, battlesWon:run.battlesWon || 0, relics:run.relics.slice() });
+    if (newLvl) progEvent('asc_unlock', { level:newLvl });
+  }
   if (!run.awarded) { run.awarded = true; META.award(pts); }
   const ptsHtml = (newLvl ? `<div class="ptsgain">${IH('unlock', 20)} Új fokozat nyílt: ${newLvl}. — ${META.ASC[newLvl].name}</div>` : '')
     + `<div class="ptsgain">+${pts} házpont · összesen ${META.state.points}</div>`
@@ -1097,6 +1210,7 @@ function showEnd(win) {
     : `<h1>${IH('heart_broken', 40)} A kastély elesett</h1><p>${threeActs() ? `A ${ROMAN[actOf(run.floor)]} felvonás (${ACTS[actOf(run.floor)].name}) ${floorInAct(run.floor)}. szintjén` : `A ${run.floor}. szinten`} bukott el a védelem. Próbáld újra — minden menet más!</p>${defeatHtml()}${ptsHtml}<button class="big" data-act="title">Vissza</button>`, 'title');
   mountTitleBg();
   if (win) mountMenu('mountFireworks', ov);
+  progNotices(); // v1.5: card drops, feats and letters of the run end
 }
 
 ov.addEventListener('click', ev => {
@@ -1110,7 +1224,16 @@ ov.addEventListener('click', ev => {
     return;
   }
   const act = el.dataset.act, arg = el.dataset.arg;
-  if (act === 'new') newRun();
+  if (act === 'new') showHouse();
+  else if (act === 'house') newRun(arg);
+  else if (act === 'album') showAlbum();
+  else if (act === 'reroll') { // v1.5 Merengő
+    if (has('merengo') && !run[arg]) {
+      run[arg] = true;
+      if (arg === 'rerollP' && run.relicPick) { run.relicPick = relicOptions(run.relicPick.length || relicChoiceCount()); saveRun(); showRelicReward(); }
+      else if (arg === 'rerollR' && run.rewards) { run.rewards = genRewards(run.rewards.length || rewardCount()); saveRun(); showReward(); }
+    }
+  }
   else if (act === 'draftpick') { const k = run.draftOpts[+arg]; if (k) { run.cards[k] = 0; run.draftOpts.splice(+arg, 1); run.draftLeft--; } if (run.draftLeft <= 0) run.draftOpts = null; saveRun(); nextPrepScreen(); }
   else if (act === 'potionpick') { const k = run.potionOpts[+arg]; run.potions = run.potions || []; run.potions.push({ k, used:false }); run.potionOpts.splice(+arg, 1); run.potionLeft--; if (run.potionLeft <= 0) run.potionOpts = null; saveRun(); nextPrepScreen(); }
   else if (act === 'base') showBase();
@@ -1265,10 +1388,10 @@ function enemyAllowed(k, f, map) {
   return threeActs() ? actOf(f) >= e.act : f >= 3;
 }
 function genWaves(f, type, bossKey, nPaths, map) {
-  const a = asc(), acts = threeActs();
+  const a = asc(), acts = threeActs(), nr = newRules(); // nr: v1.5 levels 11-20 (smaller stat step, rules)
   // Three-act runs: wave count follows the floor inside the act, life and budget grow more gently over 18 floors
   const n = (type === 'boss' ? 5 : 3 + Math.floor((acts ? floorInAct(f) + (actOf(f) - 1) * 2 : f) / 3) + (type === 'elit' ? 1 : 0)) + (a >= 4 ? 1 : 0);
-  const hpMul = (1 + (f - 1) * (acts ? 0.12 : 0.15)) * (1 + (a >= 1 ? 0.15 : 0) + (a >= 8 ? 0.25 : 0) + (a >= 10 ? 0.3 : 0)) * (1 + 0.12 * Math.max(0, a - 10));
+  const hpMul = (1 + (f - 1) * (acts ? 0.12 : 0.15)) * (1 + (a >= 1 ? 0.15 : 0) + (a >= 8 ? 0.25 : 0) + (a >= 10 ? 0.3 : 0)) * (1 + (nr ? DARK_STEP.hp : 0.12) * Math.max(0, a - 10));
   const pool = Object.keys(ENEMIES).filter(k => ENEMIES[k].cost && ((ENEMIES[k].minFloor || 1) <= f || (k === 'dementor' && a >= 9)) && enemyAllowed(k, f, map));
   const act3 = acts ? actOf(f) === 3 : f >= 6, chamber = !!(map && map.theme === 'chamber');
   // v1.3 enemies are common in their own act and rarer later (a mix, not a flood of swarms in Act III)
@@ -1276,12 +1399,13 @@ function genWaves(f, type, bossKey, nPaths, map) {
   const pickW = () => { let r = Math.random() * wsum; for (let i = 0; i < pool.length; i++) { r -= wts[i]; if (r < 0) return pool[i]; } return pool[pool.length - 1]; };
   const waves = [];
   for (let w = 0; w < n; w++) {
-    let budget = (34 + f * (acts ? 11 : 14)) * (1 + w * 0.3) * (type === 'elit' ? 1.2 : 1) * (a >= 9 ? 1.3 : 1) * (a >= 10 ? 1.25 : 1) * (1 + 0.06 * Math.max(0, a - 10));
+    let budget = (34 + f * (acts ? 11 : 14)) * (1 + w * 0.3) * (type === 'elit' ? 1.2 : 1) * (a >= 9 ? 1.3 : 1) * (a >= 10 ? 1.25 : 1) * (1 + (nr ? DARK_STEP.n : 0.06) * Math.max(0, a - 10));
     const groups = [];
     while (budget > 3) {
       const k = pickW(), e = ENEMIES[k], c = e.group || 1;
       groups.push({ k, c }); budget -= e.cost * c;
     }
+    if (nr && a >= 19) groups.push({ k:'dementor', c:1 }); // v1.5 rule 19 (Dementor-éj): one more dementor in every wave
     const list = [], pis = [], np = Math.max(1, nPaths || 1);
     // the first wave of a battle comes down a single road, so a new entrance is introduced gently
     const wavePath = np > 1 ? (w === 0 ? 0 : -1) : 0;
@@ -1291,7 +1415,8 @@ function genWaves(f, type, bossKey, nPaths, map) {
     });
     // Act III: Antonin Dolohov now and then leads a later wave; the Chamber's elite is the basilisk instead of a giant
     if (act3 && type !== 'boss' && w >= 1 && w < n - 1 && Math.random() < 0.1) { list.push('dolohov'); pis.push(np > 1 ? rnd(np) : 0); }
-    if (type === 'elit' && w === n - 1) { list.push(chamber ? 'bazilliszkusz' : 'orias'); pis.push(0); if (act3 && !chamber) { list.push('dolohov'); pis.push(np > 1 ? 1 + rnd(np - 1) : 0); } }
+    if (type === 'elit' && w === n - 1) { list.push(chamber ? 'bazilliszkusz' : 'orias'); pis.push(0); if (act3 && !chamber) { list.push('dolohov'); pis.push(np > 1 ? 1 + rnd(np - 1) : 0); }
+      if (nr && a >= 15) { list.push(act3 ? 'dolohov' : 'orias'); pis.push(np > 1 ? rnd(np) : 0); } } // v1.5 rule 15 (Elit kíséret)
     else if (type === 'harc' && chamber && w === n - 1) { list.push('bazilliszkusz'); pis.push(0); }
     if (type === 'boss' && w === n - 1) {
       const bk = bossKey || 'bellatrix';
@@ -1461,6 +1586,9 @@ function startBattle(node) {
         freeze:0, turnerUsed:false, over:false, msg:{ text:map.name + (pp.ents.length > 1 ? ' — két bejárat!' : pp.paths.length > 1 ? ' — elágazó út!' : ''), t:3 },
         time:0, parts:[], corpses:[], shake:0, castleFlash:0, runners:[], zones:[], words:[], wordT:0, paused:false, heroSel:false, telegraphs:[], syn:null };
   // the build spots come first, so the art keeps its lamps and torch posts off them; buildBackground resets B.blocked
+  // v1.5: the Sötét Jegy rules of this run (B.rl.r11 ... r20), the dark-curse timer (rule 14) and the Fényoltó relic
+  B.rl = {}; for (let n = 11; n <= 20; n++) B.rl['r' + n] = rule(n);
+  B.curseT = 35; B.hasDelum = has('fenyolto');
   B.blocked = new Set(); mapFeatures(B);
   B.spots = makeSpots(B);
   B.bg = ART.buildBackground(B);
@@ -1592,7 +1720,7 @@ function spawn(s) {
   else if (s.k === 'inferus') AUDIO.sfx('rise', { x:20 });
   const pi = Math.min(B.paths.length - 1, s.pi || 0);
   B.enemies.push({ k:s.k, def, hp, maxHp:hp, d:0, pi, stun:0, appT:5, walk:Math.random() * 6, seed:Math.random() * 10, face:1, flash:0, hitT:0,
-    wv:s.wv || B.wave, early:!!s.early,
+    wv:s.wv || B.wave, early:!!s.early, hm:s.hpMul, hitAt:B.time, pshield:!!(B.rl && B.rl.r17 && s.k === 'halalfalo'),
     spawnT:{ halalfalo:1.0, inferus:0.9, akromantula:0.6 }[s.k] || 0, ...posAt(B.paths[pi], 0) });
   noteSeen(s.k); // the "Új ellenfél" card on the first sighting (v1.4 C)
   // Boss entrance: a short dramatic moment (slow motion, spotlight and the name)
@@ -1632,7 +1760,8 @@ function towerStats(t) {
       * (S('patronus', 'b') ? 2 : 1) * (S('molly', 'a') ? 1.2 : 1) * (t.bDmg || 1) * (1 + AP(t, 'dmgMul')) * (1 + (t.synDmg || 0)),
     range: d.range * (1 + 0.08 * lv) * (has('terkep') ? 1.12 : 1) * Math.max(0.3, 1 + MOD('range_all') + MOD(K.range))
       * (t.k === 'luna' ? Math.max(0.3, 1 + MOD('aura_radius')) : 1)
-      * (S('patronus', 'a') ? 1.2 : 1) * (S('bimba', 'a') ? 1.15 : 1) * (S('grop', 'a') ? 1.25 : 1) * (S('aberforth', 'b') ? 1.15 : 1) * (1 + AP(t, 'rangeMul')) * (1 + (t.synRange || 0)),
+      * (S('patronus', 'a') ? 1.2 : 1) * (S('bimba', 'a') ? 1.15 : 1) * (S('grop', 'a') ? 1.25 : 1) * (S('aberforth', 'b') ? 1.15 : 1) * (1 + AP(t, 'rangeMul')) * (1 + (t.synRange || 0))
+      * (B && B.rl && B.rl.r11 ? 0.92 : 1), // v1.5 rule 11 (Sötét köd)
     rate: d.rate * (1 - 0.1 * lv) / rateMul
       * (S('diak', 'a') ? 0.6 : 1) * (S('kingsley', 'a') ? 0.55 : 1) * (S('manok', 'a') ? 0.5 : 1) * (S('csikocsor', 'a') ? 0.6 : 1) * (S('grop', 'b') ? 1.4 : 1),
     khp: (d.khp || 0) * (1 + 0.5 * lv) * (1 + 0.2 * sk) * (S('mcgalagony', 'b') ? 2.5 : 1) * Math.max(0.2, 1 + MOD('knight_hp')) * (1 + AP(t, 'knightHp')),
@@ -2005,6 +2134,13 @@ function floatText(x, y, text, color, dur, size, icon) {
 function hurt(e, amt, kind, quiet, src) {
   if (e.dead || !(amt > 0)) return 0;
   if (e.burrow) return 0; // under the ground
+  if (e.pshield) { // v1.5 rule 17 (Protego Diabolica): a Death Eater's shield swallows the first hit completely
+    e.pshield = false; e.hitAt = B.time;
+    floatText(e.x, e.y - 34, 'Protego!', '#c8a8ff', 0.8, 12);
+    B.fx.push({ type:'ring', x:e.x, y:e.y - 14, r:10, r2:30, color:'#b890ff', t:0.4, max:0.4, w:3, glow:true });
+    return 0;
+  }
+  e.hitAt = B.time; // v1.5 rule 16: regeneration starts 3 s after the last hit
   if (e.hidden) { e.hidden = false; e.revealT = 3; } // an area effect found the hinkypunk
   const d = e.def;
   const r = resistMul(e, kind, src);
@@ -2058,6 +2194,8 @@ function hurt(e, amt, kind, quiet, src) {
   if (e.hp <= 0) {
     const gain = Math.round(d.gold * Math.max(0, 1 + MOD('kill_ve')));
     e.dead = true; B.ve += gain;
+    const K = B.kills || (B.kills = {}); K[e.k] = (K[e.k] || 0) + 1; // v1.5: kills per enemy type (PROG battle record)
+    if (B.rl && B.rl.r13 && e.k === 'halalfalo' && Math.random() < 0.3) riseInferus(e); // v1.5 rule 13
     heroKill(e, src);
     floatText(e.x, e.y - 10, '+' + gain, '#e8c46a', 0.9, 0, 'spark');
     ART.death(B, e);
@@ -2225,6 +2363,7 @@ function update(dt) {
     B.nextT -= dt; if (B.nextT <= 0) callWave();
   }
   if (B.freeze > 0) B.freeze -= dt;
+  if (B.rl && B.rl.r14) tickDarkCurse(dt); // v1.5 rule 14
 
   // Auras (Luna) refresh a short slow (and with Narglik zavara a vulnerability) before movement;
   // level-4 aura passives: Ezüst ragyogás (vulnerable), Spektrál-szemüveg (mark)
@@ -2250,6 +2389,7 @@ function update(dt) {
   heroEngage();
   // Enemies
   const knightDps = Math.max(0, 1 + MOD('knight_dps'));
+  const regen = !!(B.rl && B.rl.r16);
   for (const e of B.enemies) {
     if (e.dead) continue;
     if (e.flash > 0) e.flash -= dt;
@@ -2257,6 +2397,7 @@ function update(dt) {
     if (B.freeze > 0) continue;
     tickStatus(e, dt);
     if (e.dead) continue;
+    if (regen && e.hp < e.maxHp && B.time - (e.hitAt || 0) > 3) e.hp = Math.min(e.maxHp, e.hp + e.maxHp * 0.015 * dt); // v1.5 rule 16
     if (e.def.boss) { if (e.phase == null) { e.phase = 1; e.phaseT = 9; } e.phaseT += dt; } // boss phases (v1.4 C)
     if (e.def.v13) enemyGimmick(e, dt);
     if (e.stun > 0) { e.stun -= dt; continue; }
@@ -2292,7 +2433,7 @@ function update(dt) {
     if (e.def.apparate) {
       e.appT -= dt;
       if (e.appT <= 0) {
-        e.appT = (asc() >= 10 ? 3.5 : 5) * (e.phase >= 2 ? 0.8 : 1); // enraged Bellatrix apparates more often
+        e.appT = (asc() >= 10 ? 3.5 : 5) * (e.phase >= 3 ? 0.65 : e.phase >= 2 ? 0.8 : 1); // enraged Bellatrix apparates more often
         ART.apparate(B, e.x, e.y); AUDIO.sfx('apparate', { x:e.x });
         e.d += 80;
         const np = posAt(ePath(e), e.d); ART.apparate(B, np.x, np.y);
@@ -2300,6 +2441,7 @@ function update(dt) {
     }
     const ox = e.x, ep = ePath(e);
     Object.assign(e, posAt(ep, e.d));
+    if (B.hasDelum && !B.delumUsed && e.d >= ep.len * 0.75) fireDeluminator(); // v1.5 Fényoltó
     if (Math.abs(e.x - ox) > 0.05) e.face = e.x > ox ? 1 : -1;
     if (e.d >= ep.len) {
       e.dead = true; e.escaped = true;
@@ -2625,11 +2767,13 @@ function updateDive(t, st, dt) {
 // ahead (head thrown back, a ring of its reach); below 40 % life the pack is fast for good (phase 2).
 function bossFenrir(e, dt) {
   if (e.howl > 0) e.howl -= dt;
-  if (e.phase === 1 && e.hp <= e.maxHp * 0.4) setPhase(e, 2, 'A falka megvadul!', 'A vérfarkasok mostantól gyorsabbak');
+  const r20 = !!(B.rl && B.rl.r20); // v1.5 rule 20: phase 2 at 80 %, phase 3 at 45 %
+  if (e.phase === 1 && e.hp <= e.maxHp * (r20 ? 0.8 : 0.4)) setPhase(e, 2, 'A falka megvadul!', 'A vérfarkasok mostantól gyorsabbak');
+  else if (r20 && e.phase === 2 && e.hp <= e.maxHp * 0.45) { setPhase(e, 3, 'Fenrir vérszomjas!', 'Azonnal üvölt, és sűrűbben hívja a falkát'); if (!e.howlPend) e.howlT = 0; }
   if (e.phase >= 2) for (const o of B.enemies) if (o.k === 'farkas' && !o.dead && !(o.hasteT > 0.2)) o.hasteT = 0.3;
   e.howlT = (e.howlT == null ? 6 : e.howlT) - dt;
   if (e.howlT > 0 || e.howlPend) return;
-  e.howlT = asc() >= 10 ? 5.5 : 7; e.howl = HOWL_WIND + 0.05; e.howlPend = true;
+  e.howlT = (asc() >= 10 ? 5.5 : 7) * (e.phase >= 3 ? 0.7 : 1); e.howl = HOWL_WIND + 0.05; e.howlPend = true;
   addTelegraph({ kind:'circle', x:e.x, y:e.y + 8, dy:8, r:160, dur:HOWL_WIND, col:'#d8d0ff', label:'Üvöltés', owner:e, follow:true, pend:'howlPend', fire:m => fenrirHowlNow(m.owner) });
 }
 function fenrirHowlNow(e) {
@@ -2651,12 +2795,16 @@ function bossVoldemort(e, dt) {
   e.shielded = B.enemies.some(o => o.k === 'nagini' && !o.dead);
   if (e.shielded) e.hadNagini = true;
   else if (e.phase === 1 && e.hadNagini) setPhase(e, 2, 'Voldemort dühöng!', 'Nagini elesett: gyorsabb Avada Kedavra');
+  if (B.rl && B.rl.r20) { // v1.5 rule 20
+    if (e.phase === 1 && e.hp <= e.maxHp * 0.8) setPhase(e, 2, 'Voldemort dühöng!', 'Gyorsabb Avada Kedavra');
+    else if (e.phase === 2 && e.hp <= e.maxHp * 0.45) setPhase(e, 3, 'Voldemort haragja!', 'Még sűrűbb Avada Kedavra');
+  }
   if (e.cast > 0) e.cast -= dt;
   e.curseT = (e.curseT == null ? 5 : e.curseT) - dt;
   if (e.curseT > 0 || e.avadaPend) return;
   const tg = B.towers.filter(t => !(t.drop > 0) && !(t.disabled > 0) && dist(t, e) < 300).sort((a, b) => b.spent - a.spent)[0];
   if (!tg) return;
-  e.curseT = (asc() >= 10 ? 4.5 : 6) * (e.phase >= 2 ? 0.7 : 1); e.avadaPend = true;
+  e.curseT = (asc() >= 10 ? 4.5 : 6) * (e.phase >= 3 ? 0.5 : e.phase >= 2 ? 0.7 : 1); e.avadaPend = true;
   if (Math.abs(tg.x - e.x) > 2) e.face = tg.x > e.x ? 1 : -1;
   addTelegraph({ kind:'circle', x:tg.x, y:tg.y + 4, r:34, dur:AVADA_WIND, col:'#5aff78', label:'Avada Kedavra', owner:e, tower:tg, avada:true, pend:'avadaPend', fire:avadaFire });
 }
@@ -2675,13 +2823,14 @@ function actComplete(act) {
   run.relicPick = relicOptions(relicChoiceCount());
   saveRun();
   showRelicReward();
+  progNotices(); // v1.5
 }
 
 /* ---------- Drawn UI icons (no emoji in the battle HUD): ART.iconURL ---------- */
 const ICO = (name, cls) => `<img class="${cls || 'ico'}" src="${ART.iconURL(name, 64)}" alt="">`;
 const MI = () => ICO('magic', 'mi'); // the varázserő mark after prices
 const RELIC_ICO = { felix:'felix', idonyero:'idonyero', suveg:'suveg', kard:'kard', vajsor:'vajsor', csokibeka:'csokibeka', fonix:'fonix', terkep:'terkep', bodza:'bodza' };
-const relicIco = k => RELIC_ICO[k] ? ICO(RELIC_ICO[k], 'rico') : RELICS[k].name.slice(0, 1);
+const relicIco = k => RELIC_ICO[k] ? ICO(RELIC_ICO[k], 'rico') : RELICS[k] && RELICS[k].v15 ? IH(relicIcon(k), 22, 'rico') : RELICS[k].name.slice(0, 1);
 
 /* ---------- Comic hit words (rate limited, drawn by ART.drawWords) ---------- */
 const HIT_WORDS = { phys:['Bumm!', 'Csatt!', 'Puff!', 'Reccs!'], spell:['Zutty!', 'Puff!', 'Paff!'], fire:['Bumm!', 'Puff!', 'Durr!'], patronus:['Zutty!', 'Paff!'],
@@ -2708,7 +2857,7 @@ function hitWord(x, y, kind, force, text) {
  * when worth it), and a player-triggered ultimate hero spell (B). Run fields (all optional, old saves default):
  * run.heroLv, run.heroXp, run.heroSp (unspent points), run.heroSk ({ id: rank }). */
 const HERO_MAX = 10, HERO_RESPAWN_BASE = 16;
-const heroRespawnT = () => HERO_RESPAWN_BASE * (1 - Math.min(0.6, Math.max(0, BV('hero_respawn'))));
+const heroRespawnT = () => HERO_RESPAWN_BASE * (1 - Math.min(0.6, Math.max(0, BV('hero_respawn')))) * (has('ko') ? 0.5 : 1); // v1.5 Feltámadás köve
 const heroUltCd = () => HERO_ULT.cd * (1 - Math.min(0.5, Math.max(0, BV('hero_ult_cd'))));
 const heroNeed = lv => 80 + 50 * (lv - 1);
 // Hero skills: active ones fire automatically on cooldown when their trigger is met
@@ -2728,7 +2877,7 @@ const HERO_ULT = { name:'A védelmező patrónusa', icon:'patronum', key:'B', cd
 const heroRank = id => (run && run.heroSk && run.heroSk[id]) || 0;
 function heroStats(lv) {
   // permanent base upgrades (Trófeaterem, Párbajklub): BV keys, 0 while those rooms do not exist
-  const fl = 1 + 0.05 * Math.max(0, run.floor - 1), sp = 1 + 0.04 * (lv - 1), dm = Math.max(0, 1 + BV('hero_dmg'));
+  const fl = 1 + 0.05 * Math.max(0, run.floor - 1), sp = 1 + 0.04 * (lv - 1), dm = Math.max(0, 1 + MOD('hero_dmg')) * (has('tuzvillam') ? 1.15 : 1); // MOD: base + house (v1.5); Tűzvillám
   return { maxHp:(100 + 24 * (lv - 1)) * fl * Math.max(0.2, 1 + BV('hero_hp')), melee:(8 + 2.7 * (lv - 1)) * fl * dm, bolt:(8.5 + 2.8 * (lv - 1)) * fl * dm,
     armor:Math.min(0.6, 0.15 + 0.025 * lv + BV('hero_armor')), meleeT:0.8 / sp, boltT:1.4 / sp, range:120 + 4 * lv,
     block:lv >= 8 ? 3 : lv >= 4 ? 2 : 1, regen:0.025 * Math.max(0, 1 + BV('hero_regen')) };
@@ -2818,6 +2967,7 @@ function heroDamage(amount) {
 function heroTakeHit(e, dt) { heroDamage(e.def.atk * dt); if (Math.random() < dt * 4 && B.champ) B.champ.hurtT = 0.12; }
 function heroDie() {
   const c = B.champ;
+  B.heroDeaths = (B.heroDeaths || 0) + 1; // v1.5 (PROG battle record)
   c.hp = 0; c.state = 'dying'; c.dieT = 0.9; c.respawn = c.respawnMax; c.route = []; c.tx = null; c.shield = 0; B.heroSel = false;
   ART.heroDeathFx(B, c); AUDIO.sfx('heroDie', { x:c.x });
   floatText(c.x, c.y - 40, 'A védelmező elesett!', '#ffb0a0', 1.4, 14);
@@ -2936,7 +3086,7 @@ function heroTick(dt) {
     const wp = c.route[0];
     if (!wp) { c.state = 'idle'; c.tx = null; }
     else {
-      const dx = wp.x - c.x, dy = wp.y - c.y, L = Math.hypot(dx, dy), v = 85 * dt;
+      const dx = wp.x - c.x, dy = wp.y - c.y, L = Math.hypot(dx, dy), v = 85 * (has('tuzvillam') ? 1.3 : 1) * dt; // v1.5 Tűzvillám
       if (Math.abs(dx) > 0.5) c.face = dx > 0 ? 1 : -1;
       c.walk += dt * 10;
       if (L <= v) { c.x = wp.x; c.y = wp.y; c.route.shift(); } else { c.x += dx / L * v; c.y += dy / L * v; }
@@ -3042,7 +3192,8 @@ function spellsKnown() {
 }
 // Practised spells (run rewards): +30% power and -15% cooldown per level, max 3
 const spellLv = k => (run && run.spellLv && run.spellLv[k]) || 0;
-const spellCd = k => SPELLS[k].cd * (1 - 0.15 * spellLv(k)) * (k === 'serege' && B && B.synDa ? 1 - B.synDa : 1); // Dumbledore Serege synergy (v1.4 C)
+const spellCd = k => SPELLS[k].cd * (1 - 0.15 * spellLv(k)) * (k === 'serege' && B && B.synDa ? 1 - B.synDa : 1) // Dumbledore Serege synergy (v1.4 C)
+  * (rule(18) ? 1.25 : 1); // v1.5 rule 18 (Lassú pálcák)
 const spellPow = k => 1 + 0.3 * spellLv(k);
 const heroFrom = () => (ART.heroPos ? ART.heroPos(B) : { x:W - 50, y:B.path.pts[B.path.pts.length - 1].y - 40 });
 function spellReady(k) { return B && !B.over && !(B.spellCd && B.spellCd[k] > 0); }
@@ -3140,10 +3291,16 @@ function usePotion(i) {
 
 // e (optional): the enemy that got through, for the leak statistics (v1.4)
 function castleHit(n, e) {
+  if (e) B.leakN = (B.leakN || 0) + 1; // v1.5: enemies that reached the goal in this battle (PROG battle record)
+  if (e && has('kopeny') && (B.cloakN || 0) < 2) { // v1.5 Láthatatlanná tévő köpeny: the first 2 of a battle deal no damage
+    B.cloakN = (B.cloakN || 0) + 1;
+    floatText(W - 70, B.path.pts[B.path.pts.length - 1].y - 40, 'Láthatatlanná tévő köpeny!', '#d8e8ff', 1, 13);
+    recordLeak(e, 0); return;
+  }
   if (B.protegoT > 0) { floatText(W - 60, B.path.pts[B.path.pts.length - 1].y - 40, 'Protego!', '#a8d8ff', 0.8, 14); AUDIO.sfx('clang'); if (e) recordLeak(e, 0); return; }
   if (asc() >= 5) n += 1;
   if (e) recordLeak(e, n);
-  run.hp -= n;
+  run.hp -= n; B.hpLost = (B.hpLost || 0) + n;
   AUDIO.sfx('castle');
   B.castleFlash = 0.4; B.shake = Math.max(B.shake, n >= 5 ? 0.45 : 0.15);
   B.fx.push({ type:'text', x:W - 40, y:B.path.pts[B.path.pts.length - 1].y - 30, text:'−' + n, icon:'shield', color:'#f66', t:1, max:1 });
@@ -3157,7 +3314,7 @@ function castleHit(n, e) {
       for (const e of B.enemies) if (!e.dead) addBurn(e, 20, 3);
       ART.sparks(B, W - 60, B.path.pts[B.path.pts.length - 1].y - 30, 40, ['#ff8a30', '#ffd060', '#fff'], 220, 0.9);
     }
-    else { run.hp = 0; B.over = true; showEnd(false); }
+    else { run.hp = 0; B.over = true; progEvent('battle_loss', battleData()); showEnd(false); }
   }
   updateHud();
 }
@@ -3165,6 +3322,7 @@ function castleHit(n, e) {
 function winBattle() {
   B.over = true;
   meterCommit();
+  progEvent('battle_win', battleData()); // v1.5 (PROG: card drops, feats, letters)
   run.lastHeroes = battleHeroes();
   const type = B.node.type;
   if (type === 'boss') {
@@ -3172,7 +3330,8 @@ function winBattle() {
     showEnd(true); return;
   }
   AUDIO.sfx('win');
-  run.gold += Math.round(((type === 'elit' ? 70 : 40) + run.floor * 3) * Math.max(0, 1 + MOD('battle_gold')));
+  run.gold += Math.round(((type === 'elit' ? 70 : 40) + run.floor * 3) * Math.max(0, 1 + MOD('battle_gold') + (has('gringotts') ? 0.1 : 0))
+    * (rule(12) ? 0.8 : 1)); // v1.5: Gringotts-kulcs; rule 12 (Fejvadászdíj)
   if (has('vajsor')) run.hp = Math.min(run.maxHp, run.hp + 2);
   run.hp = Math.min(run.maxHp, run.hp + Math.max(0, Math.round(MOD('heal_after_battle'))));
   run.battlesWon = (run.battlesWon || 0) + 1;
@@ -3181,6 +3340,49 @@ function winBattle() {
   if (type === 'elit') baseNote('elite');
   if (type === 'elit') { run.relicPick = relicOptions(relicChoiceCount()); saveRun(); showRelicReward(); }
   else { run.rewards = genRewards(rewardCount()); saveRun(); showReward(); }
+  progNotices(); // v1.5: shown over the reward screen, before a reward is chosen
+}
+// v1.5: the battle record of battle_win / battle_loss (PROG.event)
+function battleData() {
+  const towers = {}; for (const t of B.towers) towers[t.k] = (towers[t.k] || 0) + 1;
+  const type = B.node.type;
+  return { act:actOf(run.floor), floor:run.floor, type, boss:type === 'boss' ? (B.node.boss || 'bellatrix') : null, asc:asc(), house:run.house || null,
+    leaks:B.leakN || 0, hpLost:B.hpLost || 0, heroDeaths:B.heroDeaths || 0, earlyCalls:B.earlyCalls || 0, towers,
+    kills:Object.assign({}, B.kills || {}), relics:run.relics.slice() };
+}
+// v1.5 rule 13 (Inferusok): a fallen Death Eater rises as an Inferus at the same spot
+function riseInferus(e) {
+  spawn({ k:'inferus', hpMul:e.hm || 1, pi:e.pi || 0, wv:e.wv });
+  const w = B.enemies[B.enemies.length - 1];
+  w.d = e.d; Object.assign(w, posAt(ePath(w), w.d));
+}
+// v1.5 rule 14 (Átkozott tornyok): every 35 s of a running wave a random ally is cursed for 3 s, marked 1.5 s ahead;
+// the hero next to it or the player's Protego turns it aside like Dolohov's curse
+function tickDarkCurse(dt) {
+  if (!B.active || B.freeze > 0 || B.over) return;
+  B.curseT -= dt;
+  if (B.curseT > 0) return;
+  const pool = B.towers.filter(t => !(t.drop > 0) && !(t.cursed > 0) && !(t.disabled > 0) && !(t.stone > 0));
+  if (!pool.length) { B.curseT = 2; return; }
+  B.curseT = 35;
+  const tg = pick(pool);
+  addTelegraph({ kind:'circle', x:tg.x, y:tg.y + 4, r:32, dur:1.5, col:'#9a5aff', label:'Sötét átok', tower:tg, curse:true, fire:darkCurseFire });
+}
+function darkCurseFire(m) {
+  const tg = m.tower;
+  if (!B.towers.includes(tg)) return;
+  const how = curseBlocked(tg);
+  if (how) { parryFx(tg, how); return; }
+  tg.cursed = Math.max(tg.cursed || 0, 3); tg.wind = 0; tg.armed = false; B.cLanded = (B.cLanded || 0) + 1;
+  floatText(tg.x, tg.y - 40, 'Megátkozva!', '#d090ff', 1.1, 13);
+  AUDIO.sfx('deepZap', { x:tg.x, vol:0.7 });
+}
+// v1.5 Fényoltó: once per battle, when the first enemy is three quarters down its road, every enemy slows 40 % for 5 s
+function fireDeluminator() {
+  B.delumUsed = true;
+  for (const o of B.enemies) if (!o.dead) addSlow(o, 0.4, 5);
+  B.msg = { text:'Fényoltó: kialudtak a fények, az ellenfelek lelassulnak!', icon:relicIcon('fenyolto'), t:2.5 };
+  AUDIO.sfx('whoosh', { x:W / 2 });
 }
 
 // Screen shake for any effect (B.shake decays in update; render applies it only when the Képrázkódás option is on)
@@ -3572,8 +3774,12 @@ function setPhase(e, ph, text, sub) {
   if (text) ART.banner(B, text, sub || e.def.name, true);
 }
 function bossBellatrix(e) {
-  if (e.phase !== 1 || e.hp > e.maxHp * 0.5) return;
-  setPhase(e, 2, 'Bellatrix dühbe gurul!', 'Előrehoppanál, és halálfalókat hív');
+  const r20 = !!(B.rl && B.rl.r20); // v1.5 rule 20: phase 2 at 80 %, phase 3 at 45 % (the rage comes twice)
+  if (e.phase === 1 && e.hp <= e.maxHp * (r20 ? 0.8 : 0.5)) bellaRage(e, 2, 'Bellatrix dühbe gurul!', 'Előrehoppanál, és halálfalókat hív');
+  else if (r20 && e.phase === 2 && e.hp <= e.maxHp * 0.45) bellaRage(e, 3, 'Bellatrix tombol!', 'Újra előrehoppanál, és még több halálfalót hív');
+}
+function bellaRage(e, ph, text, sub) {
+  setPhase(e, ph, text, sub);
   const P = ePath(e);
   ART.apparate(B, e.x, e.y); AUDIO.sfx('apparate', { x:e.x });
   e.d = Math.max(e.d, Math.min(e.d + 80, P.len - 70)); Object.assign(e, posAt(P, e.d));
@@ -3635,7 +3841,7 @@ function drawBossBar() {
   ctx.fillStyle = '#0a0604'; ctx.fillRect(tx, by, bw, bh);
   ctx.fillStyle = a.def.boss ? (a.phase >= 2 ? '#ff5a3a' : '#d0382a') : '#d0a040'; ctx.fillRect(tx, by, bw * fr, bh);
   ctx.fillStyle = 'rgba(255,255,255,.18)'; ctx.fillRect(tx, by, bw * fr, Math.max(1, bh * 0.35));
-  for (const p of BOSS_PHASE_AT[a.k] || []) { // phase ticks: bright ahead, dim once passed
+  for (const p of (a.def.boss && B.rl && B.rl.r20 ? [0.8, 0.45] : BOSS_PHASE_AT[a.k] || [])) { // phase ticks: bright ahead, dim once passed
     const px = Math.round(tx + bw * p) + 0.5;
     ctx.fillStyle = fr > p ? '#ffe9a0' : 'rgba(255,233,160,.35)'; ctx.fillRect(px - 1, by - 3 * k, 2, bh + 6 * k);
   }
@@ -3859,6 +4065,11 @@ function render() {
     const top = e.y + 8 - (FIG_H[e.k] || 28) * 1.3 - (e.def.flying ? 8 : 0) - 6;
     hpBar(e.x, top, big ? 44 : 22, e.hp / e.maxHp);
   }
+  if (B.rl && B.rl.r17) { // v1.5 rule 17: the Death Eaters' Protego Diabolica shields (one path for all of them)
+    ctx.beginPath(); let any = false;
+    for (const e of B.enemies) if (e.pshield && !e.dead && !(e.spawnT > 0)) { any = true; ctx.moveTo(e.x + 15, e.y - 14); ctx.ellipse(e.x, e.y - 14, 15, 21, 0, 0, Math.PI * 2); }
+    if (any) { ctx.fillStyle = 'rgba(150,110,255,.13)'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(200,165,255,.85)'; ctx.stroke(); }
+  }
   // Status icons above the enemies
   for (const e of B.enemies) {
     if (e.hidden || !(e.burnT > 0 || e.poiT > 0 || e.bleT > 0 || e.slowT > 0 || e.rootT > 0 || e.shredT > 0 || e.vulnT > 0 || e.disT > 0 || e.markT > 0 || e.confuse > 0)) continue;
@@ -4003,7 +4214,7 @@ function updateHud() {
   $('sFloor').textContent = floorTxt;
   $('sAscWrap').style.display = asc() ? '' : 'none'; $('sAsc').textContent = asc();
   $('sWave').textContent = B ? B.wave + '/' + B.waves.length : '-';
-  setHtml($('relics'), run.relics.map(k => `<span title="${RELICS[k].name}: ${RELICS[k].desc}">${IH(RELICS[k].icon, 22)}</span>`).join(''));
+  setHtml($('relics'), run.relics.map(k => `<span title="${RELICS[k].name}: ${RELICS[k].desc}">${IH(relicIcon(k), 22)}</span>`).join(''));
   $('bTurner').style.display = has('idonyero') ? '' : 'none';
   $('bTurner').disabled = !B || B.turnerUsed;
   $('bSpeed').textContent = speedLabel(B ? B.speed : 1);
@@ -4013,6 +4224,15 @@ function updateHud() {
   setText('hGold', run.gold); setText('hVe', Math.floor(B.ve));
   setText('hWave', B.wave + '/' + B.waves.length); setText('hFloor', floorTxt);
   $('hAscCap').style.display = asc() ? '' : 'none'; setText('hAsc', asc());
+  // v1.5: the active Sötét Jegy rules (count, the list in the tooltip / long press) and the house crest
+  const rc = ruleCount(), rcap = $('hRuleCap');
+  if (rcap._n !== rc) { rcap._n = rc; rcap.style.display = rc ? '' : 'none'; setText('hRule', rc); rcap.title = `Sötét Jegy: ${rc} szabály`+ ruleTip(); }
+  const hh = houseOf() || '', hcap = $('hHouseCap');
+  if (hcap._h !== hh) {
+    hcap._h = hh; hcap.style.display = hh ? '' : 'none';
+    hcap.innerHTML = hh ? `<i class="ci">${IH(houseLook(hh).icon, 22)}</i>` : '';
+    hcap.title = hh ? `${HOUSES[hh].name}: ${HOUSES[hh].good}; ${HOUSES[hh].bad}` : '';
+  }
   setHtml($('hRelics'), run.relics.map(k => `<span title="${RELICS[k].name}: ${RELICS[k].desc}">${relicIco(k)}</span>`).join(''));
   $('hTurner').style.display = has('idonyero') ? '' : 'none'; $('hTurner').disabled = B.turnerUsed;
   setText('hSpeed', speedLabel(B.speed)); setIco('hPause', B.paused && !B.tacPause ? 'play' : 'pause');

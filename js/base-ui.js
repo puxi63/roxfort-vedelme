@@ -166,7 +166,11 @@ const BASEUI = (() => {
       k = Math.min(w / LW, h / LH); ox = (w - LW * k) / 2; oy = (h - LH * k) / 2;
       labelCache.clear();
     }
-    const toLogical = ev => { const r = cv.getBoundingClientRect(); return { x:(ev.clientX - r.left - ox) / k, y:(ev.clientY - r.top - oy) / k }; };
+    // The rect is in zoomed viewport pixels (CSS zoom of #app); ox/oy/k are in the canvas' own CSS pixels
+    const toLogical = ev => {
+      const r = cv.getBoundingClientRect(), zx = r.width / (cv.offsetWidth || r.width) || 1, zy = r.height / (cv.offsetHeight || r.height) || 1;
+      return { x:((ev.clientX - r.left) / zx - ox) / k, y:((ev.clientY - r.top) / zy - oy) / k };
+    };
     const toWorld = (p, c) => { c = c || cam; return { x:c.x + (p.x - LW / 2) / c.z, y:c.y + (p.y - LH / 2) / c.z }; };
     const toScreen = (x, y) => ({ x:(x - cam.x) * cam.z + LW / 2, y:(y - cam.y) * cam.z + LH / 2 });
     function clampCam(c) {

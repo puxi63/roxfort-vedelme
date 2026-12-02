@@ -224,8 +224,9 @@ const TREEUI = (() => {
 
     /* ----- input ----- */
     function toLogical(ev) {
-      const r = cv.getBoundingClientRect();
-      return { x:(ev.clientX - r.left - ox) / k, y:(ev.clientY - r.top - oy) / k };
+      // The rect is in zoomed viewport pixels (CSS zoom of #app); ox/oy/k are in the canvas' own CSS pixels
+      const r = cv.getBoundingClientRect(), zx = r.width / W || 1, zy = r.height / H || 1;
+      return { x:((ev.clientX - r.left) / zx - ox) / k, y:((ev.clientY - r.top) / zy - oy) / k };
     }
     function hit(p) {
       let best = null, bd = 1e9;

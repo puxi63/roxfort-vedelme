@@ -1210,6 +1210,116 @@ const ICON = (() => {
     sparkle(55, 12, 6, '#fffbe0');
   };
 
+  /* ---------- v1.5: feat relics, letters and the Chocolate Frog album (SPEC-v15.md) ---------- */
+  function pentaP(cx, cy, r) { // a regular pentagon, point up (the Chocolate Frog box)
+    const p = new Path2D();
+    for (let i = 0; i < 5; i++) {
+      const a = -Math.PI / 2 + i * TAU / 5, x = cx + Math.cos(a) * r, y = cy + Math.sin(a) * r;
+      if (i) p.lineTo(x, y); else p.moveTo(x, y);
+    }
+    p.closePath(); return p;
+  }
+  D.cloak = () => { // the Invisibility Cloak: silvery folds that fade into the air
+    G(32, 34, 30, 'rgba(190,220,255,1)', 0.55);
+    const body = 'M32 4Q45 4 47 16Q49 27 56 40Q62 52 58 60Q46 55 40 60Q34 55 28 60Q20 55 12 60Q3 53 8 41Q16 28 17 16Q19 4 32 4Z';
+    S(body, vg(4, 60, '#f4f8ff', '#b4c4e0', '#5a6a90'), 2);
+    c.save(); c.clip(P(body));
+    c.globalAlpha = 0.45;
+    for (let i = 0; i < 5; i++) L(`M${-6 + i * 16} 64L${22 + i * 16} 0`, '#ffffff', 3); // shimmer bands
+    c.globalAlpha = 0.5; c.fillStyle = '#0d1226'; c.fillRect(0, 50, 64, 14); // the lower edge vanishes
+    c.restore();
+    S('M24 17Q32 9 40 17Q39 27 32 30Q25 27 24 17Z', vg(10, 30, '#2a3050', '#0c1020'), 1.4); // hood opening
+    L('M24 34Q21 46 19 57M40 34Q43 46 45 57M32 32V58', 'rgba(60,70,110,.55)', 1.8);
+    HL(22, 22, 3, 8, 0.3, 0.55);
+    sparkle(51, 11, 6, '#ffffff'); sparkle(10, 30, 4, '#e8f4ff'); sparkle(54, 46, 4, '#e8f4ff');
+  };
+  D.res_stone = () => { // the Resurrection Stone set in Marvolo Gaunt's ring
+    G(32, 26, 26, 'rgba(150,180,255,1)', 0.45);
+    S(ellP(32, 46, 20, 11, 0), null, 7, INK);
+    S(ellP(32, 46, 20, 11, 0), null, 4, vg(35, 57, '#fff4c0', '#d8a83a', '#8a5e14'));
+    S(rrP(23, 34, 18, 8, 3), GOLD(), 1.6); // the setting
+    E(32, 23, 14, 16, 0, rg(32, 23, 18, '#6a6a7a', '#262630', '#08080e'), 2.2);
+    const m = 'rgba(215,228,255,.85)';
+    L('M32 11L43 31H21Z', m, 1.6); O(32, 24.5, 5.6, null, 1.4, m); L('M32 11V31', m, 1.6); // the sign, faintly scratched
+    HL(26, 16, 2.6, 5, 0.4, 0.5);
+  };
+  D.pensieve = () => { // a shallow stone basin of silvery memories
+    G(32, 18, 24, 'rgba(200,230,255,1)', 0.75);
+    S('M8 28H56Q54 43 40 47L43 58H21L24 47Q10 43 8 28Z', vg(28, 58, '#d0c8b8', '#7a7466', '#454034'), 2);
+    L('M14 35L18 39M22 38L25 42M50 35L46 39M42 38L39 42', 'rgba(40,34,26,.6)', 1.4); // carved runes
+    S(rrP(18, 56, 28, 5, 2), vg(56, 61, '#a8a090', '#5a5448'), 1.6);
+    E(32, 28, 24, 7, 0, vg(21, 35, '#b8b0a0', '#7a7466'), 2);
+    E(32, 28, 20, 4.6, 0, rg(32, 28, 20, '#ffffff', '#c4e2ff', '#6a90c8'), 1);
+    L('M20 28Q30 24 40 27Q36 31 27 29', 'rgba(255,255,255,.9)', 1.4);
+    L('M31 25Q26 17 32 12Q38 7 34 2', 'rgba(232,246,255,.9)', 2.4); // a memory rising
+    sparkle(44, 12, 5, '#ffffff');
+  };
+  D.deluminator = () => { // a silver lighter-like device; a captured light floats above it
+    G(45, 11, 18, 'rgba(255,236,160,1)', 0.95);
+    S(rrP(21, 18, 22, 42, 6), vg(18, 60, '#ffffff', '#c8d0dc', '#646e84'), 2);
+    S(rrP(19, 12, 26, 10, 4), SILVER(), 2);
+    L('M21 22H43', '#4a5468', 1.6);
+    L('M26 32H38M26 38H38M26 44H38', 'rgba(70,80,104,.55)', 1.4);
+    O(32, 52, 3, '#8a94a8', 1.2);
+    HL(26, 34, 2, 11, 0, 0.6);
+    O(46, 9, 5, rg(46, 9, 6, '#ffffff', '#fff2b0', '#f0c850'), 0);
+    sparkle(54, 4, 5, '#fffbe0');
+  };
+  D.firebolt = () => R(32, 32, -0.55, () => { // a racing broom with a streamlined tail
+    G(50, 32, 18, 'rgba(255,150,60,1)', 0.55);
+    L('M50 22H62M48 42H60', 'rgba(255,190,100,.9)', 2.2); // speed streaks behind the tail
+    S('M40 25L60 19Q55 32 60 45L40 39Z', vg(19, 45, '#f0c070', '#b06a28', '#6a3a14'), 1.8);
+    L('M42 28L58 23M42 32L57 32M42 36L58 41', 'rgba(90,50,16,.75)', 1.2);
+    S('M3 29.5H41Q45 29.5 45 32Q45 34.5 41 34.5H3Q1 32 3 29.5Z', vg(29, 35, '#c07040', '#6a2a12', '#3a140a'), 1.6);
+    S(rrP(37, 26.5, 6, 11, 2), GOLD(), 1.3); // gold band
+    L('M8 31H28', 'rgba(255,240,200,.55)', 1.2);
+    text('7', 18, 32.6, 6, '#f0c850');
+  });
+  D.gringotts_key = () => R(32, 32, -0.75, () => { // a small golden vault key
+    G(18, 32, 18, 'rgba(255,220,120,1)', 0.5);
+    O(16, 32, 12, GOLD(), 2.2);
+    O(16, 32, 5, '#3a2a10', 1.4);
+    for (let i = 0; i < 6; i++) { const a = i * TAU / 6; O(16 + Math.cos(a) * 9, 32 + Math.sin(a) * 9, 1.3, '#fff4c0', 0); }
+    S(rrP(27, 29, 32, 6, 2), GOLD(), 2);
+    S('M47 34H52V45H47Z M54 34H59V41H54Z', GOLD(), 1.8);
+    HL(12, 26, 4, 2, -0.6, 0.6);
+  });
+  D.seal = () => { // a red wax seal (the letter screen lays a crest over it)
+    S(blobP(32, 32, 26, 2.4, 9, 0.4), rg(32, 32, 30, '#ee6a5a', '#b0161e', '#5a0a10'), 2);
+    O(32, 32, 18, null, 2.2, 'rgba(70,0,10,.6)');
+    O(32, 32, 18, rg(32, 32, 20, '#d8323a', '#9a1018'), 0);
+    HL(23, 21, 6, 3, -0.6, 0.4);
+  };
+  D.frogbox = () => { // the pentagonal Chocolate Frog box
+    G(32, 34, 30, 'rgba(200,140,255,1)', 0.4);
+    S(pentaP(32, 35, 29), vg(6, 62, '#8a4ab0', '#4a1e70', '#2a0e44'), 2.2);
+    S(pentaP(32, 35, 23), null, 1.6, '#e8c46a');
+    E(32, 41, 12, 8, 0, vg(33, 49, '#a8683a', '#5a3014'), 1.6); // the frog
+    O(26, 33, 4, '#8a5028', 1.2); O(38, 33, 4, '#8a5028', 1.2);
+    O(26, 32.4, 1.7, '#fff', 0); O(38, 32.4, 1.7, '#fff', 0);
+    L('M27 43Q32 46 37 43', '#3a1e0c', 1.4);
+    sparkle(32, 15, 5, '#ffe9a0');
+    HL(18, 26, 3, 7, 0.6, 0.35);
+  };
+  D.snitch = () => { // the Golden Snitch
+    G(32, 34, 24, 'rgba(255,220,90,1)', 0.6);
+    const wing = 'M22 31Q10 16 2 21Q7 27 4 32Q8 30 9 35Q15 33 22 35Z';
+    S(wing, vg(16, 36, '#ffffff', '#d6deea', '#8090a8'), 1.4);
+    R(32, 32, 0, () => { c.save(); c.translate(64, 0); c.scale(-1, 1); S(wing, vg(16, 36, '#ffffff', '#d6deea', '#8090a8'), 1.4); c.restore(); });
+    L('M6 24L19 31M5 29L19 33', 'rgba(110,120,150,.7)', 1);
+    O(32, 35, 12, rg(32, 35, 14, '#fff6c8', '#f2c94e', '#a8761c'), 2);
+    L('M22 33Q32 29 42 33', 'rgba(120,80,10,.8)', 1.2);
+    HL(27, 30, 3.5, 2.2, -0.5, 0.65);
+  };
+  D.card_set = () => { // a fanned stack of three collector cards
+    R(32, 34, -0.35, () => S(rrP(14, 10, 26, 38, 3), vg(10, 48, '#8fc0ff', '#3a5a9a'), 1.8));
+    R(32, 34, 0.35, () => S(rrP(24, 10, 26, 38, 3), vg(10, 48, '#c8a878', '#6a4a24'), 1.8));
+    S(rrP(19, 14, 26, 40, 3), vg(14, 54, '#fff4c0', '#f0c850', '#a8761c'), 2);
+    S(rrP(23, 18, 18, 24, 2), vg(18, 42, '#4a2a6a', '#1a0e2a'), 1.2);
+    O(32, 27, 4, '#f3e6c4', 0); S('M25 42Q32 31 39 42Z', '#f3e6c4', 0);
+    S(rrP(22, 45, 20, 5, 1.5), '#f3e6c4', 1);
+  };
+
   /* ================= rendering and caches ================= */
   const BUCKETS = [12, 16, 20, 24, 28, 32, 40, 48, 56, 64, 80, 96, 128, 160, 192, 256];
   const sprites = new Map(), urls = new Map(), warned = {};

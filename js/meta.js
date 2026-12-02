@@ -410,9 +410,24 @@ const META = (() => {
     { name:'Auror-kiképzés', desc:'30%-kal több ellenfél, és dementorok már az 1. szinttől.' },
     { name:'A roxforti csata', desc:'További 25% ellenfél, mind +30% életerővel és 8%-kal gyorsabban; Bellatrix kétszer olyan erős, és gyakrabban hoppanál.' },
   ];
-  // Levels 11-20 (for the big tree): each adds +12% enemy life and +6% more enemies, cumulative.
+  // Levels 11-20 "Sötét Jegy" (for the big tree). Runs started before v1.5 (no run.rulesV) keep the old step of
+  // +12% life / +6% enemies per level and no rules. v1.5 runs (run.rulesV >= 15): +35% / +13% per level (index.html
+  // DARK_STEP; the text below must follow it) and every
+  // level adds one rule (rname, rule), all rules stack; index.html applies them (asc rule helpers).
   const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
-  for (let i = 0; i < 10; i++) ASC.push({ name:'Sötét Jegy ' + ROMAN[i], desc:'+12% ellenfél-életerő és +6% több ellenfél (halmozódik).' });
+  const DARK_RULES = [
+    ['Sötét köd', 'minden szövetséges hatótávja 8%-kal kisebb.'],
+    ['Fejvadászdíj', '20%-kal kevesebb galleon a csatákért.'],
+    ['Inferusok', 'a legyőzött halálfalók 30%-a inferusként kel fel ugyanott.'],
+    ['Átkozott tornyok', '35 mp-enként egy véletlen szövetséges 3 mp-re megátkozva (1,5 mp-cel előtte jelölés; a hős vagy a Protego hárítja).'],
+    ['Elit kíséret', 'az elit csatákban eggyel több elit ellenfél jön.'],
+    ['Gyógyuló sötétség', 'a 3 mp óta nem sebzett ellenfelek másodpercenként 1,5% életerőt gyógyulnak.'],
+    ['Protego Diabolica', 'a halálfalók az első találatot teljesen elnyelik (látható pajzs).'],
+    ['Lassú pálcák', 'a varázslataid 25%-kal lassabban töltődnek.'],
+    ['Dementor-éj', 'dementorok már az I. felvonástól minden csatában, hullámonként eggyel több.'],
+    ['Voldemort haragja', 'minden főellenség 80%-nál a 2., 45%-nál a 3. fázisba lép.'],
+  ];
+  for (let i = 0; i < 10; i++) ASC.push({ name:'Sötét Jegy ' + ROMAN[i], rname:DARK_RULES[i][0], rule:DARK_RULES[i][1], desc:DARK_RULES[i][0] + ': ' + DARK_RULES[i][1] });
   function setAsc(n) { state.ascSel = Math.max(0, Math.min(state.ascUnlocked, n)); save(); }
   function unlockAfterWin(level) {
     if (level >= state.ascUnlocked && level < ASC.length - 1) { state.ascUnlocked = level + 1; state.ascSel = level + 1; save(); return level + 1; }
@@ -420,7 +435,8 @@ const META = (() => {
   }
   function ascBox() {
     const n = state.ascSel, li = ASC.slice(1, Math.min(n, 10) + 1).map((a, i) => `<li><b>${i + 1}.</b> ${a.desc}</li>`).join('')
-      + (n > 10 ? `<li><b>11–${n}.</b> Sötét Jegy: +${12 * (n - 10)}% életerő, +${6 * (n - 10)}% ellenfél</li>` : '');
+      + (n > 10 ? ASC.slice(11, n + 1).map((a, i) => `<li class="ascrule"><b>${i + 11}.</b> <i>${a.rname}:</i> ${a.rule}</li>`).join('')
+        + `<li class="ascrule"><b>11–${n}.</b> Sötét Jegy: +${35 * (n - 10)}% életerő, +${13 * (n - 10)}% ellenfél</li>` : '');
     return `<div class="ascrow"><button data-act="ascdown" ${n <= 0 ? 'disabled' : ''} title="Könnyebb">${IC('arrow_left', 16)}</button>
       <span class="ascname">${n ? n + '. fokozat — ' : ''}${ASC[n].name}</span>
       <button data-act="ascup" ${n >= state.ascUnlocked ? 'disabled' : ''} title="Nehezebb">${IC('arrow_right', 16)}</button></div>
