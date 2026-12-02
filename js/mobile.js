@@ -164,8 +164,25 @@ const mobileDock = (() => {
       toast.style.top = Math.max(8, y - h - 24) + 'px';
       clearTimeout(toastTimer); toastTimer = setTimeout(() => toast.classList.remove('show'), 2600);
     }
+    // long press on the own hero (on the battlefield or the HUD portrait): open the hero upgrade panel
+    const heroPressed = ev => {
+      if (typeof B === 'undefined' || !B || B.over || typeof heroAlive !== 'function' || !heroAlive()) return false;
+      if (ev.target.closest && ev.target.closest('#hHero')) return true;
+      if (!cv || ev.target !== cv) return false;
+      const r = cv.getBoundingClientRect(), x = (ev.clientX - r.left) * W / r.width, y = (ev.clientY - r.top) * H / r.height;
+      return Math.hypot(x - B.champ.x, y - (B.champ.y - 16)) < 42;
+    };
     window.addEventListener('pointerdown', ev => {
       lpFired = false; clearTimeout(lpTimer);
+      if (heroPressed(ev)) {
+        lpStart = { x:ev.clientX, y:ev.clientY };
+        lpTimer = setTimeout(() => {
+          if (!heroAlive()) return;
+          lpFired = true; // the click of the release must not toggle the selection off again or move the hero
+          try { selectHero(true); if (navigator.vibrate) navigator.vibrate(15); } catch (e) { /* ignore */ }
+        }, 450);
+        return;
+      }
       // [data-tip]: the parchment text of index.html (spells, hero popover rows, the next-wave button, ...)
       const el = ev.target.closest && ev.target.closest('[title],[data-tip]');
       if (!el) return;

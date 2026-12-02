@@ -330,25 +330,25 @@
   <div id="overlay"></div>
   <div id="pmenu" class="hidden"><div id="pmBox" class="pm-box"></div></div>
 </div>
-<script src="js/mobile.js?v=7"></script>
-<script src="js/icons.js?v=7"></script>
-<script src="js/art.js?v=7"></script>
-<script src="js/menu-art.js?v=7"></script>
-<script src="js/audio.js?v=7"></script>
-<script src="js/meta.js?v=7"></script>
+<script src="js/mobile.js?v=9"></script>
+<script src="js/icons.js?v=9"></script>
+<script src="js/art.js?v=9"></script>
+<script src="js/menu-art.js?v=9"></script>
+<script src="js/audio.js?v=9"></script>
+<script src="js/meta.js?v=9"></script>
 <!-- Skill tree screen and avatar (v0.8); the game falls back to the old tree view while they are missing -->
-<link rel="stylesheet" href="css/tree.css?v=7">
-<link rel="stylesheet" href="css/base.css?v=7">
-<link rel="stylesheet" href="css/cards.css?v=7">
-<link rel="stylesheet" href="css/polish.css?v=7">
-<link rel="stylesheet" href="css/mobile.css?v=7">
-<script src="js/cards.js?v=7"></script>
-<script src="js/saveio.js?v=7"></script>
-<script src="js/avatar.js?v=7"></script>
-<script src="js/tree-ui.js?v=7"></script>
-<script src="js/base.js?v=7"></script>
-<script src="js/base-art.js?v=7"></script>
-<script src="js/base-ui.js?v=7"></script>
+<link rel="stylesheet" href="css/tree.css?v=9">
+<link rel="stylesheet" href="css/base.css?v=9">
+<link rel="stylesheet" href="css/cards.css?v=9">
+<link rel="stylesheet" href="css/polish.css?v=9">
+<link rel="stylesheet" href="css/mobile.css?v=9">
+<script src="js/cards.js?v=9"></script>
+<script src="js/saveio.js?v=9"></script>
+<script src="js/avatar.js?v=9"></script>
+<script src="js/tree-ui.js?v=9"></script>
+<script src="js/base.js?v=9"></script>
+<script src="js/base-art.js?v=9"></script>
+<script src="js/base-ui.js?v=9"></script>
 <script>
 'use strict';
 /* ---------- Constants and data ---------- */
@@ -3758,6 +3758,7 @@ function drawMapLiveFallback(time) {
   }
 }
 function render() {
+  ctx.setTransform(RS, 0, 0, RS, 0, 0); // game coordinates stay 960 x 600; the backing store may be larger (setRenderScale)
   if (!B) { ctx.fillStyle = '#1b1610'; ctx.fillRect(0, 0, W, H); return; }
   const time = B.time;
   ctx.save();
@@ -4310,13 +4311,27 @@ function syncMode() {
   fitApp();
 }
 // Scales the whole game (CSS zoom) to the window width; in battle also to the height
+/* Render scale: when the battle is zoomed up on a big PC window, the canvas backing store grows with it so the
+ * battlefield stays sharp. Capped at 1.75 (about 1680 x 1050 pixels) to keep 60 fps on a GeForce MX150; above that
+ * the browser stretches the canvas. The CSS size stays 960 x 600 inside the zoomed #app. */
+var RS = 1; // var: fitApp may run before this line during start-up
+function setRenderScale(z) {
+  const s = Math.max(1, Math.min(1.75, Math.round(z * (window.devicePixelRatio || 1) * 4) / 4));
+  if (s === RS) return;
+  RS = s;
+  cv.style.width = W + 'px'; cv.style.height = H + 'px';
+  cv.width = Math.round(W * s); cv.height = Math.round(H * s);
+}
 function fitApp() {
   const app = $('app'), m = app.classList.contains('battle');
   app.style.zoom = '';
   // a phone may widen its layout viewport to fit an oversized page: measure the real screen (visual viewport x scale)
   const vv = window.visualViewport, vw = vv ? Math.min(innerWidth, vv.width * vv.scale) : innerWidth, vh = vv ? Math.min(innerHeight, vv.height * vv.scale) : innerHeight;
-  const z = Math.min(1, (vw - 4) / 964, m ? (vh - 8) / 606 : 1);
-  if (z < 0.999) app.style.zoom = z.toFixed(3);
+  // PC battle: grow with the window (up to 2.5x) instead of staying at 960 x 600; menus and phones never grow
+  const zMax = m && !(typeof MOBILE !== 'undefined' && MOBILE) ? 2.5 : 1;
+  const z = Math.min(zMax, (vw - 4) / 964, m ? (vh - 8) / 606 : 1);
+  if (Math.abs(z - 1) > 0.001) app.style.zoom = z.toFixed(3);
+  setRenderScale(m ? z : 1);
   if (typeof mobileDock === 'function') mobileDock(); // phone: move the HUD into the side gutters when they are wide enough
   if (m && B) placeSkulls();
 }
