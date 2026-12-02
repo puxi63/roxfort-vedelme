@@ -116,6 +116,10 @@
   /* ---------- Battle HUD (Kingdom Rush-like: the battlefield fills the game area, round controls over it) ---------- */
   #stage { position:relative; width:960px; height:600px; }
   #app.battle #top, #app.battle #bar, #app.battle #info { display:none; }
+  /* PC fullscreen button (a phone has its own: fullscreen on the first tap) */
+  .fsbtn svg { display:block; }
+  #bFull { padding:3px 6px; }
+  html.mobile .fsbtn, html.nofs .fsbtn { display:none; }
   #app.battle canvas { border:1px solid var(--line); border-radius:8px; }
   #app:not(.battle) #hud { display:none; }
   #soundPanel { top:46px; right:10px; }
@@ -280,6 +284,7 @@
     <span id="soundWrap"><button id="bSound" title="Hang (M)"></button></span>
     <button id="bTurner" title="Időnyerő (T)"><img class="icx" data-icon="timeturner" width="20" height="20" alt=""></button>
     <button id="bSpeed" title="Gyorsítás (F)">1×</button>
+    <button id="bFull" class="fsbtn" title="Teljes képernyő"></button>
   </div>
   <div id="stage">
     <canvas id="cv" width="960" height="600"></canvas>
@@ -316,6 +321,7 @@
         <button class="rb on" id="hTac" title="Taktikai szünet (O): megáll az idő, de közben építhetsz, fejleszthetsz, eladhatsz"></button>
         <button class="rb on" id="hPause" title="Szünet és menü (P)"></button>
         <button class="rb on num" id="hSpeed" title="Gyorsítás (F)" style="font-size:14px">1×</button>
+        <button class="rb on fsbtn" id="hFull" title="Teljes képernyő"></button>
       </div>
       <div class="h-bl" id="hSpells"></div>
       <div class="h-br"><button class="sb wave on hidden" id="hNextWave" data-tip="wave" aria-label="Következő hullám"><span class="ic" data-ico="skull"></span><span class="cdn num"></span><span class="wb num">+10</span></button><button class="rb on" id="hHelp" title="Ellenfelek és irányítás (?)" data-ico="help"></button></div>
@@ -335,25 +341,25 @@
   <div id="overlay"></div>
   <div id="pmenu" class="hidden"><div id="pmBox" class="pm-box"></div></div>
 </div>
-<script src="js/mobile.js?v=11"></script>
-<script src="js/icons.js?v=11"></script>
-<script src="js/art.js?v=11"></script>
-<script src="js/menu-art.js?v=11"></script>
-<script src="js/audio.js?v=11"></script>
-<script src="js/meta.js?v=11"></script>
+<script src="js/mobile.js?v=13"></script>
+<script src="js/icons.js?v=13"></script>
+<script src="js/art.js?v=13"></script>
+<script src="js/menu-art.js?v=13"></script>
+<script src="js/audio.js?v=13"></script>
+<script src="js/meta.js?v=13"></script>
 <!-- Skill tree screen and avatar (v0.8); the game falls back to the old tree view while they are missing -->
-<link rel="stylesheet" href="css/tree.css?v=11">
-<link rel="stylesheet" href="css/base.css?v=11">
-<link rel="stylesheet" href="css/cards.css?v=11">
-<link rel="stylesheet" href="css/polish.css?v=11">
-<link rel="stylesheet" href="css/mobile.css?v=11">
-<script src="js/cards.js?v=11"></script>
-<script src="js/saveio.js?v=11"></script>
-<script src="js/avatar.js?v=11"></script>
-<script src="js/tree-ui.js?v=11"></script>
-<script src="js/base.js?v=11"></script>
-<script src="js/base-art.js?v=11"></script>
-<script src="js/base-ui.js?v=11"></script>
+<link rel="stylesheet" href="css/tree.css?v=13">
+<link rel="stylesheet" href="css/base.css?v=13">
+<link rel="stylesheet" href="css/cards.css?v=13">
+<link rel="stylesheet" href="css/polish.css?v=13">
+<link rel="stylesheet" href="css/mobile.css?v=13">
+<script src="js/cards.js?v=13"></script>
+<script src="js/saveio.js?v=13"></script>
+<script src="js/avatar.js?v=13"></script>
+<script src="js/tree-ui.js?v=13"></script>
+<script src="js/base.js?v=13"></script>
+<script src="js/base-art.js?v=13"></script>
+<script src="js/base-ui.js?v=13"></script>
 <script>
 'use strict';
 /* ---------- Constants and data ---------- */
@@ -3205,14 +3211,21 @@ function battleHeroes() {
   const all = B.towers.concat(B.sold || []).filter(t => t.dmgDone > 0), total = meterTotal();
   if (!(total > 0)) return null;
   const c = B.champ || {};
-  return { top:all.sort((a, b) => b.dmgDone - a.dmgDone).slice(0, 3).map(t => ({ k:t.k, lvl:t.lvl, d:Math.round(t.dmgDone), n:t.kills || 0, p:Math.round(t.dmgDone / total * 100) })),
+  // towers of the same ally are merged into one entry (n: how many of them took part)
+  const by = new Map();
+  for (const t of all) {
+    const g = by.get(t.k) || { k:t.k, lvl:0, dmg:0, kills:0, cnt:0 };
+    g.lvl = Math.max(g.lvl, t.lvl); g.dmg += t.dmgDone; g.kills += t.kills || 0; g.cnt++;
+    by.set(t.k, g);
+  }
+  return { top:[...by.values()].sort((a, b) => b.dmg - a.dmg).slice(0, 3).map(g => ({ k:g.k, lvl:g.lvl, cnt:g.cnt, d:Math.round(g.dmg), n:g.kills, p:Math.round(g.dmg / total * 100) })),
     hero:{ d:Math.round(c.dmgDone || 0), n:c.kills || 0, p:Math.round((c.dmgDone || 0) / total * 100) } };
 }
 function heroesHtml(h) {
   if (!h || !Array.isArray(h.top) || !h.top.length) return '';
   const chip = (img, name, p, n, cls) => `<span class="hz${cls ? ' ' + cls : ''}"><img src="${img}" alt=""><span class="hzn">${name}</span><b>${p}%</b><small>${n} ölés</small></span>`;
   return `<div class="heroes"><div class="hz-t">${IH(icK('meter', 'star'), 15)} A csata hősei</div><div class="hz-row">`
-    + h.top.filter(t => TOWERS[t.k]).map((t, i) => chip(ART.portrait(t.k, 64), TOWERS[t.k].name, t.p, t.n, i === 0 ? 'best' : '')).join('')
+    + h.top.filter(t => TOWERS[t.k]).map((t, i) => chip(ART.portrait(t.k, 64), TOWERS[t.k].name + (t.cnt > 1 ? ` ×${t.cnt}` : ''), t.p, t.n, i === 0 ? 'best' : '')).join('')
     + (h.hero ? chip(ART.iconURL('hero', 64), 'Védelmező', h.hero.p, h.hero.n, 'hzme') : '') + '</div></div>';
 }
 // The tower after the next upgrade (spec: the chosen specialisation at level 2 -> 3)
@@ -4352,7 +4365,8 @@ function fitApp() {
   // PC: battle and menus grow with the window (up to 2.5x) instead of staying at 960 px wide; phones never grow.
   // Menus fit their natural height (top bar + stage + bars), measured here while the zoom is reset.
   const mob = typeof MOBILE !== 'undefined' && MOBILE, zMax = mob ? 1 : 2.5;
-  const fitH = m ? 606 : mob ? 0 : app.offsetHeight + 18;
+  // PC: the real height (stage + border) plus the 8 px margins above and below, so no page scrollbar appears
+  const fitH = mob ? (m ? 606 : 0) : app.offsetHeight + 18;
   const z = Math.min(zMax, (vw - 4) / 964, fitH ? (vh - 8) / fitH : 1);
   if (Math.abs(z - 1) > 0.001) app.style.zoom = z.toFixed(3);
   setRenderScale(m ? z : 1);
@@ -4364,6 +4378,28 @@ function fitApp() {
 }
 addEventListener('resize', fitApp);
 if (window.visualViewport && typeof MOBILE !== 'undefined' && MOBILE) visualViewport.addEventListener('resize', fitApp);
+
+/* Fullscreen button (PC): hides the browser's tab and address bars, fitApp then grows the game on the resize */
+const FS_SVG = on => `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#fff6dc" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${on
+  ? '<path d="M9 3v6H3M15 3v6h6M9 21v-6H3M15 21v-6h6"/>'
+  : '<path d="M3 9V3h6M21 9V3h-6M3 15v6h6M21 15v6h-6"/>'}</svg>`;
+const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
+function toggleFullscreen() {
+  const d = document.documentElement;
+  try {
+    if (fsEl()) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+    else { const p = (d.requestFullscreen || d.webkitRequestFullscreen).call(d); if (p && p.catch) p.catch(() => {}); }
+  } catch (e) { /* not allowed here */ }
+}
+function syncFsButtons() {
+  const on = !!fsEl(), t = on ? 'Kilépés a teljes képernyőből (Esc)' : 'Teljes képernyő';
+  for (const id of ['bFull', 'hFull']) { const b = $(id); if (b._fs === on) continue; b._fs = on; b.innerHTML = FS_SVG(on); b.title = t; }
+}
+if (!(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen)) document.documentElement.classList.add('nofs');
+$('bFull').onclick = $('hFull').onclick = ev => { ev.stopPropagation(); toggleFullscreen(); };
+document.addEventListener('fullscreenchange', syncFsButtons);
+document.addEventListener('webkitfullscreenchange', syncFsButtons);
+syncFsButtons();
 
 /* ---------- Input ---------- */
 const keys = { shift:false };
