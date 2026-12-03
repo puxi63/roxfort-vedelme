@@ -8,8 +8,12 @@
  *   BASEART.WORLD, BASEART.ROOMS, BASEART.ROOM_IDS
  *   BASEART.drawBackdrop(g, x0, y0, x1, y1)  static scenery (sky, castle shell, ground, tunnel) clipped to a world rect;
  *                                           the caller bakes it into tiles
- *   BASEART.bakeRoom(id, lv, scale, locked) -> { back, front, x, y, w, h }  static interior of a room at a level (two
- *                                           offscreen canvases: behind and in front of the characters)
+ *   BASEART.bakeRoom(id, lv, scale, locked) -> { back, front, shade, light, x, y, w, h }  static interior of a room at a
+ *                                           level (offscreen canvases: behind and in front of the characters; v2.1 adds
+ *                                           the light pass: shade = darkness with soft holes at the room's candles and
+ *                                           lamps, light = warm additive glow; both null for a locked room). Levels 2
+ *                                           and 3 add a carved / gilded cornice with the Hogwarts crest (castle) or a
+ *                                           lantern garland (Hogsmeade). The staircase portraits are alive (drawSky).
  *   BASEART.createSim()                    -> live layer: characters, room animations, staircases, sky effects
  *       sim.setLevel(id, lv, locked, enter)  sim.update(dt)  sim.drawBack(g, view, S)  sim.drawRoom(g, id, which, view, S)
  *       sim.drawFront(g, view, S)  sim.construct(id, dur)  (house-elf building site over a room)
@@ -45,8 +49,19 @@ const BASEART = (() => {
     g.globalCompositeOperation = 'source-in'; g.fillStyle = color; g.fillRect(0, 0, 64, 64);
     glowCache[color] = c; return c;
   }
+  /*
+   * Light recorder (v2.1 lighting pass): while REC is set, every glow() / lightPool() call stores its position, radius
+   * and colour in room-local coordinates. bakeLights() runs a room's bake and live effects once against a tiny
+   * scratch canvas to learn where its candles, fires and lamps are, then bakes a shade + warm light map from them.
+   */
+  let REC = null;
+  function recLight(g, x, y, r, color, a) {
+    const m = g.getTransform();
+    REC.push({ x:m.a * x + m.c * y + m.e, y:m.b * x + m.d * y + m.f, r:r * Math.hypot(m.a, m.b), color, a });
+  }
   function glow(g, x, y, r, color, a) {
     if (r <= 0 || a <= 0) return;
+    if (REC) recLight(g, x, y, r, color, a);
     const o = g.globalAlpha; g.globalAlpha = o * Math.min(1, a);
     g.drawImage(glowSpr(color), x - r, y - r, r * 2, r * 2); g.globalAlpha = o;
   }
@@ -218,6 +233,7 @@ const BASEART = (() => {
   }
   // Light pool baked into a room (warm glow from a lamp / window).
   function lightPool(g, x, y, r, color, a) {
+    if (REC) recLight(g, x, y, r * 0.5, color, a);
     g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = a;
     g.fillStyle = rad(g, x, y, 0, r, [color, 'rgba(0,0,0,0)']); g.fillRect(x - r, y - r, r * 2, r * 2);
     g.restore();
@@ -288,6 +304,8 @@ const BASEART = (() => {
     greylady: { ghost:true, robe:'#e4ecf8', skin:'#f4f8ff', hair:'#e0e8f8', hs:'long', s:1.04 },
     filch:    { robe:'#4a3e32', lining:'#2e261e', skin:'#e2c8a8', hair:'#6a645c', hs:'long', s:1.04, thin:true, legs:'#2a2420', coat:true },
     lockhart: { robe:'#5e2a6e', lining:'#d8b0e8', skin:'#f4d8bc', hair:'#e8c35a', hs:'short', s:1.06, legs:'#2a1a30' },
+    slughorn: { robe:'#1f5a36', lining:'#c9a03a', skin:'#f2cfae', hair:'#c8b8a0', hs:'bald', beard:'#c8b8a0', s:1.04, wide:1.4, legs:'#2a2420' },
+    wandsmith:{ robe:'#3a3448', lining:'#8a80a8', skin:'#e8d0b8', hair:'#e0e0e8', hs:'longgrey', glasses:true, s:1.02, thin:true, legs:'#2a2630' },
   };
 
   // Arm angles and body offsets per pose: [backUpper, backFore, frontUpper, frontFore, bob (down), lean]
@@ -673,7 +691,7 @@ const BASEART = (() => {
    * east, linked by the secret passage tunnel (a stairwell in the staircase-hall floor) under the grounds.
    * ===================================================================================================== */
   const GROUND = 1040;
-  const WORLD = { x0:-160, y0:-300, x1:2880, y1:1500 };   // camera bounds; the scenery itself spans x 0..2720
+  const WORLD = { x0:-160, y0:-300, x1:3300, y1:1500 };   // camera bounds; the scenery spans x 0..3240 (v2.1: wand shop + paddock in the east)
   const FLOORS = [1222, 1040, 852, 664];          // staircase landings: dungeon, ground floor, 1st, 2nd floor
   const SHAFT = { x0:962, x1:1158, lx:986, rx:1134, top:470 };
   const TUN = { x0:1034, x1:1096 };                // stairwell from the staircase-hall floor down into the secret passage
@@ -693,6 +711,11 @@ const BASEART = (() => {
     haromsepru:     { x0:2110, y0:884, x1:2286, y1:1040, area:'village', art:[14, 214, 14, 8] },
     posta:          { x0:2314, y0:884, x1:2490, y1:1040, area:'village', art:[14, 214, 14, 8] },
     szarnyasvadkan: { x0:2518, y0:884, x1:2694, y1:1040, area:'village', art:[14, 214, 14, 8] },
+    // v2.1 rooms: Slughorn's study replaces the Astronomy Tower stairwell on the 2nd floor; the wand shop closes the
+    // high street; Hagrid's paddock (a barn with two yards) stands at the forest edge east of the village
+    lumpsluck:      { x0:1170, y0:496, x1:1424, y1:664, area:'castle', fl:3, side:'R' },
+    palcamuhely:    { x0:2722, y0:884, x1:2898, y1:1040, area:'village', art:[14, 214, 14, 8] },
+    karam:          { x0:2990, y0:930, x1:3140, y1:1040, area:'grounds', art:[70, 112, 90, 8], hit:[2920, 860, 3230, 1046] },
   };
   const ROOM_IDS = Object.keys(ROOMS);
   for (const id of ROOM_IDS) {
@@ -1993,16 +2016,286 @@ const BASEART = (() => {
     },
   };
 
+  /* ----- v2.1 rooms: Lumpsluck bájitallabora (Astronomy Tower, 2nd floor), Pálcaműhely (Hogsmeade), Hagrid karámja ----- */
+  // Slughorn's potions study: brass cauldrons, velvet drapes, photographs of famous former students, Francis the goldfish.
+  const SLUG_CAUL = { 1:[[120, '#7ad86a']], 2:[[104, '#7ad86a'], [190, '#b86ae8', 0.8]], 3:[[104, '#ffd24a', 1.1, true], [190, '#b86ae8', 0.8]] };
+  function jarShelf(g, x, y, n, fill, R, lit) {
+    const jarC = ['#6a8a3a', '#8a3a5a', '#3a6a8a', '#a8883a', '#5a3a2a', '#c8a03a', '#3a8a7a'];
+    rect(g, x, y, n * 9, 2.2, lit ? '#5a3a22' : '#3a2a1e');
+    for (let i = 0; i < n; i++) if (R() < fill) {
+      const jh = 6 + R() * 5, c = jarC[Math.floor(R() * jarC.length)];
+      rect(g, x + i * 9 + 1.5, y - jh, 6, jh, c); rect(g, x + i * 9 + 1.5, y - jh, 6, 1.4, 'rgba(255,255,255,.25)'); rect(g, x + i * 9 + 2, y - jh - 1.6, 5, 1.6, '#3a2a1a');
+    }
+  }
+  DEF.lumpsluck = {
+    bake(g, lv, w, h, R) {
+      const lit = lv >= 1;
+      stoneShell(g, w, h, R, { wall:lit ? '#4a4050' : '#2e2a32', floor:'wood', floorC:lit ? '#5a3a24' : '#3a2e24', bh:10, bw:20 });
+      if (lit) { // green damask panel and a dark oak wainscot
+        rect(g, 8, 12, w - 16, h - 60, lv >= 2 ? '#24402e' : '#2a3a30');
+        for (let y = 18; y < h - 52; y += 12) for (let x = 14 + ((y / 12) % 2) * 6; x < w - 12; x += 12) poly(g, [x, y - 3, x + 3, y, x, y + 3, x - 3, y], 'rgba(200,180,110,.13)');
+        rect(g, 0, h - 48, w, 36, '#3a2418'); rect(g, 0, h - 48, w, 2.4, '#6a4428');
+        for (let x = 10; x < w; x += 30) { rect(g, x, h - 44, 24, 28, '#432a1c'); rect(g, x, h - 44, 24, 1, 'rgba(255,220,160,.12)'); }
+      }
+      // ingredient shelves (left) and the store cupboard (right)
+      const f = [0.12, 0.55, 0.85, 1][lv];
+      jarShelf(g, 14, 42, 7, f, R, lit); jarShelf(g, 14, 66, 7, f, R, lit); jarShelf(g, 14, 90, 7, f * 0.8, R, lit);
+      rect(g, w - 44, 26, 34, h - 40, lit ? '#4a2e1c' : '#33261e'); rect(g, w - 42, 28, 14, h - 46, lit ? '#5a3a24' : '#3a2c22'); rect(g, w - 26, 28, 14, h - 46, lit ? '#5a3a24' : '#3a2c22');
+      circ(g, w - 29, 80, 1.1, '#c9a54a'); circ(g, w - 25, 80, 1.1, '#c9a54a');
+      if (lv >= 2) { // photographs of famous former students over the shelves, the fish bowl on its stand
+        for (let i = 0; i < 5; i++) { const x = 84 + i * 22, y = 18 + (i % 2) * 6; rect(g, x - 1.5, y - 1.5, 15, 19, '#b8902a'); rect(g, x, y, 12, 16, ['#3a3424', '#2a3a3a', '#3a2a2a'][i % 3]); circ(g, x + 6, y + 6, 2.6, '#d8b898'); rect(g, x + 3, y + 9, 6, 7, '#2a2a3a'); }
+        const fx = w - 64, fy = h - 46;
+        rect(g, fx - 1.2, fy, 2.4, 34, '#5a3a22'); rect(g, fx - 7, h - 13, 14, 2, '#5a3a22');
+        circ(g, fx, fy - 8, 9, 'rgba(170,210,235,.32)'); rect(g, fx - 9, fy - 8, 18, 8, 'rgba(90,150,200,.35)');
+        g.strokeStyle = 'rgba(220,240,255,.6)'; g.lineWidth = 0.8; g.beginPath(); g.arc(fx, fy - 8, 9, 0, TAU); g.stroke();
+      }
+      if (lv >= 2) { // the armchair by the fire (left) and its velvet cushion
+        const ax = 34, ay = h - 12;
+        rect(g, ax - 14, ay - 30, 28, 22, '#5a1e2a'); rect(g, ax - 18, ay - 18, 6, 16, '#4a1822'); rect(g, ax + 12, ay - 18, 6, 16, '#4a1822');
+        rect(g, ax - 12, ay - 14, 24, 8, '#6a2432'); rect(g, ax - 14, ay - 30, 28, 2, 'rgba(255,200,200,.12)');
+      }
+      if (lv >= 3) { // velvet drapes with gold fringe, a chandelier and a box of crystallised pineapple
+        for (const [x, s] of [[0, 1], [w, -1]]) {
+          poly(g, [x, 0, x + s * 30, 0, x + s * 18, 40, x + s * 10, h - 40, x, h - 36], '#1f5a36');
+          poly(g, [x + s * 4, 0, x + s * 12, 0, x + s * 9, h - 42, x + s * 5, h - 40], 'rgba(255,255,255,.07)');
+          line(g, x + s * 18, 40, x + s * 30, 0, '#c9a03a', 1.4);
+        }
+        line(g, w / 2, 0, w / 2, 30, '#8a6a2a', 1); // the chandelier hangs below the crest
+        rect(g, w / 2 - 22, 30, 44, 2.4, '#b8902a');
+        for (let i = 0; i < 5; i++) { const x = w / 2 - 20 + i * 10; rect(g, x - 1, 24, 2, 6, '#f4ecd8'); }
+        rect(g, 154, h - 52, 18, 7, '#e8c04a'); rect(g, 154, h - 52, 18, 1.4, '#fff4c0');
+      }
+      if (lit) { lightPool(g, 22, 34, 66, 'rgba(255,190,110,.5)', 0.45); lightPool(g, w - 22, 34, 66, 'rgba(255,190,110,.5)', 0.45); }
+      if (lv >= 3) lightPool(g, w / 2, 26, 90, 'rgba(255,215,140,.55)', 0.4);
+      if (lit) for (const [x, c] of SLUG_CAUL[lv]) lightPool(g, x, h - 26, 58, c, 0.2);
+      roomShade(g, w, h, 0.5);
+      if (!lit) { // a cold, empty room: a dented cauldron on its side and broken jars
+        ell(g, 120, h - 17, 14, 9, '#5a4a2a'); ell(g, 108, h - 17, 4, 8, '#3a301e');
+        for (let i = 0; i < 7; i++) rect(g, 160 + R() * 50, h - 13 - R() * 2, 2 + R() * 3, 1.4, 'rgba(150,170,130,.5)');
+        cobweb(g, 0, 0, 1, 1, 26, 0.6); cobweb(g, w, 0, -1, 1, 22, 0.55);
+        dusty(g, w, h, R, 0.66);
+      }
+    },
+    front(g, lv, w, h) {
+      if (lv < 1) return;
+      for (const [x, , sc, felix] of SLUG_CAUL[lv]) { // brass cauldrons (the Felix Felicis one is gilded)
+        const s = sc || 1, y = h - 7, body = felix ? '#c9a03a' : '#9a7a3a', rim = felix ? '#ffe9a0' : '#c8a050';
+        rect(g, x - 2, y - 2, 4, 3, '#2a2420');
+        g.fillStyle = body; g.beginPath(); g.ellipse(x, y - 13 * s, 15 * s, 12 * s, 0, 0, Math.PI); g.lineTo(x - 15 * s, y - 13 * s); g.fill();
+        ell(g, x, y - 13 * s, 15 * s, 3.2 * s, rim);
+        g.fillStyle = 'rgba(255,255,255,.2)'; g.beginPath(); g.ellipse(x - 6 * s, y - 8 * s, 4 * s, 6 * s, 0.3, 0, TAU); g.fill();
+        for (const dx of [-10, 10]) line(g, x + dx * s, y - 4 * s, x + dx * 1.2 * s, y, '#5a4420', 1.6);
+      }
+      // the work table with scales and a stoppered flask
+      const ty = h - FYF - 18, tx = 146;
+      rect(g, tx, ty, 34, 3, '#5a3a22'); rect(g, tx + 2, ty + 3, 3, h - ty - 4, '#4a2e1a'); rect(g, tx + 29, ty + 3, 3, h - ty - 4, '#4a2e1a');
+      line(g, tx + 10, ty, tx + 10, ty - 8, '#b8902a', 0.9); line(g, tx + 4, ty - 8, tx + 16, ty - 8, '#b8902a', 0.9);
+      ell(g, tx + 4, ty - 4.4, 2.6, 0.8, '#b8902a'); ell(g, tx + 16, ty - 4.4, 2.6, 0.8, '#b8902a');
+      if (lv >= 2) { rect(g, tx + 23, ty - 7, 4, 7, 'rgba(255,210,80,.75)'); rect(g, tx + 24, ty - 9, 2, 2, '#d8d0c0'); }
+    },
+    fx(g, lv, t, w, h) {
+      if (lv >= 1) for (const x of [22, w - 22]) { // candle sconces
+        rect(g, x - 3, 30, 6, 2, '#b8902a'); rect(g, x - 1, 24, 2, 6, '#f4ecd8');
+        glow(g, x, 22, 16, '#ffb050', 0.5 + 0.08 * Math.sin(t * 8 + x)); flame(g, x, 24, 2.4, 5, t, x);
+      }
+      if (lv >= 2) { // Francis, the goldfish
+        const fx = w - 64 + Math.sin(t * 0.9) * 5, fy = h - 56 + Math.sin(t * 1.7) * 1.5, d = Math.cos(t * 0.9) >= 0 ? 1 : -1;
+        ell(g, fx, fy, 2.4, 1.4, '#ff8a2a'); poly(g, [fx - d * 2, fy, fx - d * 4.4, fy - 1.6, fx - d * 4.4, fy + 1.6], '#ffb04a');
+      }
+      if (lv >= 3) for (let i = 0; i < 5; i++) { const x = w / 2 - 20 + i * 10; glow(g, x, 22, 9, '#ffcf6a', 0.5 + 0.1 * Math.sin(t * 7 + i)); flame(g, x, 24, 1.6, 3.4, t, i); }
+    },
+    fxf(g, lv, t, w, h) {
+      if (lv < 1) return;
+      SLUG_CAUL[lv].forEach(([x, c, sc, felix], i) => {
+        const s = sc || 1, y = h - 7;
+        flame(g, x - 4, y - 1, 4, 6, t, i); flame(g, x + 3, y - 1, 4, 7, t, i + 2); glow(g, x, y - 2, 12, '#ff8a30', 0.4);
+        ell(g, x, y - 13.4 * s, 13 * s, 2.4 * s, c);
+        glow(g, x, y - 15 * s, 18 * s, c, 0.35 + 0.1 * Math.sin(t * 3 + i));
+        for (let p = 0; p < 4; p++) { const u = ((t * 0.3 + p / 4 + i * 0.21) % 1); puff(g, x + Math.sin(u * 6 + p + t) * 5 * s, y - 16 * s - u * 60, (5 + u * 12) * s, c, (1 - u) * 0.35); }
+        if (felix) for (let p = 0; p < 4; p++) { const u = (t * 0.6 + p / 4) % 1; star4(g, x + Math.sin(p * 2 + t) * 8, y - 18 - u * 36, 2 * (1 - u), '#fff3b0'); }
+      });
+    },
+    actors(lv) {
+      const out = [];
+      if (lv < 1) return out;
+      out.push(P(LOOKS.slughorn, { x:120, back:true, beh:'route', rnd:true, speed:10, route:[[96, 'stir', 3, 5, 1, 'ladle'], [40, 'reach', 2, 3, -1, 'potion'], [158, 'talk', 2, 4, 1], [34, 'drink', 2, 4, 1, 'mug']] }));
+      if (lv >= 2) out.push(P(S_(121, 'ma'), { x:174, back:true, beh:'fix', pose:'stir', face:1, prop:'ladle', dy:-1 }));
+      if (lv >= 3) { // the Slug Club gathers
+        out.push(P(S_(122, 'gr'), { x:60, beh:'fix', pose:'drink', prop:'mug', face:1 }));
+        out.push(P(S_(123, 'ho'), { x:76, beh:'fix', pose:'talk', face:-1 }));
+        out.push(P(S_(124, 'hu'), { x:214, beh:'route', rnd:true, speed:12, route:[[214, 'talk', 2, 4, -1], [140, 'stand', 2, 3, 1], [206, 'drink', 2, 3, -1, 'mug']] }));
+      }
+      return out;
+    },
+  };
+
+  // Wand shop: narrow boxes stacked to the ceiling, the counter, a bench with wand cores, test sparks.
+  const CORE_C = ['#e8eef8', '#ff8a3a', '#d84a3a'];   // unicorn hair, phoenix feather, dragon heartstring
+  DEF.palcamuhely = {
+    bake(g, lv, w, h, R) {
+      const lit = lv >= 1;
+      plankWall(g, 0, 0, w, h, R, lit ? '#3e2c22' : '#2a221c', true);
+      floorBoards(g, 0, h - 10, w, 10, R, lit ? '#5a3e28' : '#3a2e24');
+      // box shelves from floor to ceiling (back wall, left two thirds)
+      const fill = [0.25, 0.6, 0.9, 1][lv], boxC = ['#6a4a3a', '#8a7a6a', '#4a3a3a', '#5a4a5a', '#7a6a4a', '#3a3a4a'];
+      for (let col = 0; col < 2; col++) {
+        const x0 = 8 + col * 50;
+        rect(g, x0 - 2, 8, 46, h - 22, lit ? '#2a1c14' : '#221a14');
+        for (let r = 0; r < 22; r++) for (let i = 0; i < 4; i++) {
+          if (R() > fill) continue;
+          const bx = x0 + i * 10.5, by = 10 + r * 6;
+          if (by > h - 18) continue;
+          rect(g, bx, by, 9.6, 5, boxC[Math.floor(R() * boxC.length)]); rect(g, bx, by, 1.4, 5, 'rgba(255,240,210,.2)');
+        }
+        if (!lit) for (let i = 0; i < 6; i++) { const bx = x0 + R() * 36, by = h - 14 - R() * 4; rect(g, bx, by, 9.6, 4, '#3a2e26'); } // fallen boxes
+      }
+      if (lv >= 2) { // a rolling ladder and the wandmaker's bench with cores (unicorn hair, phoenix feather, dragon heartstring)
+        line(g, 4, 6, 110, 6, '#8a6a3a', 1.4);
+        line(g, 76, 6, 66, h - 12, '#7a5a32', 1.6); line(g, 86, 6, 76, h - 12, '#7a5a32', 1.6);
+        for (let i = 1; i < 14; i++) { const u = i / 14; line(g, 76 - u * 10, 6 + u * (h - 18), 86 - u * 10, 6 + u * (h - 18), '#7a5a32', 1); }
+        rect(g, 116, 46, 52, 2.4, '#5a3a22');
+        CORE_C.forEach((c, i) => { const x = 122 + i * 16; rect(g, x - 4, 34, 8, 12, 'rgba(200,220,240,.3)'); rect(g, x - 4, 33, 8, 1.6, '#3a2a1a');
+          if (i === 0) for (let k = 0; k < 3; k++) line(g, x - 2 + k * 2, 44, x - 1 + k * 2, 36, c, 0.6);
+          else if (i === 1) { line(g, x, 45, x + 1, 36, c, 1); ell(g, x + 1, 38, 1.6, 3, c); } else { line(g, x - 2, 42, x + 2, 38, c, 1.2); line(g, x - 2, 38, x + 2, 42, c, 1); } });
+      }
+      if (lit) lightPool(g, w / 2, 26, 96, 'rgba(255,215,150,.5)', 0.3 + lv * 0.08);
+      if (lv >= 2) lightPool(g, 138, 40, 44, 'rgba(255,170,90,.6)', 0.35);
+      roomShade(g, w, h, 0.42);
+      if (!lit) { cobweb(g, 0, 0, 1, 1, 22, 0.55); cobweb(g, w, 0, -1, 1, 20, 0.5); dusty(g, w, h, R, 0.6); }
+      shopShell(g, 'palcamuhely', lv, w, h, R, { facade:lit ? '#6a5a7a' : '#46404e', roof:'#2e2a3a', chimney:30, curtain:'#4a2a6a', signBg:'#1e1430', signFg:'#e8dcff', inner:'#3e2c22',
+        upper:(g2, x, y) => { line(g2, x + 6, y + 30, x + 20, y + 10, '#3b2615', 1.2); circ(g2, x + 20, y + 10, 1.4, '#fff6d0'); } });
+      // a wand crossed over the name board
+      line(g, 26, -40, 52, -46, '#3b2615', 1.6); circ(g, 52, -46, 1.2, '#fff6d0');
+    },
+    front(g, lv, w, h) {
+      if (lv < 1) return;
+      const ty = h - FYB - 15, x0 = 104, x1 = 170;
+      rect(g, x0, ty, x1 - x0, 3, '#5a3a22'); plankWall(g, x0 + 2, ty + 3, x1 - x0 - 4, h - ty - 4, rng(21), '#4a3024', true);
+      // an open wand box on the counter
+      rect(g, 116, ty - 3, 16, 3, '#7a5a4a'); rect(g, 117, ty - 2.4, 14, 1.4, '#c8b8d8'); line(g, 118, ty - 2, 130, ty - 2.6, '#3b2615', 0.9);
+      if (lv >= 2) { rect(g, 140, ty - 6, 10, 6, '#5a4a5a'); rect(g, 140, ty - 6, 10, 1.2, '#c9a54a'); rect(g, 152, ty - 4, 10, 4, '#6a4a3a'); }
+    },
+    fx(g, lv, t, w, h) {
+      if (lv >= 1) for (let i = 0; i < 5; i++) { const u = ((t * 0.08 + i / 5) % 1); puff(g, 38 + u * 12 + Math.sin(u * 5 + t) * 4, -196 - u * 90, 4 + u * 14, '#8a8a98', (1 - u) * 0.35); }
+      if (lv >= 2) glow(g, 138, 40, 12, '#ffb070', 0.3 + 0.08 * Math.sin(t * 3));
+      if (lv >= 1) { const a = 0.5 + 0.5 * Math.sin(t * 1.3); if (a > 0.7) star4(g, 30 + Math.sin(t * 0.4) * 20, 30 + Math.cos(t * 0.3) * 30, 1.6 * a, '#fff6d0'); }
+    },
+    fxf(g, lv, t, w, h) {
+      if (lv < 3) return;
+      // a customer tries a wand: a burst of sparks every few seconds
+      const u = (t % 3.2) / 3.2, x = 70, y = h - 40;
+      if (u < 0.45) for (let i = 0; i < 9; i++) {
+        const a = i * 0.7 + t, r = u * 70;
+        star4(g, x + Math.cos(a) * r * 0.5 + 12, y - 8 + Math.sin(a) * r * 0.3 - u * 12, 2.2 * (1 - u / 0.45), ['#fff3b0', '#ffb070', '#c8e0ff'][i % 3]);
+      }
+      if (u < 0.45) glow(g, x + 12, y - 8, 22, '#ffd27a', 0.5 * (1 - u / 0.45));
+    },
+    actors(lv) {
+      const out = [];
+      if (lv < 1) return out;
+      out.push(P(LOOKS.wandsmith, { x:140, back:true, beh:'route', rnd:true, speed:11, route:[[140, 'talk', 3, 5, -1, 'wand'], [40, 'reach', 2, 3, -1], [96, 'look', 1.5, 3, -1], [130, 'stand', 2, 3, -1]] }));
+      if (lv >= 2) out.push(P(S_(131, 'hu'), { x:96, beh:'route', enterFrom:'L', route:[[96, 'talk', 3, 5, 1], [60, 'stand', 2, 3, -1], [104, 'look', 2, 3, 1]] }));
+      if (lv >= 3) out.push(P(S_(132, 'gr'), { x:70, beh:'fix', pose:'cast', face:1, prop:'wandglow' }));
+      return out;
+    },
+  };
+
+  // Hagrid's paddock: an open-fronted timber barn with a hay loft, the yard fence, Buckbeak, later a dragon egg.
+  DEF.karam = {
+    bake(g, lv, w, h, R) {
+      const lit = lv >= 1;
+      // the Forbidden Forest behind the barn
+      for (const [dx, s] of [[-50, 112], [-14, 126], [30, 104], [96, 132], [146, 110], [190, 122], [226, 100]]) {
+        poly(g, [dx - s * 0.26, h, dx, h - s - 20, dx + s * 0.26, h], '#0b1712'); poly(g, [dx - s * 0.19, h - s * 0.45, dx, h - s - 24, dx + s * 0.18, h - s * 0.45], '#0f1f18');
+      }
+      // left yard: drinking trough and fence; right yard: paddock fence
+      rect(g, -70, h - 1, w + 160, 9, '#2a3a1e'); rect(g, -70, h - 1, w + 160, 2, '#3a5a2a');
+      for (let x = -66; x < w + 88; x += 5) if (x < -2 || x > w + 2) line(g, x, h, x + 1, h - 3 - (Math.abs(x * 7) % 4), '#3a5a2a', 0.8);
+      g.fillStyle = lit ? '#6a4a2a' : '#4a3a2a';
+      for (let x = -64; x < -6; x += 13) { if (!lit && Math.abs(x) % 3 === 1) continue; g.fillRect(x, h - 18, 2.6, 18); }
+      for (let x = w + 10; x < w + 88; x += 13) { if (!lit && x % 3 === 0) continue; g.fillRect(x, h - 18, 2.6, 18); }
+      if (lit) { for (const y of [h - 15, h - 8]) { rect(g, -64, y, 58, 1.8, '#7a5a32'); rect(g, w + 10, y, 78, 1.8, '#7a5a32'); } }
+      else { line(g, -64, h - 14, -30, h - 6, '#5a4a32', 1.6); line(g, w + 20, h - 12, w + 60, h - 3, '#5a4a32', 1.6); }
+      // barn: plank walls, posts, hay loft
+      plankWall(g, 0, 0, w, h, R, lit ? '#5a3e26' : '#3a3028', true);
+      for (const x of [0, w / 2 - 3, w - 6]) { rect(g, x, 0, 6, h, lit ? '#3e2a18' : '#2e241c'); rect(g, x, 0, 1.4, h, 'rgba(255,230,180,.12)'); }
+      rect(g, 0, 30, w, 5, '#3e2a18'); rect(g, 0, 30, w, 1.2, 'rgba(255,230,180,.15)');
+      if (lit) for (let i = 0; i < (lv >= 2 ? 6 : 3); i++) { const x = 8 + i * 22; rect(g, x, 14, 20, 16, '#c8a84a'); rect(g, x, 14, 20, 1.6, '#e8cc6a'); line(g, x, 22, x + 20, 22, '#9a7a2a', 0.8); }
+      // straw floor, stall partitions
+      rect(g, 0, h - 10, w, 10, lit ? '#8a7a3a' : '#4a4030');
+      for (let i = 0; i < 70; i++) { const x = R() * w; line(g, x, h - 1 - R() * 8, x + (R() - 0.5) * 6, h - 2 - R() * 8, lit ? '#c8aa5a' : '#6a5a3a', 0.6); }
+      for (const x of [w / 3, 2 * w / 3]) { rect(g, x - 2, h - 40, 4, 30, lit ? '#4a3220' : '#33281e'); rect(g, x - 12, h - 40, 24, 3, lit ? '#5a3a22' : '#3a2e22'); }
+      // tack on the wall: rope coil, bucket of dead ferrets (Buckbeak's favourite), a saddle-less bridle
+      if (lit) {
+        g.strokeStyle = '#b8a070'; g.lineWidth = 1.2; for (let k = 0; k < 3; k++) { g.beginPath(); g.ellipse(24, 52, 6 - k, 8 - k, 0, 0, TAU); g.stroke(); }
+        rect(g, 120, h - 22, 12, 12, '#6a6a70'); rect(g, 119, h - 23, 14, 2, '#8a8a90'); line(g, 124, h - 23, 122, h - 28, '#6a5a4a', 1.2);
+      }
+      // roof (gable) over the barn
+      poly(g, [-22, 0, w / 2, -66, w + 22, 0], lit ? '#4a3626' : '#33281e');
+      g.strokeStyle = 'rgba(0,0,0,.3)'; g.lineWidth = 0.8;
+      for (let i = 1; i < 6; i++) { const y = -i * 11, k = (y + 66) / 66; g.beginPath(); g.moveTo(w / 2 - (w / 2 + 22) * k, y); g.lineTo(w / 2 + (w / 2 + 22) * k, y); g.stroke(); }
+      rect(g, -24, -3, w + 48, 4, '#3a2618');
+      // the name board under the gable
+      rrect(g, w / 2 - 40, -28, 80, 14, 3); g.fillStyle = '#2a1a10'; g.fill(); g.strokeStyle = lv >= 3 ? '#e8c46a' : '#8a6a3a'; g.lineWidth = 1; g.stroke();
+      g.fillStyle = lit ? '#f0d890' : '#8a7a60'; g.font = 'bold 8px Georgia, serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(locName('karam'), w / 2, -20.5);
+      if (lv >= 2) { // a hippogriff weathervane and a lantern post in the right yard
+        line(g, w / 2, -66, w / 2, -84, '#2a2a2a', 1.2); poly(g, [w / 2 - 8, -84, w / 2 + 6, -88, w / 2 + 10, -84, w / 2 - 2, -82], '#2a2a2a');
+        rect(g, w + 50, h - 44, 2.4, 44, '#2a2018'); rect(g, w + 46, h - 52, 10, 9, '#2a2a2a'); rect(g, w + 47.4, h - 50.6, 7.2, 6, '#ffd27a');
+      }
+      if (lv >= 3) { // a dragon egg kept warm in a fire basket (right yard), bunting over the barn front
+        rect(g, w + 66, h - 12, 16, 3, '#3a3a3a'); line(g, w + 68, h - 9, w + 66, h, '#3a3a3a', 1.2); line(g, w + 80, h - 9, w + 82, h, '#3a3a3a', 1.2);
+        g.strokeStyle = '#c9a03a'; g.lineWidth = 1; g.beginPath(); g.moveTo(0, 4); for (let x = 0; x <= w; x += 25) g.quadraticCurveTo(x + 12.5, 12, x + 25, 4); g.stroke();
+        for (let x = 6; x < w; x += 12.5) poly(g, [x - 3, 6 + Math.sin(x) * 1.5, x + 3, 6 + Math.sin(x) * 1.5, x, 12], ['#c83a2a', '#e8c04a', '#2a6a3a'][Math.floor(x / 12.5) % 3]);
+      }
+      if (lit) { lightPool(g, 40, 44, 60, 'rgba(255,180,100,.5)', 0.4); lightPool(g, w - 40, 44, 60, 'rgba(255,180,100,.5)', 0.4); }
+      roomShade(g, w, h, 0.42);
+      if (!lit) { cobweb(g, 6, 35, 1, 1, 18, 0.55); cobweb(g, w - 6, 35, -1, 1, 16, 0.5); g.fillStyle = 'rgba(6,8,14,.45)'; g.fillRect(0, 0, w, h); }
+    },
+    front(g, lv, w, h) {
+      // drinking trough in the left yard (in front of the actors) and the low gate boards of the stalls
+      rect(g, -54, h - 9, 30, 9, lv ? '#5a3e22' : '#3e3024'); rect(g, -52, h - 8, 26, 2.4, lv ? '#4a7aa0' : '#2a3038');
+      if (lv >= 1) for (const x of [6, w - 30]) { rect(g, x, h - 16, 24, 2.4, '#5a3a22'); rect(g, x, h - 9, 24, 2.4, '#5a3a22'); }
+    },
+    fx(g, lv, t, w, h) {
+      if (lv >= 1) for (const x of [40, w - 40]) { // lanterns on the posts inside
+        line(g, x, 35, x, 40, '#2a2a2a', 0.8); rect(g, x - 3, 40, 6, 7, '#2a2a2a'); rect(g, x - 2, 41, 4, 5, '#ffd27a');
+        glow(g, x, 44, 15, '#ffb050', 0.5 + 0.07 * Math.sin(t * 6 + x));
+      }
+      if (lv >= 2) glow(g, w + 51, h - 47, 22, '#ffb85a', 0.45 + 0.05 * Math.sin(t * 5));
+      if (lv >= 3) { // the fire basket and the glowing egg
+        flame(g, w + 71, h - 12, 4, 8, t, 1); flame(g, w + 77, h - 12, 4, 9, t, 3); glow(g, w + 74, h - 16, 20, '#ff7a30', 0.55);
+        const wob = Math.sin(t * 5) * (Math.sin(t * 0.7) > 0.6 ? 0.25 : 0.02);
+        ell(g, w + 74, h - 18, 5, 6.6, '#3a5a3a', wob); ell(g, w + 72.6, h - 20, 1.4, 2.2, 'rgba(200,255,200,.35)', wob);
+      }
+    },
+    actors(lv) {
+      const out = [];
+      if (lv < 1) return out;
+      out.push({ k:'hippo', x:w0('karam') / 2 + 4, beh:'fix', face:-1 });
+      if (lv >= 2) {
+        out.push(P(LOOKS.hagrid, { x:-30, beh:'route', speed:18, route:[[-30, 'tend', 3, 5, 1], [w0('karam') + 40, 'stand', 2, 4, -1], [40, 'carry', 2, 3, 1]] }));
+        out.push({ k:'dog', x:-40, beh:'wander', xa:-60, xb:w0('karam') + 70, idle:['sit', 'stand'], speed:22 });
+      }
+      if (lv >= 3) {
+        out.push({ k:'hippo', x:w0('karam') + 30, beh:'fix', face:1 });
+        out.push(P(S_(141, 'gr'), { x:w0('karam') - 26, beh:'fix', pose:'wave', face:-1 })); // bowing to the hippogriff first
+      }
+      return out;
+    },
+  };
+
   /* =====================================================================================================
    * Backdrop: sky, mountains, lake, ground cross-section, castle shell, staircase hall, corridor, tunnel,
    * Hogsmeade back rows. Drawn in world coords; the caller clips to a tile and bakes it.
    * ===================================================================================================== */
-  const STARS = (() => { const R = rng(4242), a = []; for (let i = 0; i < 900; i++) a.push([-160 + R() * 3040, -300 + R() * 1200 * Math.pow(R(), 0.6), 0.5 + Math.pow(R(), 4) * 1.8, 0.3 + R() * 0.7, R() < 0.15]); return a; })();
+  const STARS = (() => { const R = rng(4242), a = []; for (let i = 0; i < 900; i++) a.push([-160 + R() * 3040, -300 + R() * 1200 * Math.pow(R(), 0.6), 0.5 + Math.pow(R(), 4) * 1.8, 0.3 + R() * 0.7, R() < 0.15]);
+    const R2 = rng(4343); for (let i = 0; i < 125; i++) a.push([2880 + R2() * 420, -300 + R2() * 1200 * Math.pow(R2(), 0.6), 0.5 + Math.pow(R2(), 4) * 1.8, 0.3 + R2() * 0.7, R2() < 0.15]); return a; })();
   const MOON = { x:210, y:40, r:42 };
   function ridge(seed, x0, x1, base, amp, step) { const R = rng(seed), pts = []; let y = base; for (let x = x0; x <= x1 + step; x += step) { y = clamp(y + (R() - 0.5) * amp, base - amp * 2.2, base + amp * 0.6); pts.push(x, y); } return pts; }
-  const RIDGE1 = ridge(11, -160, 2880, 840, 34, 40), RIDGE2 = ridge(23, -160, 2880, 930, 22, 30);
-  const PINES = (() => { const R = rng(77), a = []; for (let x = 1440; x < 1900; x += 9 + R() * 10) a.push([x, 60 + R() * 70]); for (let x = 330; x < 350; x += 12) a.push([x, 40]); return a; })();
-  const BGHOUSES = (() => { const R = rng(91), a = []; for (let x = 1860; x < 2720; x += 46 + R() * 40) a.push([x, 40 + R() * 34, 150 + R() * 90]); return a; })();
+  const RIDGE1 = ridge(11, -160, 3300, 840, 34, 40), RIDGE2 = ridge(23, -160, 3300, 930, 22, 30);
+  const PINES = (() => { const R = rng(77), a = []; for (let x = 1440; x < 1900; x += 9 + R() * 10) a.push([x, 60 + R() * 70]); for (let x = 330; x < 350; x += 12) a.push([x, 40]);
+    const R2 = rng(78); for (let x = 2930; x < 3300; x += 8 + R2() * 9) a.push([x, 70 + R2() * 80]); return a; })();
+  const BGHOUSES = (() => { const R = rng(91), a = []; for (let x = 1860; x < 2900; x += 46 + R() * 40) a.push([x, 40 + R() * 34, 150 + R() * 90]); return a; })();
   const DISTANT = [[470, 300, 60], [640, 250, 46], [820, 200, 40], [1080, 230, 54], [1260, 180, 36], [760, 330, 90], [1150, 330, 80]];
 
   function slateRoof(g, pts, col) {
@@ -2066,7 +2359,7 @@ const BASEART = (() => {
     if (vy0 < GROUND) {
       g.fillStyle = lin(g, 0, WORLD.y0, 0, GROUND, ['#03050f', '#081028', '#121c44', '#2a2a5c', '#4a3a6a']);
       g.fillRect(vx0, vy0, vx1 - vx0, Math.min(vy1, GROUND) - vy0);
-      if (vis(-160, 0, 2880, 900)) { // the Milky Way: a faint band
+      if (vis(-160, 0, WORLD.x1, 900)) { // the Milky Way: a faint band
         for (let i = 0; i < 40; i++) { const u = i / 40, x = u * 2720, y = -300 + u * 700 + Math.sin(u * 9) * 60; if (vis(x - 120, y - 120, x + 120, y + 120)) puff(g, x, y, 120, 'rgba(120,130,190,.5)', 0.08); }
       }
       for (const s of STARS) { if (s[0] < vx0 || s[0] > vx1 || s[1] < vy0 || s[1] > vy1) continue; g.globalAlpha = s[3]; rect(g, s[0], s[1], s[2], s[2], s[4] ? '#ffe9b8' : '#ffffff'); }
@@ -2078,7 +2371,7 @@ const BASEART = (() => {
         g.fillStyle = 'rgba(0,0,0,.12)'; g.beginPath(); g.arc(MOON.x + 8, MOON.y, MOON.r, -Math.PI / 2, Math.PI / 2); g.fill();
       }
       // mountains
-      const mt = (pts, col) => { g.beginPath(); g.moveTo(-160, GROUND); for (let i = 0; i < pts.length; i += 2) g.lineTo(pts[i], pts[i + 1]); g.lineTo(2880, GROUND); g.closePath(); g.fillStyle = col; g.fill(); };
+      const mt = (pts, col) => { g.beginPath(); g.moveTo(-160, GROUND); for (let i = 0; i < pts.length; i += 2) g.lineTo(pts[i], pts[i + 1]); g.lineTo(WORLD.x1, GROUND); g.closePath(); g.fillStyle = col; g.fill(); };
       if (vy1 > 760) { mt(RIDGE1, '#161c3a'); mt(RIDGE2, '#10152c'); }
       // the Shrieking Shack on the hill above Hogsmeade
       if (vis(2380, 860, 2480, 940)) { poly(g, [2400, 930, 2400, 900, 2420, 884, 2446, 900, 2446, 930], '#0c0e1c'); poly(g, [2396, 902, 2421, 878, 2450, 902], '#0a0c18'); rect(g, 2432, 872, 4, 14, '#0a0c18'); }
@@ -2109,17 +2402,23 @@ const BASEART = (() => {
     }
     if (vy1 > GROUND) {
       g.fillStyle = lin(g, 0, GROUND, 0, WORLD.y1, ['#3a2c1e', '#2a2016', '#1a140e', '#0e0a08']);
-      g.beginPath(); g.moveTo(330, GROUND); g.quadraticCurveTo(340, 1120, 250, 1160); g.lineTo(-160, 1170); g.lineTo(-160, WORLD.y1); g.lineTo(2880, WORLD.y1); g.lineTo(2880, GROUND); g.closePath(); g.fill();
+      g.beginPath(); g.moveTo(330, GROUND); g.quadraticCurveTo(340, 1120, 250, 1160); g.lineTo(-160, 1170); g.lineTo(-160, WORLD.y1); g.lineTo(WORLD.x1, WORLD.y1); g.lineTo(WORLD.x1, GROUND); g.closePath(); g.fill();
       for (let i = 0; i < 9; i++) { const y = 1090 + i * 64; if (y < vy0 - 10 || y > vy1 + 10) continue; g.strokeStyle = 'rgba(0,0,0,.25)'; g.lineWidth = 2; g.beginPath(); for (let x = Math.max(300, vx0 - 20); x < vx1 + 20; x += 40) g.lineTo(x, y + Math.sin(x * 0.01 + i) * 8); g.stroke(); }
       const Rr = rng(5150);
       for (let i = 0; i < 260; i++) { const x = Rr() * 2720, y = 1060 + Rr() * 600, r = 3 + Rr() * 9; if (vis(x - r, y - r, x + r, y + r)) { ell(g, x, y, r, r * 0.65, Rr() < 0.5 ? '#4a4038' : '#3a322a'); ell(g, x - r * 0.2, y - r * 0.25, r * 0.5, r * 0.25, 'rgba(255,255,255,.06)'); } }
+      const Re = rng(5151); // stones under the v2.1 east end
+      for (let i = 0; i < 60; i++) { const x = 2720 + Re() * 580, y = 1060 + Re() * 600, r = 3 + Re() * 9; if (vis(x - r, y - r, x + r, y + r)) { ell(g, x, y, r, r * 0.65, Re() < 0.5 ? '#4a4038' : '#3a322a'); ell(g, x - r * 0.2, y - r * 0.25, r * 0.5, r * 0.25, 'rgba(255,255,255,.06)'); } }
       for (let i = 0; i < 40; i++) { const x = 360 + Rr() * 2300, L = 20 + Rr() * 40; if (!vis(x - 30, GROUND, x + 30, GROUND + L)) continue; g.strokeStyle = 'rgba(90,70,50,.55)'; g.lineWidth = 1; g.beginPath(); g.moveTo(x, GROUND + 4); g.quadraticCurveTo(x + (Rr() - 0.5) * 30, GROUND + L * 0.6, x + (Rr() - 0.5) * 30, GROUND + L); g.stroke(); }
       // grass (castle grounds) and snow (Hogsmeade)
       rect(g, 330, GROUND - 2, 1530, 8, '#2a3a1e'); rect(g, 330, GROUND - 2, 1530, 2, '#3a5a2a');
       for (let x = Math.max(330, vx0); x < Math.min(1860, vx1); x += 5) line(g, x, GROUND - 1, x + 1, GROUND - 4 - (x * 7 % 4), '#3a5a2a', 0.8);
       rect(g, 1440, GROUND - 1, 470, 4, '#5a4a36'); // path to Hogsmeade
-      rect(g, 1860, GROUND - 3, 1020, 9, '#4a4a54'); for (let x = 1860; x < 2880; x += 7) rect(g, x, GROUND - 2, 6, 3, '#5a5a66');
-      rect(g, 1860, GROUND - 5, 1020, 3, '#e8eef8');
+      rect(g, 1860, GROUND - 3, 1070, 9, '#4a4a54'); for (let x = 1860; x < 2930; x += 7) rect(g, x, GROUND - 2, 6, 3, '#5a5a66');
+      rect(g, 1860, GROUND - 5, 1070, 3, '#e8eef8');
+      // past the high street: the forest-edge meadow of Hagrid's paddock, a dusting of snow
+      rect(g, 2930, GROUND - 2, WORLD.x1 - 2930, 8, '#2a3a1e'); rect(g, 2930, GROUND - 2, WORLD.x1 - 2930, 2, '#3a5a2a');
+      for (let x = Math.max(2930, vx0); x < Math.min(WORLD.x1, vx1); x += 5) line(g, x, GROUND - 1, x + 1, GROUND - 4 - (x * 7 % 4), '#3a5a2a', 0.8);
+      for (let x = 2936; x < WORLD.x1; x += 23) rect(g, x, GROUND - 3, 9 + (x % 5) * 2, 1.6, 'rgba(232,238,248,.7)');
     }
     // castle
     drawCastle(g, vis, R);
@@ -2172,13 +2471,9 @@ const BASEART = (() => {
       masonry(g, 1196, 436, 202, 228, R, '#3e3a4c', { bh:10, bw:18 });
       g.fillStyle = 'rgba(10,8,20,.3)'; g.fillRect(1196, 436, 202, 228);
       slab(g, 1180, 420, 234, 16, R);
-      // spiral stair: zig-zag flights with a central newel
-      rect(g, 1293, 436, 8, 228, '#5a5468');
-      for (let i = 0; i < 4; i++) {
-        const yb = 664 - i * 57, dir = i % 2 ? -1 : 1, xa = dir > 0 ? 1206 : 1388, xb = dir > 0 ? 1388 : 1206;
-        for (let s = 0; s < 14; s++) { const x = lerp(xa, xb, s / 14), y = yb - s * 57 / 14; rect(g, Math.min(x, x + dir * 13), y - 4, 13, 4, '#6a6478'); rect(g, Math.min(x, x + dir * 13), y - 4, 13, 1, 'rgba(255,255,255,.12)'); }
-      }
-      for (let i = 0; i < 3; i++) castleWindow(g, 1240 + i * 50, 470 + i * 50, 8, 16, true);
+      // (v2.1) the stairwell below is Slughorn's study (ROOMS.lumpsluck); a slab carries the observatory floor
+      for (let i = 0; i < 3; i++) castleWindow(g, 1236 + i * 54, 446, 8, 16, i !== 1);
+      slab(g, 1170, 480, 254, 16, R);
       // gap between the main roof and the tower
       cutWall(g, 1170, 496, 10, 168, R); cutWall(g, 1414, 496, 10, 168, R);
       rect(g, 1414, 470, 26, 26, '#5a5668'); rect(g, 1170, 470, 10, 26, '#5a5668');
@@ -2235,7 +2530,138 @@ const BASEART = (() => {
     rect(g, cx - 14 * s, cy - 2 * s, 28 * s, 3 * s, 'rgba(255,240,180,.35)');
     circ(g, cx, cy + 7 * s, 3 * s, '#4a3010'); rect(g, cx - 1.2 * s, cy + 7 * s, 2.4 * s, 7 * s, '#4a3010');
   }
-  function bakeRoom(id, lv, scale, locked) {
+  /* ---------- Level grandeur (v2.1): every room looks visibly grander at levels 2 and 3 ---------- */
+  function crest(g, x, y, s) { // Hogwarts shield (four house quarters), top centre at (x, y)
+    g.save(); g.translate(x, y); g.scale(s, s);
+    const shield = () => { g.beginPath(); g.moveTo(-7, 0); g.lineTo(7, 0); g.lineTo(7, 7); g.quadraticCurveTo(7, 13, 0, 16); g.quadraticCurveTo(-7, 13, -7, 7); g.closePath(); };
+    shield(); g.fillStyle = '#c9a03a'; g.fill();
+    g.save(); g.translate(0, 1.4); g.scale(0.8, 0.8); shield(); g.clip();
+    rect(g, -8, 0, 8, 8, HOUSE.gr[0]); rect(g, 0, 0, 8, 8, HOUSE.ma[0]); rect(g, -8, 8, 8, 9, HOUSE.hu[0]); rect(g, 0, 8, 8, 9, HOUSE.ho[0]);
+    g.restore();
+    line(g, 0, 1.5, 0, 14.5, '#c9a03a', 1); line(g, -6.5, 8, 6.5, 8, '#c9a03a', 1);
+    shield(); g.strokeStyle = '#fff0b0'; g.lineWidth = 0.8; g.stroke();
+    g.restore();
+  }
+  function curl(g, x, y, sx, col) { // small gilded filigree scroll in a top corner
+    g.strokeStyle = col; g.lineWidth = 1.2; g.beginPath();
+    g.moveTo(x, y); g.quadraticCurveTo(x + 10 * sx, y, x + 12 * sx, y + 6); g.quadraticCurveTo(x + 13 * sx, y + 11, x + 8 * sx, y + 10);
+    g.quadraticCurveTo(x + 5 * sx, y + 9, x + 7 * sx, y + 6); g.stroke();
+    g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x, y + 10, x + 6 * sx, y + 12); g.stroke();
+  }
+  // Mastery (v2.1): a hanging pennant with one star per rank; rank 5 = a gold banner.
+  function masteryBanner(g, m, w) {
+    if (!m) return;
+    const x = w - 18, y = 12, gold = m >= 5, bh = 14 + m * 5;
+    line(g, x - 7, y, x + 7, y, '#8a6a2a', 1.4);
+    poly(g, [x - 6, y, x + 6, y, x + 6, y + bh, x, y + bh - 5, x - 6, y + bh], gold ? '#c9a03a' : '#7a1e2a');
+    rect(g, x - 6, y, 1.2, bh, gold ? '#fff0b0' : 'rgba(255,255,255,.15)');
+    for (let i = 0; i < m; i++) star4(g, x, y + 5 + i * 5, 2, gold ? '#fff8d8' : '#e8c46a');
+  }
+  function grandeur(g, id, L, w, h, o) {
+    const r = ROOMS[id], br = o && o.br, m = (o && o.m) | 0;
+    if (r.area === 'grounds' || id === 'hagrid') { if (m) masteryBanner(g, m, w); return; }
+    if (L < 2) return;
+    if (r.area === 'village') {
+      // a garland of enchanted lanterns across the shop ceiling (denser and gilded at level 3)
+      const n = L >= 3 ? 8 : 5, y0 = 8, sag = 7, cols = ['#ffd27a', '#ff8a6a', '#a8f0a0', '#ffe9a0'];
+      g.strokeStyle = L >= 3 ? '#b8902a' : '#3a4a2a'; g.lineWidth = 1.1; g.beginPath(); g.moveTo(4, y0);
+      for (let i = 0; i < n; i++) { const xa = 4 + i * (w - 8) / n, xb = 4 + (i + 1) * (w - 8) / n; g.quadraticCurveTo((xa + xb) / 2, y0 + sag * 2, xb, y0); }
+      g.stroke();
+      for (let i = 0; i < n; i++) {
+        const x = 4 + (i + 0.5) * (w - 8) / n, y = y0 + sag + 1, c = cols[i % cols.length];
+        line(g, x, y - 2, x, y, '#2a2a22', 0.8); rrect(g, x - 2.2, y, 4.4, 5.5, 1.5); g.fillStyle = c; g.fill();
+        rect(g, x - 2.6, y - 0.6, 5.2, 1.2, '#2a2a22'); glow(g, x, y + 3, 9, c, 0.55);
+      }
+      if (L >= 3) { const c = br === 'b' ? '#a8b8d8' : '#c9a03a'; rect(g, 0, h - 14, w, 1.4, c); rect(g, 0, h - 14, w, 0.5, br === 'b' ? '#eef4ff' : '#fff0b0'); }
+      masteryBanner(g, m, w);
+      return;
+    }
+    // level 3: branch A = warm gold trim, branch B = silver-blue trim
+    const gold = L >= 3, silver = gold && br === 'b';
+    const base = silver ? '#8a98b8' : gold ? '#b8902a' : '#6e6678', hi = silver ? '#eef4ff' : gold ? '#ffe9a0' : 'rgba(255,255,255,.18)', dent = silver ? '#5a6888' : gold ? '#8a6a1a' : '#575062';
+    rect(g, 0, 0, w, 5, base); rect(g, 0, 0, w, 1, hi); rect(g, 0, 5, w, 1, 'rgba(0,0,0,.35)');
+    for (let x = 3; x < w - 3; x += 9) { rect(g, x, 6, 4.5, 3, dent); rect(g, x, 6, 4.5, 0.8, hi); }
+    rect(g, 0, 9, w, 2, 'rgba(0,0,0,.22)');
+    if (gold) {
+      const cc = silver ? '#b8c8e8' : '#d8b04a';
+      curl(g, 2, 11, 1, cc); curl(g, w - 2, 11, -1, cc);
+      crest(g, w / 2, 2, 0.95);
+      rect(g, 0, h - 14, w, 1.4, silver ? '#a8b8d8' : '#c9a03a'); rect(g, 0, h - 14, w, 0.5, silver ? '#eef4ff' : '#fff0b0');
+    }
+    masteryBanner(g, m, w);
+  }
+
+  /* ---------- Lighting (v2.1): a baked shade map and a warm light map per room and level ---------- */
+  let scratchC = null;
+  function scratch() {
+    if (!scratchC) { scratchC = document.createElement('canvas'); scratchC.width = scratchC.height = 4; }
+    const g = scratchC.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); return g;
+  }
+  const STUB_SIM = { S:1, t:0, rooms:{}, particles:[], roomActors:() => [] };
+  const lightCache = {};
+  // Light sources of a room at a level, in room-local coordinates (recorded from its bake and live effects).
+  function roomLights(id, L) {
+    const key = id + ':' + L;
+    if (lightCache[key]) return lightCache[key];
+    const r = ROOMS[id], d = DEF[id], out = [];
+    REC = out;
+    try {
+      d.bake(scratch(), L, r.w, r.h, rng(hash(id) + L * 977));
+      grandeur(scratch(), id, L, r.w, r.h);
+      for (const t of [0.4, 2.3]) { if (d.fx) d.fx(scratch(), L, t, r.w, r.h, STUB_SIM); if (d.fxf) d.fxf(scratch(), L, t, r.w, r.h, STUB_SIM); }
+    } catch (e) { /* an effect needs the real sim: keep what was recorded so far */ }
+    REC = null;
+    const lights = [];
+    for (const l of out) {
+      if (l.r < 3 || l.x < -20 || l.x > r.w + 20 || l.y < -24 || l.y > r.h + 8) continue;
+      const m = lights.find(o => Math.abs(o.x - l.x) < 14 && Math.abs(o.y - l.y) < 14);
+      if (m) { m.r = Math.max(m.r, l.r); continue; }
+      lights.push({ x:l.x, y:l.y, r:l.r, color:typeof l.color === 'string' && l.color[0] === '#' ? l.color : '#ffc070' });
+      if (lights.length >= 24) break;
+    }
+    return (lightCache[key] = lights);
+  }
+  function hexA(hex, a) {
+    let h = hex.slice(1); if (h.length === 3) h = h.split('').map(c => c + c).join('');
+    const n = parseInt(h, 16); return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`;
+  }
+  const SHADE_A = [0.3, 0.34, 0.28, 0.22];      // darkness of a room by level (level 0 art is already dim and dusty)
+  function bakeLightMaps(id, L, mk) {
+    const r = ROOMS[id], w = r.w, h = r.h, lights = roomLights(id, L), A = SHADE_A[L], boost = 0.8 + L * 0.12;
+    const [sc, sg] = mk();
+    sg.save(); sg.beginPath(); sg.rect(0, 0, w, h); sg.clip();
+    sg.fillStyle = `rgba(6,8,24,${A})`; sg.fillRect(0, 0, w, h);
+    sg.fillStyle = lin(sg, 0, 0, 0, h, [`rgba(2,3,10,${A * 0.85})`, 'rgba(2,3,10,0)', 'rgba(2,3,10,0)', `rgba(2,3,10,${A * 0.5})`]); sg.fillRect(0, 0, w, h);
+    sg.fillStyle = lin(sg, 0, 0, w, 0, [`rgba(2,3,10,${A * 0.6})`, 'rgba(2,3,10,0)', 'rgba(2,3,10,0)', `rgba(2,3,10,${A * 0.6})`]); sg.fillRect(0, 0, w, h);
+    sg.globalCompositeOperation = 'destination-out';
+    const amb = Math.max(w, h) * 0.5;
+    sg.fillStyle = rad(sg, w / 2, h * 0.64, 0, amb, ['rgba(0,0,0,.45)', 'rgba(0,0,0,.2)', 'rgba(0,0,0,0)']); sg.fillRect(w / 2 - amb, h * 0.64 - amb, amb * 2, amb * 2);
+    for (const l of lights) {
+      const R = clamp(l.r * 2.6, 24, 120) * boost;
+      sg.fillStyle = rad(sg, l.x, l.y, 0, R, ['rgba(0,0,0,.9)', 'rgba(0,0,0,.42)', 'rgba(0,0,0,0)']); sg.fillRect(l.x - R, l.y - R, R * 2, R * 2);
+    }
+    sg.restore();
+    if (!lights.length) return { shade:sc, light:null };
+    const [lc, lg] = mk();
+    lg.save(); lg.beginPath(); lg.rect(0, 0, w, h); lg.clip(); lg.globalCompositeOperation = 'lighter';
+    const la = 0.1 + L * 0.035;
+    for (const l of lights) {
+      const R = clamp(l.r * 3, 26, 130) * boost;
+      lg.fillStyle = rad(lg, l.x, l.y, 0, R, [hexA(l.color, la), hexA(l.color, la * 0.35), hexA(l.color, 0)]); lg.fillRect(l.x - R, l.y - R, R * 2, R * 2);
+      // warm bounce on the floor under the source
+      const fy = h - 12, fr = R * 0.7;
+      if (l.y < fy) { lg.fillStyle = rad(lg, l.x, fy, 0, fr, [hexA(l.color, la * 0.6), hexA(l.color, 0)]); lg.fillRect(l.x - fr, fy - fr, fr * 2, fr * 2); }
+    }
+    lg.restore();
+    return { shade:sc, light:lc };
+  }
+
+  /*
+   * Static interior of a room at a level: back (behind the characters), front (in front of them), and the light pass
+   * (shade = darkness with soft holes at the light sources, drawn over the characters; light = warm additive glow).
+   */
+  // o (v2.1, optional) = { br: active L3 branch 'a' | 'b', m: mastery rank 0..5 }: trim colour and the mastery banner.
+  function bakeRoom(id, lv, scale, locked, o) {
     const r = ROOMS[id], d = DEF[id];
     const aw = r.ax1 - r.ax0, ah = r.ay1 - r.ay0;
     const mk = () => {
@@ -2245,10 +2671,54 @@ const BASEART = (() => {
     const L = locked ? 0 : clamp(lv | 0, 0, 3);
     const [bc, bg] = mk();
     d.bake(bg, L, r.w, r.h, rng(hash(id) + L * 977));
+    if (!locked) grandeur(bg, id, L, r.w, r.h, o);
     if (locked) { bg.save(); bg.beginPath(); bg.rect(0, 0, r.w, r.h); bg.clip(); boarded(bg, r.w, r.h, rng(hash(id) + 5)); bg.restore(); }
     let fc = null;
     if (d.front && !locked) { const [c, g] = mk(); d.front(g, L, r.w, r.h, rng(hash(id) + L * 131)); fc = c; }
-    return { back:bc, front:fc, x:r.ax0, y:r.ay0, w:aw, h:ah };
+    const lm = locked ? { shade:null, light:null } : bakeLightMaps(id, L, mk);
+    return { back:bc, front:fc, shade:lm.shade, light:lm.light, x:r.ax0, y:r.ay0, w:aw, h:ah };
+  }
+
+  /* ---------- Living portraits on the staircase walls (same layout as drawCastle's rng(321) sequence) ---------- */
+  const PORTRAITS = (() => {
+    const R = rng(321), a = [];
+    for (let i = 0; i < 26; i++) {
+      const x = 972 + R() * 160, y = 490 + R() * 700, w = 12 + R() * 12, h = 16 + R() * 12;
+      R(); // frame colour
+      const bg = ['#2a3a2a', '#3a2a2a', '#2a2a3a', '#3a3424'][Math.floor(R() * 4)];
+      const cx = x + w / 2 + (R() - 0.5) * w * 0.3;
+      const robe = ['#5a2a3a', '#2a3a5a', '#4a4a2a', '#1a1a1a'][Math.floor(R() * 4)];
+      const hair = HAIRS[Math.floor(R() * HAIRS.length)];
+      a.push({ x, y, w, h, bg, cx, robe, hair });
+    }
+    return a;
+  })();
+  function sitter(g, p, cx, t, i, s) {
+    const w = p.w * s, h = p.h, y = p.y, hy = y + h * (1 - 0.62 * s) + Math.sin(t * 1.3 + i) * 0.35, hr = Math.min(p.w, p.h) * 0.17 * s;
+    poly(g, [cx - w * 0.3, y + h, cx - w * 0.22, hy + h * 0.16 * s, cx + w * 0.22, hy + h * 0.16 * s, cx + w * 0.3, y + h], p.robe);
+    circ(g, cx, hy, hr, '#d8b898');
+    g.fillStyle = p.hair; g.beginPath(); g.arc(cx, hy - 1, hr * 1.12, Math.PI, TAU); g.fill();
+  }
+  // Portrait sitters sway, and every third one walks out of its frame to visit the next portrait, then comes back.
+  function drawPortraits(g, v, t) {
+    const cyc = i => { const T = 15 + (i % 5) * 3; return ((t + i * 3.7) % T) / T; };
+    for (let i = 0; i < PORTRAITS.length; i++) {
+      const p = PORTRAITS[i];
+      if (p.x + p.w < v.x0 || p.x > v.x1 || p.y + p.h < v.y0 || p.y > v.y1) continue;
+      g.save(); g.beginPath(); g.rect(p.x, p.y, p.w, p.h); g.clip();
+      rect(g, p.x, p.y, p.w, p.h, p.bg);
+      let dx = Math.sin(t * 0.9 + i) * p.w * 0.05, away = false;
+      if (i % 3 === 0) {
+        const u = cyc(i);
+        if (u > 0.55 && u < 0.65) dx += (u - 0.55) / 0.1 * p.w;
+        else if (u >= 0.65 && u < 0.88) away = true;
+        else if (u >= 0.88 && u < 0.98) dx -= (1 - (u - 0.88) / 0.1) * p.w;
+      }
+      if (!away) sitter(g, p, p.cx + dx, t, i, 1);
+      const j = i - 1; // a visitor from the previous frame, standing at the side
+      if (j >= 0 && j % 3 === 0) { const u = cyc(j); if (u >= 0.67 && u < 0.86) sitter(g, PORTRAITS[j], p.x + p.w * 0.78, t, j, 0.8); }
+      g.restore();
+    }
   }
 
   /* =====================================================================================================
@@ -2263,11 +2733,11 @@ const BASEART = (() => {
     { id:'szukseg', fl:2, side:'R', xa:1190, xb:1400 },
     { id:'trofeaterem', fl:3, side:'L', xa:600, xb:930 },
     { id:'parbajklub', fl:0, side:'R', xa:1190, xb:1400 },
-    { id:null, fl:3, side:'R', xa:1206, xb:1290 },    // foot of the Astronomy Tower stair
+    { id:'lumpsluck', fl:3, side:'R', xa:1190, xb:1400 },
   ];
   const LEDGE = { L:979, R:1141 };
   const TORCHES = [[1000, 560], [1120, 760], [1000, 940], [1120, 1130], [1340, 1262], [1560, 1262], [1780, 1262], [2000, 1262], [2220, 1262], [2440, 1262]];
-  const LAMPS = [1454, 1876, 2096, 2300, 2504, 2706];
+  const LAMPS = [1454, 1876, 2096, 2300, 2504, 2706, 2916];
   const rand = (a, b) => a + Math.random() * (b - a);
 
   let cloudSpr = null;
@@ -2390,7 +2860,8 @@ const BASEART = (() => {
         if (f.state === 'swing') { const e = fEnd(f, true); for (let k = 0; k < 2; k++) puff(g, e[0] + rand(-6, 6), e[1] + rand(-4, 4), 6, 'rgba(160,150,140,.6)', 0.3); }
       }
     }
-    function availPlaces() { return PLACES.filter(p => !p.id || level(p.id) >= 1); }
+    // the Great Hall is the fallback when nothing is built yet (v2.1: the Astronomy stair foot became Slughorn's study)
+    function availPlaces() { const a = PLACES.filter(p => !p.id || level(p.id) >= 1); return a.length ? a : [PLACES[1]]; }
     function mkTraveller(i) {
       const ps = availPlaces(), p = ps[Math.floor(Math.random() * ps.length)];
       return { look:studentLook(500 + i * 17), x:rand(p.xa, p.xb), y:FLOORS[p.fl] - 5, face:1, pose:'stand', ph:0, t0:i, place:p, fl:p.fl, side:p.side, st:'room', tgt:null, timer:rand(1, 4), wanders:Math.floor(rand(1, 4)), dest:null, wait:0, climb:null, prop:Math.random() < 0.4 ? 'book' : null };
@@ -2546,6 +3017,8 @@ const BASEART = (() => {
         if (!inView(v, cx - 40, cy - 120, cx + 40, cy)) continue;
         for (let i = 0; i < 3; i++) { const u = (t * 0.1 + i / 3 + x * 0.001) % 1; puff(g, cx + u * 14, cy - u * 90, 4 + u * 14, '#5a5a70', (1 - u) * 0.3); }
       }
+      // living portraits on the staircase walls (only when they are big enough to see)
+      if (S > 0.9 && inView(v, 962, 470, 1158, 1222)) drawPortraits(g, v, t);
       // students on the path to Hogsmeade, behind Hagrid's hut (smaller: further away)
       for (const w of sim.road) if (inView(v, w.x - 20, GROUND - 40, w.x + 20, GROUND + 4)) drawPerson(g, { x:w.x, y:GROUND - 3, face:w.dir, pose:w.pause > 0 ? 'talk' : 'walk', ph:w.ph, prop:null, t0:w.t0 }, w.look, t, S);
     };
@@ -2597,7 +3070,8 @@ const BASEART = (() => {
         const x = v.x0 + ((i * 197.3 + t * (6 + (i % 5) * 3) + Math.sin(t * 0.8 + i) * 12) % vw + vw) % vw;
         const y = v.y0 + ((i * 89.7 + t * (16 + (i % 7) * 4)) % vh);
         if (y > GROUND || (x > 330 && x < 1450 && y > 240) || (y > 860 && x > 1500 && x < 1740)) continue;
-        if (x > 1880 && y > 660) continue;
+        if (x > 1880 && x < 2930 && y > 660) continue;
+        if (x > 2990 && x < 3140 && y > 930) continue; // inside the paddock barn
         g.fillRect(x, y, fs, fs);
       }
       // particles
@@ -2611,5 +3085,5 @@ const BASEART = (() => {
     return sim;
   }
 
-  return { WORLD, ROOMS, ROOM_IDS, GROUND, drawBackdrop, bakeRoom, createSim, glow, puff, star4, rng, drawPerson, drawElf, drawOwl, studentLook, LOOKS };
+  return { WORLD, ROOMS, ROOM_IDS, GROUND, drawBackdrop, bakeRoom, createSim, glow, puff, star4, flame, crest, rng, drawPerson, drawElf, drawOwl, studentLook, LOOKS };
 })();

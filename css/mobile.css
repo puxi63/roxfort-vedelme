@@ -178,3 +178,26 @@ html.mobile #overlay .scr.housescr h2 { margin:2px 0 2px; }
 html.mobile #overlay .scr.housescr p { margin:2px 0; }
 /* long-press bubble: multi-line titles (the rule chip lists one rule per line) */
 html.mobile #mTip { white-space:pre-line; }
+
+/* v2.0 main menu and level end on a phone: one column, compact */
+html.mobile .mmenu { grid-template-columns:minmax(0, 1fr); max-width:420px; gap:7px; margin-top:10px; }
+html.mobile .mmenu .mm { min-height:52px; padding:7px 12px; }
+html.mobile .mmenu .mm-main { min-height:60px; }
+html.mobile .scr.lvend h1 { font-size:30px; }
+html.mobile .lv-stars { min-height:60px; }
+html.mobile .lv-btns .big { padding:12px 20px; }
+/* v2.0 modern main menu on a phone: one vertical card list */
+html.mobile .scr.title { padding:8px 10px; }
+html.mobile .scr.title .mm-logo h1 { font-size:34px; }
+html.mobile .mm-cont { padding:8px 10px; gap:10px; }
+html.mobile .mcc-tx b { font-size:18px; }
+html.mobile .mcc-st { display:none; }
+html.mobile .mcards { grid-template-columns:minmax(0, 1fr); gap:8px; }
+html.mobile .mcard { flex-direction:row; align-items:center; min-height:64px; padding:10px 12px; }
+html.mobile .mc-badge { top:50%; transform:translateY(-50%); }
+/* v2.0 unit cards: the bestiary entry button and screen on a phone */
+html.mobile .uu-bestbtn { right:8px; bottom:8px; padding:9px 14px; font-size:14px; min-height:44px; }
+html.mobile .best-scr { padding:8px 10px; gap:6px; }
+html.mobile .best-scr h1 { font-size:20px; }
+html.mobile .uu-wavebox { width:auto; max-width:94vw; }
+html.mobile .uu-bestbtn.left { left:8px; }

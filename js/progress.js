@@ -4,14 +4,15 @@
  * Chocolate Frog cards (collection, sets with small permanent bonuses), feats that unlock the new relics,
  * short letters between runs, the notice popups and the album screen.
  *
- * Storage: its own localStorage key (window.PROG_KEY || 'roxfort-vedelem-prog-v1'). Missing or corrupt data
- * falls back to defaults; every field is optional. The only other save it touches is the house points, through
- * META.award (when META exists).
+ * Storage: its own localStorage key (window.PROG_KEY || 'roxfort-v2-prog', v2.0 fresh start). Missing or corrupt
+ * data falls back to defaults; every field is optional. Rewards (v2.0, house points are gone): feats pay stars of the
+ * tree through META.award, duplicate cards pay materials of the base through BASE.addMats (a star without BASE).
  *
  * API (the game calls everything guarded with typeof PROG !== 'undefined'):
  *   PROG.event(name, data)            run_start / battle_win / battle_loss / run_end / asc_unlock; never throws
  *   PROG.hasNotices()                 -> boolean
- *   PROG.showNotices(hostEl, onDone)  queued notices one by one (card drop, feat, letter); onDone after the last
+ *   PROG.showNotices(hostEl, onDone)  queued notices one by one (card drop, feat, letter); more than 3 queued: one
+ *                                     summary dialog (v2.1); onDone after the last / after the summary is dismissed
  *   PROG.showAlbum(hostEl, onClose)   album: Kártyák | Teljesítmények | Levelek
  *   PROG.relicUnlocked(key)           false only for a feat relic whose feat is not done yet
  *   PROG.relicLockText(key)           the unlocking feat ('' if unlocked)
@@ -25,7 +26,7 @@
  * Card art is drawn once per card on a canvas and cached as a data URL; nothing runs per frame.
  */
 const PROG = (() => {
-  const KEY = (typeof window !== 'undefined' && window.PROG_KEY) || 'roxfort-vedelem-prog-v1';
+  const KEY = (typeof window !== 'undefined' && window.PROG_KEY) || 'roxfort-v2-prog';
   const HOUSES = ['gr', 'ho', 'hu', 'ma'];
   const ACT_FLOORS = 6;
 
@@ -86,7 +87,7 @@ const PROG = (() => {
 
   /*
    * Feats. ok(st) reads the stored statistics only (contextual conditions are recorded as flags in event()).
-   * prog(st) -> [current, goal] for a progress bar. Rewards: relic (unlocks it) and/or pts (house points) / letter.
+   * prog(st) -> [current, goal] for a progress bar. Rewards: relic (unlocks it) and/or stars (tree stars) / letter.
    */
   const owned = () => CARDS.filter(c => (state.cards[c.id] || 0) > 0).length;
   const setDone = s => CARDS.every(c => c.set !== s.id || (state.cards[c.id] || 0) > 0);
@@ -95,28 +96,28 @@ const PROG = (() => {
     { id:'act1', name:'Roxmorts felszabadult', icon:'wolf', desc:'Győzd le Fenrir Greybacket, és nyerd meg az I. felvonást.', relic:'tuzvillam', ok:st => !!st.flags.act1 },
     { id:'cards8', name:'Gyűjtőszenvedély', icon:'chocofrog', desc:'Gyűjts 8 különböző csokibéka-kártyát.', relic:'gringotts', ok:() => owned() >= 8, prog:() => [owned(), 8] },
     { id:'bellaClean', name:'Érintetlen pajzs', icon:'bellatrix', desc:'Győzd le Bellatrix Lestrange-et úgy, hogy abban a csatában a kastély pajzsa nem sérül.', relic:'kopeny', ok:st => !!st.flags.bellaClean },
-    { id:'win3', name:'A Sötét Jegy árnyékában', icon:'deatheater', desc:'Nyerj meg egy menetet a 3. nehézségi fokozaton vagy nehezebben.', relic:'fenyolto', ok:st => st.bestWin >= 3 },
-    { id:'houses2', name:'Két ház barátja', icon:'sorting_hat', desc:'Nyerj meg egy-egy menetet két különböző házzal.', relic:'ko', ok:st => housesWon(st) >= 2, prog:st => [housesWon(st), 2] },
+    { id:'win3', name:'A Sötét Jegy árnyékában', icon:'deatheater', desc:'Nyerj meg egy expedíciót a 3. nehézségi fokozaton vagy nehezebben.', relic:'fenyolto', ok:st => st.bestWin >= 3 },
+    { id:'houses2', name:'Két ház barátja', icon:'sorting_hat', desc:'Nyerj meg egy-egy expedíciót két különböző házzal.', relic:'ko', ok:st => housesWon(st) >= 2, prog:st => [housesWon(st), 2] },
     { id:'set1', name:'Teljes sorozat', icon:'card_set', desc:'Gyűjts össze egy teljes kártyasorozatot.', relic:'merengo', ok:() => SETS.some(setDone) },
-    { id:'firstWin', name:'Az első győzelem', icon:'swords', desc:'Nyerd meg az első csatádat.', pts:2, ok:st => st.battlesWon >= 1 },
-    { id:'flawless', name:'Hibátlan védelem', icon:'protego', desc:'Nyerj meg egy elit csatát úgy, hogy egyetlen ellenség sem jut át.', pts:3, ok:st => !!st.flags.flawlessElite },
-    { id:'heroBoss', name:'A védelmező állja a sarat', icon:'shield', desc:'Győzz le egy főellenséget úgy, hogy a hősöd egyszer sem esik el.', pts:4, ok:st => !!st.flags.heroBoss },
-    { id:'runWin', name:'A kastély megmenekült', icon:'castle', desc:'Győzd le Voldemortot, és nyerj meg egy menetet.', pts:5, ok:st => st.runsWon >= 1 },
-    { id:'cards12', name:'Fél album', icon:'books', desc:'Gyűjts 12 különböző csokibéka-kártyát.', pts:4, ok:() => owned() >= 12, prog:() => [owned(), 12] },
-    { id:'runs10', name:'Kitartás', icon:'hourglass', desc:'Fejezz be 10 menetet, győzelemmel vagy vereséggel.', pts:4, ok:st => st.runsEnded >= 10, prog:st => [st.runsEnded, 10] },
-    { id:'dementor', name:'Expecto Patronum!', icon:'stag', desc:'Győzz le összesen 300 dementort.', pts:6, ok:st => (st.kills.dementor || 0) >= 300, prog:st => [st.kills.dementor || 0, 300] },
-    { id:'halalfalo', name:'Halálfaló-vadász', icon:'wand', desc:'Győzz le összesen 1000 halálfalót.', pts:6, ok:st => (st.kills.halalfalo || 0) >= 1000, prog:st => [st.kills.halalfalo || 0, 1000] },
-    { id:'win5', name:'A Sötét Jegy ellenében', icon:'lightning', desc:'Nyerj meg egy menetet az 5. nehézségi fokozaton vagy nehezebben.', pts:8, ok:st => st.bestWin >= 5 },
-    { id:'battles100', name:'Száz csata', icon:'trophy', desc:'Nyerj meg összesen 100 csatát.', pts:8, ok:st => st.battlesWon >= 100, prog:st => [st.battlesWon, 100] },
-    { id:'houses4', name:'A négy ház bajnoka', icon:'crown', desc:'Nyerj meg egy-egy menetet mind a négy házzal.', pts:12, ok:st => housesWon(st) >= 4, prog:st => [housesWon(st), 4] },
-    { id:'album', name:'Teljes album', icon:'frogbox', desc:'Gyűjtsd össze mind a 24 csokibéka-kártyát.', pts:15, ok:() => owned() >= CARDS.length, prog:() => [owned(), CARDS.length] },
+    { id:'firstWin', name:'Az első győzelem', icon:'swords', desc:'Nyerd meg az első csatádat.', stars:1, ok:st => st.battlesWon >= 1 },
+    { id:'flawless', name:'Hibátlan védelem', icon:'protego', desc:'Nyerj meg egy elit csatát úgy, hogy egyetlen ellenség sem jut át.', stars:1, ok:st => !!st.flags.flawlessElite },
+    { id:'heroBoss', name:'A védelmező állja a sarat', icon:'shield', desc:'Győzz le egy főellenséget úgy, hogy a hősöd egyszer sem esik el.', stars:2, ok:st => !!st.flags.heroBoss },
+    { id:'runWin', name:'A kastély megmenekült', icon:'castle', desc:'Győzd le Voldemortot, és nyerj meg egy expedíciót.', stars:2, ok:st => st.runsWon >= 1 },
+    { id:'cards12', name:'Fél album', icon:'books', desc:'Gyűjts 12 különböző csokibéka-kártyát.', stars:2, ok:() => owned() >= 12, prog:() => [owned(), 12] },
+    { id:'runs10', name:'Kitartás', icon:'hourglass', desc:'Fejezz be 10 expedíciót, győzelemmel vagy vereséggel.', stars:2, ok:st => st.runsEnded >= 10, prog:st => [st.runsEnded, 10] },
+    { id:'dementor', name:'Expecto Patronum!', icon:'stag', desc:'Győzz le összesen 300 dementort.', stars:2, ok:st => (st.kills.dementor || 0) >= 300, prog:st => [st.kills.dementor || 0, 300] },
+    { id:'halalfalo', name:'Halálfaló-vadász', icon:'wand', desc:'Győzz le összesen 1000 halálfalót.', stars:2, ok:st => (st.kills.halalfalo || 0) >= 1000, prog:st => [st.kills.halalfalo || 0, 1000] },
+    { id:'win5', name:'A Sötét Jegy ellenében', icon:'lightning', desc:'Nyerj meg egy expedíciót az 5. nehézségi fokozaton vagy nehezebben.', stars:3, ok:st => st.bestWin >= 5 },
+    { id:'battles100', name:'Száz csata', icon:'trophy', desc:'Nyerj meg összesen 100 csatát.', stars:3, ok:st => st.battlesWon >= 100, prog:st => [st.battlesWon, 100] },
+    { id:'houses4', name:'A négy ház bajnoka', icon:'crown', desc:'Nyerj meg egy-egy expedíciót mind a négy házzal.', stars:4, ok:st => housesWon(st) >= 4, prog:st => [housesWon(st), 4] },
+    { id:'album', name:'Teljes album', icon:'frogbox', desc:'Gyűjtsd össze mind a 24 csokibéka-kártyát.', stars:5, ok:() => owned() >= CARDS.length, prog:() => [owned(), CARDS.length] },
   ];
   const featById = Object.fromEntries(FEATS.map(f => [f.id, f]));
   const RELIC_FEAT = Object.fromEntries(FEATS.filter(f => f.relic).map(f => [f.relic, f]));
 
   // Letters: [id, from, seal icon, title, text, signature]. Each arrives once; the album keeps them.
   const LETTERS = [
-    { id:'mcgalagony', when:'Az első menet kezdetén', from:'Minerva McGalagony', seal:'lion', title:'A kastély számít rád',
+    { id:'mcgalagony', when:'Az első expedíció kezdetén', from:'Minerva McGalagony', seal:'lion', title:'A kastély számít rád',
       text:'Kedves Védelmező! A Roxfort kapui előtt sötét felhők gyűlnek, és a tanári kar úgy döntött, rád bízza a kastély védelmét. Válaszd meg bölcsen a szövetségeseidet: egy jól elhelyezett védő többet ér tíz kapkodó varázslatnál. A diákok biztonsága most a te kezedben van.',
       sign:'Minerva McGalagony, igazgatóhelyettes' },
     { id:'aberforth', when:'Az I. felvonás első megnyerése után', from:'Aberforth Dumbledore', seal:'goat', title:'Roxmortsból',
@@ -125,7 +126,7 @@ const PROG = (() => {
     { id:'kingsley', when:'Bellatrix Lestrange első legyőzése után', from:'Kingsley Shacklebolt', seal:'phoenix', title:'A Rend nevében',
       text:'A Főnix Rendje nevében gratulálok: Bellatrix Lestrange ma nem jutott át a kastély parkján. Ő nem felejt és nem bocsát meg, ezért a következő találkozásnál is légy résen. A Minisztériumban még sokan félnek kimondani, mi történik, de a tetteid magukért beszélnek. Számíthatsz ránk.',
       sign:'Kingsley Shacklebolt' },
-    { id:'dumbledore', when:'Az első megnyert menet után', from:'Albus Dumbledore portréja', seal:'castle', title:'Az igazgatói iroda faláról',
+    { id:'dumbledore', when:'Az első megnyert expedíció után', from:'Albus Dumbledore portréja', seal:'castle', title:'Az igazgatói iroda faláról',
       text:'Egy portré sok mindent lát a falról, de ennyi bátorságot ritkán. Voldemort ma vereséget szenvedett, ám ne feledd: nem a győzelem tesz valakit naggyá, hanem az, amit vállalt érte. Pihenj meg, és ha akad egy citromos cukor, edd meg az egészségemre. A kastély hálás neked.',
       sign:'A. D. (portré)' },
     { id:'hagrid', when:'Az első vereség a III. felvonásban', from:'Rubeus Hagrid', seal:'dog', title:'Ne lógasd az orrod!',
@@ -185,6 +186,12 @@ const PROG = (() => {
   function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* storage full or unavailable */ } }
   const hasMeta = () => typeof META !== 'undefined' && META && typeof META.award === 'function';
   function award(n) { if (n > 0 && hasMeta()) { try { META.award(n); } catch (e) { /* ignore */ } } }
+  // A duplicate card: DUP_MATS of the base (unikornisszőr); without the base one star instead
+  const DUP_MATS = 2;
+  function dupReward() {
+    try { if (typeof BASE !== 'undefined' && BASE && BASE.addMats) { BASE.addMats({ unikornis:DUP_MATS }); return; } } catch (e) { /* fall through */ }
+    award(1);
+  }
 
   /* ================= helpers ================= */
   const HOUSE_ALIAS = { griffendel:'gr', 'griffendél':'gr', hollohat:'ho', 'hollóhát':'ho', hugrabug:'hu', mardekar:'ma', 'mardekár':'ma' };
@@ -205,6 +212,7 @@ const PROG = (() => {
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, ch => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[ch]));
   const hasIcon = () => typeof ICON !== 'undefined';
   const IH = (n, s, cls) => (hasIcon() ? ICON.html(n, s, cls) : '');
+  const isPhone = () => typeof document !== 'undefined' && document.documentElement.classList.contains('mobile');
   const queued = (kind, id) => state.queue.some(n => n.kind === kind && n.id === id);
 
   function sendLetter(id) {
@@ -221,7 +229,7 @@ const PROG = (() => {
       if (!ok) continue;
       state.feats[f.id] = Date.now();
       state.queue.push({ kind:'feat', id:f.id });
-      if (f.pts) award(f.pts);
+      if (f.stars) award(f.stars);
     }
     if (owned() * 2 >= CARDS.length) sendLetter('ron');
     if (owned() >= CARDS.length) sendLetter('luna');
@@ -262,6 +270,18 @@ const PROG = (() => {
     for (let i = 0; i < pool.length; i++) { t -= w[i]; if (t < 0) return pool[i]; }
     return pool[pool.length - 1];
   }
+  // v2.0: a guaranteed card (the first Legendás win of a campaign level pays a rare-or-better one)
+  function giveCard(minR) {
+    const card = pickCard(rollRarity(0, minR === 'r' || minR === 'rare' ? 'r' : null));
+    const before = state.cards[card.id] || 0;
+    const setsBefore = SETS.filter(setDone).map(s => s.id);
+    state.cards[card.id] = before + 1;
+    state.st.cardDrops++;
+    const n = { kind:'card', id:card.id, dup:before > 0, count:before + 1 };
+    if (before > 0) dupReward();
+    else { state.newCards[card.id] = 1; const s = setById[card.set]; if (s && setDone(s) && !setsBefore.includes(s.id)) n.set = s.id; }
+    state.queue.push(n);
+  }
   function dropCard(d, type, act) {
     const asc = num(d.asc, 0);
     let chance = type === 'boss' ? 1 : type === 'elit' ? 0.45 : 0.20;
@@ -275,7 +295,7 @@ const PROG = (() => {
     state.cards[card.id] = before + 1;
     state.st.cardDrops++;
     const n = { kind:'card', id:card.id, dup:before > 0, count:before + 1 };
-    if (before > 0) award(2);
+    if (before > 0) dupReward();
     else { state.newCards[card.id] = 1; const s = setById[card.set]; if (s && setDone(s) && !setsBefore.includes(s.id)) n.set = s.id; }
     state.queue.push(n);
   }
@@ -312,6 +332,8 @@ const PROG = (() => {
         if (h) st.houseWins[h] = (st.houseWins[h] || 0) + 1;
         sendLetter('dumbledore');
       } else if (actOf(d) >= 3) sendLetter('hagrid');
+    } else if (name === 'grant_card') {
+      giveCard(d.rarity);
     } else if (name === 'asc_unlock') {
       const lv = num(d.level, 0);
       st.ascMax = Math.max(st.ascMax, lv);
@@ -351,73 +373,144 @@ const PROG = (() => {
     let s = px;
     do { g.font = `bold ${s}px Georgia, serif`; s -= 0.5; } while (g.measureText(str).width > maxW && s > 6);
   }
+  // v2.1: a painted portrait instead of a silhouette: skin tone, face, hair / beard / hat by the card's look, a robe
+  // in the set colour with a collar and clasp, a frame with corner ornaments. Drawn once per card (cached data URL).
+  const SKIN = ['#f2cfa8', '#e6b78e', '#cf9a72', '#a87452'];
+  const HAIR_YOUNG = ['#2a1a12', '#4a2e1a', '#7a4a22', '#b8864a', '#8a2e18', '#1c1416'];
+  const HAIR_OLD = ['#e4e0d8', '#c8c2b8', '#a8a29a', '#8a8070'];
+  function mix(a, b, t) {
+    const pa = parseInt(a.slice(1), 16), pb = parseInt(b.slice(1), 16);
+    const ch = s => Math.round(((pa >> s) & 255) * (1 - t) + ((pb >> s) & 255) * t);
+    return '#' + ((1 << 24) | (ch(16) << 16) | (ch(8) << 8) | ch(0)).toString(16).slice(1);
+  }
   function drawCard(card) {
     const [cv, g] = newCanvas();
     const R = RARITY[card.r], set = setById[card.set] || SETS[0], rnd = rng(hash(card.id));
+    const look = card.look || '';
+    const old = look.includes('b') || look.includes('h');
+    const skin = SKIN[Math.floor(rnd() * SKIN.length)];
+    const hair = old ? HAIR_OLD[Math.floor(rnd() * HAIR_OLD.length)] : HAIR_YOUNG[Math.floor(rnd() * HAIR_YOUNG.length)];
+    const robe = mix(set.col, '#140c1c', 0.55), robeHi = mix(set.col, '#ffffff', 0.15);
     frame(g, R.col, R.col2);
-    // inner picture: night sky tinted by the set colour
+    // inner picture: a painted night backdrop tinted by the set colour
     rr(g, 7, 7, CW - 14, CH - 14, 6);
     g.save(); g.clip();
-    const bg = g.createRadialGradient(60, 62, 6, 60, 70, 100);
-    bg.addColorStop(0, set.col); bg.addColorStop(0.55, '#241838'); bg.addColorStop(1, '#0c0816');
+    const bg = g.createRadialGradient(60, 58, 4, 60, 72, 104);
+    bg.addColorStop(0, mix(set.col, '#fff2d0', 0.35)); bg.addColorStop(0.45, mix(set.col, '#241838', 0.55)); bg.addColorStop(1, '#0c0816');
     g.fillStyle = bg; g.fillRect(0, 0, CW, CH);
-    for (let i = 0; i < 26; i++) { g.globalAlpha = 0.3 + rnd() * 0.6; g.fillStyle = '#fff6d8'; g.fillRect(9 + rnd() * 102, 9 + rnd() * 90, 0.9, 0.9); }
+    for (let i = 0; i < 22; i++) { g.globalAlpha = 0.25 + rnd() * 0.55; g.fillStyle = '#fff6d8'; g.fillRect(9 + rnd() * 102, 9 + rnd() * 70, 0.9, 0.9); }
+    g.globalAlpha = 0.18; g.strokeStyle = '#fff2d0'; g.lineWidth = 6; // soft brush strokes
+    for (let i = 0; i < 5; i++) { const y = 20 + rnd() * 60; g.beginPath(); g.moveTo(4, y); g.quadraticCurveTo(60, y - 14 + rnd() * 28, 116, y + rnd() * 10); g.stroke(); }
     g.globalAlpha = 1;
     // halo behind the head
-    const hg = g.createRadialGradient(60, 62, 4, 60, 62, 36);
+    const hg = g.createRadialGradient(60, 62, 4, 60, 62, 40);
     hg.addColorStop(0, 'rgba(255,240,200,.55)'); hg.addColorStop(1, 'rgba(255,240,200,0)');
-    g.fillStyle = hg; g.fillRect(20, 20, 80, 84);
-    g.strokeStyle = 'rgba(255,230,170,.35)'; g.lineWidth = 0.8; g.beginPath(); g.arc(60, 62, 30, 0, Math.PI * 2); g.stroke();
-    // bust silhouette with a rim light
-    const look = card.look || '';
-    const body = new Path2D('M12 160Q14 118 38 106Q48 101 60 101Q72 101 82 106Q106 118 108 160Z');
-    const sil = g.createLinearGradient(0, 40, 0, 160);
-    sil.addColorStop(0, '#2c2440'); sil.addColorStop(1, '#120c1c');
-    g.fillStyle = sil; g.strokeStyle = 'rgba(255,226,160,.75)'; g.lineWidth = 1.3;
+    g.fillStyle = hg; g.fillRect(16, 18, 88, 90);
+    // long hair behind the shoulders
     if (look.includes('w')) {
-      const hair = new Path2D('M42 62Q40 40 60 38Q80 40 78 62Q82 86 86 104Q72 96 60 96Q48 96 34 104Q38 86 42 62Z');
-      const hg2 = g.createLinearGradient(0, 38, 0, 104);
-      hg2.addColorStop(0, '#5a3a3a'); hg2.addColorStop(1, '#2a1a24');
-      g.fillStyle = hg2; g.fill(hair); g.stroke(hair); g.fillStyle = sil;
+      const hb = g.createLinearGradient(0, 44, 0, 112);
+      hb.addColorStop(0, hair); hb.addColorStop(1, mix(hair.startsWith('#') ? hair : '#3a2a1a', '#000000', 0.45));
+      g.fillStyle = hb;
+      g.beginPath(); g.moveTo(43, 60); g.quadraticCurveTo(40, 40, 60, 39); g.quadraticCurveTo(80, 40, 77, 60);
+      g.quadraticCurveTo(82, 88, 90, 110); g.lineTo(30, 110); g.quadraticCurveTo(38, 88, 43, 60); g.fill();
     }
-    g.fill(body); g.stroke(body);
-    const head = new Path2D(); head.ellipse(60, 70, 15, 18, 0, 0, Math.PI * 2);
-    const fg2 = g.createRadialGradient(56, 64, 2, 60, 70, 20);
-    fg2.addColorStop(0, '#6a5050'); fg2.addColorStop(1, '#2a1e2a');
-    g.fillStyle = fg2; g.fill(head); g.stroke(head); g.fillStyle = sil;
+    // robe: shoulders, folds, collar, clasp
+    const rg = g.createLinearGradient(14, 0, 106, 0);
+    rg.addColorStop(0, mix(robe, '#000000', 0.35)); rg.addColorStop(0.42, robeHi); rg.addColorStop(1, mix(robe, '#000000', 0.5));
+    g.fillStyle = rg;
+    g.beginPath(); g.moveTo(10, 162); g.quadraticCurveTo(12, 116, 38, 104); g.quadraticCurveTo(60, 96, 82, 104); g.quadraticCurveTo(108, 116, 110, 162); g.closePath(); g.fill();
+    g.strokeStyle = 'rgba(0,0,0,.35)'; g.lineWidth = 1.2;
+    for (const [x0, x1] of [[34, 30], [46, 44], [74, 76], [86, 90]]) { g.beginPath(); g.moveTo(x0, 112); g.quadraticCurveTo((x0 + x1) / 2 + 2, 136, x1, 160); g.stroke(); }
+    g.fillStyle = mix(robe, '#000000', 0.55); // inner collar (V)
+    g.beginPath(); g.moveTo(48, 101); g.lineTo(60, 124); g.lineTo(72, 101); g.closePath(); g.fill();
+    g.fillStyle = '#e8dcc0'; g.beginPath(); g.moveTo(51, 101); g.lineTo(60, 116); g.lineTo(69, 101); g.closePath(); g.fill(); // shirt
+    g.strokeStyle = R.col; g.lineWidth = 1.6; // collar trim
+    g.beginPath(); g.moveTo(40, 104); g.quadraticCurveTo(50, 104, 60, 126); g.quadraticCurveTo(70, 104, 80, 104); g.stroke();
+    // neck and head
+    g.fillStyle = mix(skin, '#000000', 0.18); g.fillRect(54, 80, 12, 22);
+    const fg = g.createRadialGradient(55, 60, 2, 60, 66, 19);
+    fg.addColorStop(0, mix(skin, '#ffffff', 0.25)); fg.addColorStop(0.7, skin); fg.addColorStop(1, mix(skin, '#000000', 0.3));
+    g.fillStyle = fg; g.beginPath(); g.ellipse(60, 66, 14, 17, 0, 0, Math.PI * 2); g.fill();
+    g.fillStyle = mix(skin, '#000000', 0.12); g.beginPath(); g.ellipse(46.5, 68, 2.4, 4, 0, 0, Math.PI * 2); g.fill(); g.beginPath(); g.ellipse(73.5, 68, 2.4, 4, 0, 0, Math.PI * 2); g.fill(); // ears
+    // hair on top (short cut, or the front of long hair)
+    if (!look.includes('h')) {
+      g.fillStyle = hair;
+      g.beginPath(); g.moveTo(45, 66); g.quadraticCurveTo(43, 46, 60, 46); g.quadraticCurveTo(77, 46, 75, 66);
+      g.quadraticCurveTo(72, 55, 62, 54); g.quadraticCurveTo(52, 53, 48, 58); g.quadraticCurveTo(46, 62, 45, 66); g.fill();
+      g.strokeStyle = 'rgba(255,255,255,.25)'; g.lineWidth = 0.8; g.beginPath(); g.moveTo(52, 50); g.quadraticCurveTo(60, 47, 68, 50); g.stroke();
+    }
+    // face: brows, eyes, nose, mouth, cheeks
+    const browC = old ? mix(hair.startsWith('#') ? hair : '#a8a29a', '#000000', 0.25) : mix(hair, '#000000', 0.2);
+    g.strokeStyle = browC; g.lineWidth = 1.3; g.lineCap = 'round';
+    g.beginPath(); g.moveTo(51, 61); g.quadraticCurveTo(54.5, 59, 57.5, 61); g.moveTo(62.5, 61); g.quadraticCurveTo(65.5, 59, 69, 61); g.stroke();
+    g.fillStyle = '#fbf6ee'; g.beginPath(); g.ellipse(54.5, 65, 2.6, 1.6, 0, 0, Math.PI * 2); g.fill(); g.beginPath(); g.ellipse(65.5, 65, 2.6, 1.6, 0, 0, Math.PI * 2); g.fill();
+    g.fillStyle = rnd() < 0.5 ? '#3a5a8a' : '#4a3020';
+    g.beginPath(); g.arc(54.8, 65.1, 1.25, 0, Math.PI * 2); g.fill(); g.beginPath(); g.arc(65.8, 65.1, 1.25, 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#120a08'; g.beginPath(); g.arc(54.8, 65.1, 0.6, 0, Math.PI * 2); g.fill(); g.beginPath(); g.arc(65.8, 65.1, 0.6, 0, Math.PI * 2); g.fill();
+    g.strokeStyle = mix(skin, '#000000', 0.35); g.lineWidth = 0.9;
+    g.beginPath(); g.moveTo(60.5, 66); g.quadraticCurveTo(62.5, 71, 59.5, 72.5); g.stroke(); // nose
+    g.fillStyle = 'rgba(210,90,80,.22)'; g.beginPath(); g.arc(51.5, 71, 2.6, 0, Math.PI * 2); g.fill(); g.beginPath(); g.arc(68.5, 71, 2.6, 0, Math.PI * 2); g.fill();
+    if (!look.includes('b')) { g.strokeStyle = '#8a3a30'; g.lineWidth = 1.1; g.beginPath(); g.moveTo(56, 76); g.quadraticCurveTo(60, 78.5, 64, 76); g.stroke(); }
+    // beard and moustache
     if (look.includes('b')) {
-      const beard = new Path2D('M44 66Q42 100 60 118Q78 100 76 66Q73 84 60 87Q47 84 44 66Z');
-      const bg2 = g.createLinearGradient(0, 76, 0, 112);
-      bg2.addColorStop(0, '#9a94a8'); bg2.addColorStop(1, '#4a4458');
-      g.fillStyle = bg2; g.fill(beard); g.stroke(beard); g.fillStyle = sil;
+      const bg2 = g.createLinearGradient(0, 70, 0, 118);
+      bg2.addColorStop(0, hair); bg2.addColorStop(1, mix(hair.startsWith('#') ? hair : '#a8a29a', '#000000', 0.3));
+      g.fillStyle = bg2;
+      g.beginPath(); g.moveTo(46, 68); g.quadraticCurveTo(44, 98, 60, 116); g.quadraticCurveTo(76, 98, 74, 68);
+      g.quadraticCurveTo(70, 80, 64, 77); g.quadraticCurveTo(60, 79, 56, 77); g.quadraticCurveTo(50, 80, 46, 68); g.fill();
+      g.strokeStyle = 'rgba(0,0,0,.18)'; g.lineWidth = 0.7;
+      for (let i = 0; i < 5; i++) { const x = 52 + i * 4; g.beginPath(); g.moveTo(x, 84); g.quadraticCurveTo(x + 1, 98, 60 + (x - 60) * 0.4, 110); g.stroke(); }
     }
+    // pointed wizard hat
     if (look.includes('h')) {
-      const hat = new Path2D('M34 58Q60 52 86 58Q88 62 82 62Q60 58 38 62Q32 62 34 58Z M44 58Q52 46 56 28Q58 18 70 14Q64 22 66 32Q68 46 76 58Z');
-      g.fill(hat); g.stroke(hat);
+      const hc = mix(set.col, '#1a1030', 0.45);
+      const hatG = g.createLinearGradient(40, 0, 84, 0);
+      hatG.addColorStop(0, mix(hc, '#000000', 0.3)); hatG.addColorStop(0.45, mix(hc, '#ffffff', 0.12)); hatG.addColorStop(1, mix(hc, '#000000', 0.45));
+      g.fillStyle = hatG;
+      g.beginPath(); g.moveTo(42, 56); g.quadraticCurveTo(52, 40, 56, 22); g.quadraticCurveTo(60, 10, 74, 8); g.quadraticCurveTo(66, 18, 68, 30); g.quadraticCurveTo(70, 44, 78, 56); g.closePath(); g.fill();
+      g.fillStyle = mix(hc, '#000000', 0.25);
+      g.beginPath(); g.ellipse(60, 57, 25, 4.5, 0, 0, Math.PI * 2); g.fill();
+      g.fillStyle = R.col; g.fillRect(43.5, 50, 33, 3); // hat band
+      g.fillStyle = '#fff2c0'; g.beginPath(); g.arc(66, 30, 1.2, 0, Math.PI * 2); g.arc(58, 42, 0.9, 0, Math.PI * 2); g.fill();
+      if (look.includes('w') || look.includes('b')) { // hair below the brim
+        g.fillStyle = hair; g.beginPath(); g.moveTo(45, 58); g.quadraticCurveTo(43, 70, 46, 76); g.lineTo(48, 60); g.moveTo(75, 58); g.quadraticCurveTo(77, 70, 74, 76); g.lineTo(72, 60); g.fill();
+      }
     }
+    // soft vignette over the portrait
+    const vg = g.createRadialGradient(60, 80, 40, 60, 84, 96);
+    vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,.5)');
+    g.fillStyle = vg; g.fillRect(0, 0, CW, CH);
     g.restore();
-    // symbol medallion on the chest
-    const mx = 60, my = 124;
-    g.beginPath(); g.arc(mx, my, 13, 0, Math.PI * 2);
-    const mg = g.createRadialGradient(mx - 3, my - 4, 1, mx, my, 14);
+    // symbol medallion (brooch) on the chest
+    const mx = 60, my = 128;
+    g.beginPath(); g.arc(mx, my, 11.5, 0, Math.PI * 2);
+    const mg = g.createRadialGradient(mx - 3, my - 4, 1, mx, my, 12);
     mg.addColorStop(0, '#3a2e52'); mg.addColorStop(1, '#120c1c');
     g.fillStyle = mg; g.fill(); g.lineWidth = 2; g.strokeStyle = R.col; g.stroke();
-    if (hasIcon()) ICON.draw(g, card.icon, mx, my, 21);
+    if (hasIcon()) ICON.draw(g, card.icon, mx, my, 18);
+    // inner border and corner ornaments
+    g.strokeStyle = R.col2; g.lineWidth = 1; rr(g, 7, 7, CW - 14, CH - 14, 6); g.stroke();
+    g.fillStyle = R.col;
+    for (const [x, y] of [[9, 9], [CW - 9, 9], [9, CH - 9], [CW - 9, CH - 9]]) { g.beginPath(); g.moveTo(x, y - 3.5); g.lineTo(x + 3.5, y); g.lineTo(x, y + 3.5); g.lineTo(x - 3.5, y); g.closePath(); g.fill(); }
     // set icon (top left) and rarity gems (top right)
-    if (hasIcon()) ICON.draw(g, set.icon, 17, 17, 14);
+    if (hasIcon()) {
+      g.beginPath(); g.arc(18, 18, 8.5, 0, Math.PI * 2); g.fillStyle = 'rgba(12,8,20,.75)'; g.fill(); g.strokeStyle = set.col; g.lineWidth = 1; g.stroke();
+      ICON.draw(g, set.icon, 18, 18, 13);
+    }
     for (let i = 0; i < R.gems; i++) {
       const gx = CW - 15 - i * 8, gy = 15;
       g.beginPath(); g.moveTo(gx, gy - 4); g.lineTo(gx + 3.2, gy); g.lineTo(gx, gy + 4); g.lineTo(gx - 3.2, gy); g.closePath();
       g.fillStyle = R.col; g.fill(); g.lineWidth = 0.8; g.strokeStyle = '#1a1326'; g.stroke();
+      g.fillStyle = 'rgba(255,255,255,.7)'; g.fillRect(gx - 1, gy - 2, 1, 1.4);
     }
     // name plate
-    rr(g, 10, 141, CW - 20, 19, 4);
-    const pg = g.createLinearGradient(0, 141, 0, 160);
+    rr(g, 10, 143, CW - 20, 18, 4);
+    const pg = g.createLinearGradient(0, 143, 0, 161);
     pg.addColorStop(0, '#fbf0d0'); pg.addColorStop(1, '#d8c08a');
     g.fillStyle = pg; g.fill(); g.lineWidth = 1; g.strokeStyle = R.col2; g.stroke();
     g.fillStyle = '#2a1a0a'; g.textAlign = 'center'; g.textBaseline = 'middle';
     fitText(g, card.name, CW - 28, 10);
-    g.fillText(card.name, 60, 151);
+    g.fillText(card.name, 60, 152.5);
     return cv.toDataURL();
   }
   function drawBack() {
@@ -473,11 +566,14 @@ const PROG = (() => {
     L.appendChild(panel);
     document.body.appendChild(L);
     const fit = () => {
-      const z = hostZoom(hostEl || document.getElementById('app'));
+      // v2.1: never below zoom 1 on PC either: a wide, low window zooms the game below 1 (e.g. 0.58 at 927 x 391), which
+      // would shrink the text under 12 px; such a short layer gets the compact layout (.prog-short) instead
+      const z = Math.max(1, hostZoom(hostEl || document.getElementById('app')));
       panel.style.zoom = Math.abs(z - 1) > 0.001 ? z.toFixed(3) : '';
       const de = document.documentElement, vw = Math.min(innerWidth, de.clientWidth || innerWidth), vh = Math.min(innerHeight, de.clientHeight || innerHeight);
       panel.style.setProperty('--vh', Math.floor(vh / z) + 'px');
       panel.style.setProperty('--vw', Math.floor(vw / z) + 'px');
+      L.classList.toggle('prog-short', vh / z < 520);
     };
     fit();
     layer = L;
@@ -504,7 +600,7 @@ const PROG = (() => {
   function featRewardHtml(f) {
     const out = [];
     if (f.relic && RELIC_INFO[f.relic]) out.push(`${IH(RELIC_INFO[f.relic].icon, 26)} Új ereklye a jutalmak között: <b>${esc(RELIC_INFO[f.relic].name)}</b>`);
-    if (f.pts) out.push(`${IH('star', 20)} +${f.pts} házpont`);
+    if (f.stars) out.push(`${IH('star', 20)} +${f.stars} csillag a Roxfort csillagaihoz`);
     return out.join('<br>');
   }
   function noticeHtml(n) {
@@ -512,7 +608,7 @@ const PROG = (() => {
       const c = cardById[n.id]; if (!c) return null;
       const R = RARITY[c.r], s = setById[c.set];
       const extra = n.dup
-        ? `<div class="prog-dup">${IH('star', 18)} Ez a kártya már megvolt (${n.count}. példány): +2 házpont</div>`
+        ? `<div class="prog-dup">${IH('star', 18)} Ez a kártya már megvolt (${n.count}. példány): +${DUP_MATS} unikornisszőr a bázisnak</div>`
         : (n.set && setById[n.set] ? `<div class="prog-setdone">${setBonusLine(setById[n.set])}</div>` : `<div class="prog-newcard">${IH('newmark', 30)} Új kártya az albumban</div>`);
       return `<div class="prog-notice prog-n-card r-${c.r}">
         <div class="prog-kicker">Csokibéka-kártya</div>
@@ -553,6 +649,88 @@ const PROG = (() => {
     return null;
   }
 
+  /*
+   * v2.1 notice summary: more than SUMMARY_MIN queued notices (e.g. 59 after a long session) are shown in ONE dialog:
+   * "N új kártya, M teljesítmény, K levél", mini cards (new / duplicate marks, completed sets), the feats with their
+   * rewards, the letters listed and openable, and two buttons: "Mindet láttam" and "Album". Either clears the queue
+   * and calls onDone; "Album" then opens the album (the game's showAlbum() when it exists, else PROG's own layer).
+   */
+  const SUMMARY_MIN = 3;
+  function showSummary(hostEl, done) {
+    const q = state.queue.slice();
+    const cardsN = q.filter(n => n.kind === 'card'), feats = [], letters = [];
+    for (const n of q) {
+      if (n.kind === 'feat' && featById[n.id] && !feats.includes(n.id)) feats.push(n.id);
+      if (n.kind === 'letter' && letterById[n.id] && !letters.includes(n.id)) letters.push(n.id);
+    }
+    const groups = new Map(); // card id -> { c, drops, fresh, set }
+    for (const n of cardsN) {
+      const c = cardById[n.id]; if (!c) continue;
+      const gr = groups.get(c.id) || { c, drops:0, fresh:false };
+      gr.drops++; if (!n.dup) gr.fresh = true;
+      groups.set(c.id, gr);
+    }
+    const sets = [...new Set(cardsN.filter(n => n.set && setById[n.set]).map(n => n.set))];
+    const freshN = [...groups.values()].filter(x => x.fresh).length, dupN = cardsN.filter(n => n.dup).length;
+    const parts = [];
+    if (cardsN.length) parts.push(`${cardsN.length} új kártya`);
+    if (feats.length) parts.push(`${feats.length} teljesítmény`);
+    if (letters.length) parts.push(`${letters.length} levél`);
+    const order = [...groups.values()].sort((a, b) => (b.fresh - a.fresh) || ('lrk'.indexOf(a.c.r) - 'lrk'.indexOf(b.c.r)));
+    const mini = order.map(x => `<div class="prog-mini r-${x.c.r}"><span class="prog-mini-p"><img src="${art(x.c.id)}" alt="" draggable="false">${x.fresh ? '<span class="prog-mini-b new">ÚJ</span>' : `<span class="prog-mini-b">dupla${x.drops > 1 ? ' ×' + x.drops : ''}</span>`}</span><span class="prog-mini-n">${esc(x.c.name)}</span></div>`).join('');
+    let featStars = 0;
+    const featRows = feats.map(id => { const f = featById[id]; featStars += f.stars || 0; return `<div class="prog-srow"><span class="prog-sic">${IH(f.icon, 30)}</span><span><b>${esc(f.name)}</b><small>${featRewardHtml(f).replace(/<br>/g, ' · ')}</small></span></div>`; }).join('');
+    const letterRows = letters.map(id => { const l = letterById[id]; return `<button type="button" class="prog-lrow" data-pact="sumletter" data-id="${l.id}"><span class="prog-lseal">${IH('seal', 40)}<i>${IH(l.seal, 20)}</i></span><span><b>${esc(l.title)}</b><small>${esc(l.from)} · koppints az elolvasáshoz</small></span></button>`; }).join('');
+    const body = `
+      ${cardsN.length ? `<section class="prog-ssec"><h4>${IH('chocofrog', 22)} Csokibéka-kártyák <small>${freshN} új${dupN ? ` · ${dupN} dupla: +${dupN * DUP_MATS} unikornisszőr a bázisnak` : ''}</small></h4>
+        ${sets.map(s => `<div class="prog-setdone">${setBonusLine(setById[s])}</div>`).join('')}
+        <div class="prog-minis">${mini}</div></section>` : ''}
+      ${feats.length ? `<section class="prog-ssec"><h4>${IH('trophy', 22)} Teljesítmények${featStars ? ` <small>+${featStars} csillag a Roxfort csillagaihoz</small>` : ''}</h4>${featRows}</section>` : ''}
+      ${letters.length ? `<section class="prog-ssec"><h4>${IH('owl', 22)} Bagolyposta</h4><div class="prog-letters">${letterRows}</div></section>` : ''}`;
+    let panel = null, letterOpen = false;
+    const finish = toAlbum => {
+      state.queue = []; save(); closeLayer(); done();
+      if (!toAlbum) return;
+      setTimeout(() => {
+        try {
+          if (typeof window !== 'undefined' && typeof window.showAlbum === 'function') window.showAlbum();
+          else showAlbum(hostEl, null);
+        } catch (e) { console.error(e); }
+      }, 0);
+    };
+    const render = () => {
+      panel.innerHTML = `<div class="prog-notice prog-n-sum">
+        <div class="prog-kicker">${IH('owl', 22)} Amíg távol voltál</div>
+        <h3>${esc(parts.join(', '))}</h3>
+        <div class="prog-sbody">${body}</div>
+        <div class="prog-sbtns">${btn('album', `${IH('frogbox', 20)} Album`)}${btn('allseen', `${IH('check', 18)} Mindet láttam`, 'big prime')}</div>
+      </div>`;
+      const b = panel.querySelector('[data-pact="allseen"]'); if (b) try { b.focus({ preventScroll:true }); } catch (e) { /* ignore */ }
+    };
+    const openLetter = id => {
+      const l = letterById[id]; if (!l) return;
+      letterOpen = true;
+      panel.innerHTML = `<div class="prog-notice prog-n-letter">${letterHtml(l)}${btn('sumback', `${IH('arrow_left', 16)} Vissza az összesítőhöz`, 'big')}</div>`;
+      const b = panel.querySelector('[data-pact="sumback"]'); if (b) try { b.focus({ preventScroll:true }); } catch (e) { /* ignore */ }
+    };
+    panel = openLayer(hostEl, 'prog-notices prog-sumlayer', e => {
+      if (letterOpen) { if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') { letterOpen = false; render(); } return; }
+      if (e.key === 'Enter' || e.key === ' ') {
+        const a = document.activeElement;
+        if (a && panel.contains(a) && a.dataset.pact) a.click(); else finish(false);
+      } else if (e.key === 'Escape') finish(false);
+    });
+    panel.addEventListener('click', e => {
+      const t = e.target.closest('[data-pact]'); if (!t) return;
+      const a = t.dataset.pact;
+      if (a === 'allseen') finish(false);
+      else if (a === 'album') finish(true);
+      else if (a === 'sumletter') openLetter(t.dataset.id);
+      else if (a === 'sumback') { letterOpen = false; render(); }
+    });
+    render();
+  }
+
   function showNotices(hostEl, onDone) {
     const done = () => { if (typeof onDone === 'function') { try { onDone(); } catch (e) { console.error(e); } } };
     let panel = null;
@@ -561,6 +739,8 @@ const PROG = (() => {
       // drop entries that point at nothing (e.g. data from a newer version)
       state.queue = state.queue.filter(n => noticeHtml(n) !== null);
       if (!state.queue.length) { save(); done(); return; }
+      // v2.1: a long queue is one summary dialog instead of a chain of modals
+      if (state.queue.length > SUMMARY_MIN) { showSummary(hostEl, done); return; }
       let flipTimer = 0;
       const next = () => {
         clearTimeout(flipTimer);
@@ -572,7 +752,11 @@ const PROG = (() => {
         if (!state.queue.length) { closeLayer(); done(); return; }
         const n = state.queue[0];
         panel.innerHTML = noticeHtml(n) + `<div class="prog-count">${state.queue.length > 1 ? 'Még ' + (state.queue.length - 1) + ' értesítés' : ''}</div>`;
-        if (n.kind === 'card') flipTimer = setTimeout(flip, 550);
+        if (n.kind === 'card') {
+          flipTimer = setTimeout(flip, 550);
+          const cc = cardById[n.id];
+          try { if (typeof AUDIO !== 'undefined' && cc) AUDIO.sfx('cardDrop', { r:cc.r }); } catch (e) { /* audio is optional */ }
+        }
         const b = panel.querySelector('[data-pact="next"]'); if (b) try { b.focus({ preventScroll:true }); } catch (e) { /* ignore */ }
       };
       panel = openLayer(hostEl, 'prog-notices', e => {
@@ -593,25 +777,55 @@ const PROG = (() => {
   }
 
   /* ---------- album ---------- */
+  // v2.1: readable captions under every card, a progress bar and an explicit bonus state per set, and the active set
+  // bonuses at the top. ×N = copies owned (every copy after the first paid DUP_MATS unikornisszőr).
   function albumCards() {
-    let h = `<div class="prog-sum">${IH('chocofrog', 22)} ${owned()} / ${CARDS.length} kártya · teljes sorozat: ${SETS.filter(setDone).length} / ${SETS.length}</div>`;
+    const own = owned(), done = SETS.filter(setDone);
+    const act = done.length ? done.map(s => `<span class="prog-actfx">${IH('check', 14)} ${esc(s.fxText)}</span>`).join('') : '<span class="prog-nofx">még nincs — gyűjts össze egy teljes sorozatot</span>';
+    let h = `<div class="prog-top">
+      <div class="prog-tot">${IH('chocofrog', 26)} <b>${own} / ${CARDS.length}</b> kártya
+        <span class="prog-pbar"><i style="width:${Math.round(own / CARDS.length * 100)}%"></i></span></div>
+      <div class="prog-acts"><span class="prog-acts-l">Aktív sorozatbónuszok (${done.length} / ${SETS.length}):</span> ${act}</div>
+      <div class="prog-hint">${isPhone() ? 'Koppints' : 'Kattints'} egy kártyára a nagy nézethez. <b>×3</b> = ennyi példányod van; minden dupla +${DUP_MATS} unikornisszőrt adott a bázisnak.</div>
+    </div>`;
     for (const s of SETS) {
       const cs = CARDS.filter(c => c.set === s.id), have = cs.filter(c => state.cards[c.id] > 0).length, full = have === cs.length;
       h += `<section class="prog-set${full ? ' done' : ''}" style="--sc:${s.col}">
-        <div class="prog-set-head">${IH(s.icon, 24)} <b>${esc(s.name)}</b> <span class="prog-set-n">${have} / ${cs.length}</span>
-          <span class="prog-set-fx">${full ? IH('check', 14) + ' ' : 'Bónusz: '}${esc(s.fxText)}</span></div>
+        <div class="prog-set-head"><span class="prog-set-ic">${IH(s.icon, 26)}</span><span class="prog-set-t"><b>${esc(s.name)}</b>
+          <span class="prog-set-prog"><span class="prog-pbar"><i style="width:${Math.round(have / cs.length * 100)}%"></i></span> <span class="prog-set-n">${have} / ${cs.length}</span></span></span>
+          <span class="prog-set-fx">${full ? `${IH('check', 15)} Aktív bónusz: ${esc(s.fxText)}` : `${IH('lock', 14)} Ha teljes: ${esc(s.fxText)}`}</span></div>
         <div class="prog-grid">`;
       for (const c of cs) {
         const n = state.cards[c.id] || 0;
         if (n > 0) {
-          h += `<button type="button" class="prog-thumb r-${c.r}" data-pact="card" data-id="${c.id}" title="${esc(c.name)}">${cardFace(c)}${n > 1 ? `<span class="prog-cnt">×${n}</span>` : ''}${state.newCards[c.id] ? `<span class="prog-new">${IH('newmark', 30)}</span>` : ''}</button>`;
+          h += `<button type="button" class="prog-thumb r-${c.r}" data-pact="card" data-id="${c.id}" aria-label="${esc(c.name)}"><span class="prog-tpic">${cardFace(c)}${n > 1 ? `<span class="prog-cnt">×${n}</span>` : ''}${state.newCards[c.id] ? '<span class="prog-new">ÚJ</span>' : ''}</span><span class="prog-cap">${esc(c.name)}</span></button>`;
         } else {
-          h += `<div class="prog-thumb locked" title="Még nem találtad meg"><img class="prog-cardimg" src="${art('_back')}" alt="" draggable="false"><span class="prog-q">?</span></div>`;
+          h += `<div class="prog-thumb locked"><span class="prog-tpic"><img class="prog-cardimg" src="${art('_back')}" alt="" draggable="false"><span class="prog-q">?</span></span><span class="prog-cap">${RARITY[c.r].name} · hiányzik</span></div>`;
         }
       }
       h += '</div></section>';
     }
     return h;
+  }
+  // The big card view: the card, its text, copies and set; previous / next among the owned cards.
+  function cardDetail(id) {
+    const c = cardById[id]; if (!c) return '';
+    const R = RARITY[c.r], s = setById[c.set], n = state.cards[c.id] || 0;
+    const ownedIds = CARDS.filter(k => (state.cards[k.id] || 0) > 0).map(k => k.id), i = ownedIds.indexOf(id);
+    const prev = ownedIds[(i - 1 + ownedIds.length) % ownedIds.length], next = ownedIds[(i + 1) % ownedIds.length];
+    const cs = s ? CARDS.filter(k => k.set === s.id) : [], have = cs.filter(k => state.cards[k.id] > 0).length;
+    const dupTxt = n > 1 ? `${n} példány — ${n - 1} dupla, összesen +${(n - 1) * DUP_MATS} unikornisszőr a bázisnak` : '1 példány (még nincs duplád)';
+    return `<div class="prog-detail r-${c.r}" data-pact="noop">
+      <button type="button" class="prog-x" data-pact="subclose" aria-label="Bezár" title="Bezár (Esc)">${IH('close', 18)}</button>
+      <div class="prog-dcard">${cardFace(c, true)}</div>
+      <div class="prog-ncard-info"><h3>${esc(c.name)}</h3>
+        <div class="prog-rar" style="--rc:${R.col}">${R.name} · ${esc(s ? s.name : '')}</div><p>${esc(c.text)}</p>
+        <div class="prog-dup">${IH('chocofrog', 18)} ${dupTxt}</div>
+        ${s ? `<div class="prog-dset${have === cs.length ? ' done' : ''}">${IH(s.icon, 18)} Sorozat: ${have} / ${cs.length} · ${have === cs.length ? 'aktív bónusz' : 'ha teljes'}: ${esc(s.fxText)}</div>` : ''}
+        <div class="prog-dnav">${ownedIds.length > 1 ? `<button type="button" class="prog-btn" data-pact="card" data-id="${prev}" title="Előző (←)">${IH('arrow_left', 16)} Előző</button>` : ''}
+          ${btn('subclose', 'Vissza', 'prime')}
+          ${ownedIds.length > 1 ? `<button type="button" class="prog-btn" data-pact="card" data-id="${next}" title="Következő (→)">Következő ${IH('arrow_right', 16)}</button>` : ''}</div>
+      </div></div>`;
   }
   function albumFeats() {
     const doneN = FEATS.filter(f => state.feats[f.id]).length;
@@ -642,7 +856,7 @@ const PROG = (() => {
     return h + '</div>';
   }
   function showAlbum(hostEl, onClose) {
-    let tab = 'cards', panel = null, sub = null;
+    let tab = 'cards', panel = null, sub = null, subCard = null, bodyScroll = 0;
     const close = () => {
       if (tab === 'cards') state.newCards = {}; // the "ÚJ" marks were seen
       save(); closeLayer();
@@ -657,12 +871,22 @@ const PROG = (() => {
         <div class="prog-abody">${body}</div>
         ${sub ? `<div class="prog-sub" data-pact="subclose">${sub}</div>` : ''}
       </div>`;
+      // keep the list where it was when a card / letter opens or closes on top of it
+      const b = panel.querySelector('.prog-abody'); if (b && bodyScroll) b.scrollTop = bodyScroll;
+      const f = panel.querySelector(sub ? '.prog-sub [data-pact="subclose"].big, .prog-sub [data-pact="subclose"].prime' : null);
+      if (f) try { f.focus({ preventScroll:true }); } catch (e) { /* ignore */ }
     };
-    const openSub = html => { sub = html; render(); };
+    const keepScroll = () => { const b = panel.querySelector('.prog-abody'); if (b) bodyScroll = b.scrollTop; };
+    const openSub = html => { keepScroll(); sub = html; render(); };
+    const closeSub = () => { sub = null; subCard = null; render(); };
     try {
       backfill();
       panel = openLayer(hostEl, 'prog-albumlayer', e => {
-        if (e.key === 'Escape') { if (sub) { sub = null; render(); } else close(); }
+        if (e.key === 'Escape') { if (sub) closeSub(); else close(); }
+        else if (subCard && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
+          const b = panel.querySelector(`.prog-dnav [data-pact="card"]:${e.key === 'ArrowLeft' ? 'first' : 'last'}-child`);
+          if (b) b.click();
+        } else if ((e.key === 'Enter' || e.key === ' ') && document.activeElement && panel.contains(document.activeElement)) document.activeElement.click();
       });
       panel.addEventListener('click', e => {
         const t = e.target.closest('[data-pact]'); if (!t) return;
@@ -670,18 +894,18 @@ const PROG = (() => {
         if (a === 'close') close();
         else if (a === 'tab') {
           if (tab === 'cards') state.newCards = {};
-          tab = t.dataset.id; sub = null; render();
+          tab = t.dataset.id; sub = null; subCard = null; bodyScroll = 0; render();
           const b = panel.querySelector('.prog-abody'); if (b) b.scrollTop = 0;
         } else if (a === 'card') {
-          const c = cardById[t.dataset.id]; if (!c) return;
-          const R = RARITY[c.r], s = setById[c.set], n = state.cards[c.id] || 0;
-          openSub(`<div class="prog-detail r-${c.r}" data-pact="noop">${cardFace(c, true)}<div class="prog-ncard-info"><h3>${esc(c.name)}</h3>
-            <div class="prog-rar" style="--rc:${R.col}">${R.name} · ${esc(s ? s.name : '')}</div><p>${esc(c.text)}</p>
-            <div class="prog-dup">Példányok: ${n}</div>${btn('subclose', 'Vissza', 'big')}</div></div>`);
+          if (!cardById[t.dataset.id]) return;
+          subCard = t.dataset.id;
+          if (state.newCards[subCard]) delete state.newCards[subCard];
+          openSub(cardDetail(subCard));
         } else if (a === 'letter') {
           const l = letterById[t.dataset.id]; if (!l) return;
-          openSub(`<div class="prog-n-letter" data-pact="noop">${letterHtml(l)}${btn('subclose', 'Vissza', 'big')}</div>`);
-        } else if (a === 'subclose') { sub = null; render(); }
+          subCard = null;
+          openSub(`<div class="prog-n-letter" data-pact="noop"><button type="button" class="prog-x" data-pact="subclose" aria-label="Bezár" title="Bezár (Esc)">${IH('close', 18)}</button>${letterHtml(l)}${btn('subclose', 'Vissza', 'big')}</div>`);
+        } else if (a === 'subclose') closeSub();
       });
       render();
     } catch (e) {

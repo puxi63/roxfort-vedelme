@@ -1,8 +1,9 @@
 'use strict';
 /*
- * Persistent skill tree "A Roxfort csillagai" (v0.8): house points earned at the end of every run buy permanent
- * upgrades. 7 branches x 15 nodes + 7 bridges = 112 nodes, single rank each. Stored separately from the run save
- * (localStorage 'roxfort-vedelem-meta-v1'); the old 32-node "A házak fája" is migrated once (all spent points refunded).
+ * Persistent skill tree "A Roxfort csillagai" (v0.8, v2.0 currency): stars (csillagok) earned in the campaign
+ * (level stars), by the Expedition act milestones and by feats buy permanent upgrades. 7 branches x 15 nodes +
+ * 7 bridges = 112 nodes, single rank each, 266 stars in total. Stored separately from the run save
+ * (localStorage 'roxfort-v2-meta'; v2.0 started fresh, the old v1 keys are ignored). state.points = unspent stars.
  *
  * Contract with the combat code (SPEC-v08.md): every node effect is a [key, value] pair on the modifier registry.
  *   META.mod(key)  -> number   sum of the numeric effects of all owned nodes (fractions: 0.05 = +5 %)
@@ -20,25 +21,21 @@ if (typeof ICON === 'undefined' && typeof document !== 'undefined' && document.r
   document.write('<script src="' + document.currentScript.src.replace(/meta\.js(\?[^#]*)?$/, 'icons.js$1') + '"><\/script>');
 }
 const META = (() => {
-  const KEY = 'roxfort-vedelem-meta-v1';
-  const state = { points:0, earned:0, nodes:{}, ascUnlocked:0, ascSel:0 };
+  const KEY = 'roxfort-v2-meta';
+  // points: unspent stars; earned: all stars ever received; actStars: Expedition act clears that paid their star,
+  // as { "<fokozat>": [act1, act2, act3] } (v2.0)
+  const state = { points:0, earned:0, nodes:{}, ascUnlocked:0, ascSel:0, ver:2, actStars:{} };
   try { Object.assign(state, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { /* storage unavailable */ }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* ignore */ } }
 
-  /* ---------- Old 32-node tree (v0.5) cost table: only used by the one-off migration ---------- */
-  const OLD_COSTS = {
-    g1:[2, 3, 4], g2:[3, 4, 5], g4:[3, 4, 6], g3:[8], g6:[5], g5:[6], g8:[5, 7], g7:[14],
-    h1:[2, 3, 4], h2:[6], h3:[3, 4, 5], h5:[4, 6], h6:[4, 6], h8:[4, 6], h9:[4, 6], h4:[14],
-    u1:[2, 3, 4], u2:[3, 4, 5], u4:[3, 5], u3:[6], u6:[4, 6], u5:[4, 6], u8:[4, 6], u7:[14],
-    m1:[2, 3, 4], m3:[3, 5], m2:[4], m4:[3, 4, 5], m6:[5], m5:[8], m8:[8], m7:[14],
-  };
-
   /* ---------- Tree constants ---------- */
-  const KIND_COST = { small:3, notable:7, keystone:12, capstone:18, bridge:8 };
+  // v2.0 star costs (SPEC-v20): a branch costs 9x1 + 4x3 + 5 + 8 = 34, the whole sky 7 x 34 + 7 x 4 = 266 stars
+  const KIND_COST = { small:2, notable:6, keystone:10, capstone:16, bridge:8 }; // stars; full tree 532 of ~540 obtainable
   const KIND_NAME = { small:'Kis csillag', notable:'Fényes csillag', keystone:'Kulcscsillag', capstone:'Csúcscsillag', bridge:'Híd-csillag' };
-  // Points that must already be spent IN THE BRANCH before a ring opens (souls-like 0/2/5/8/13, scaled to the costs).
-  const RING_MIN = { 1:0, 2:6, 3:16, 4:26, 5:42 };
-  const BRIDGE_MIN = 16; // a bridge needs this many points in BOTH neighbouring branches
+  // Stars that must already be spent IN THE BRANCH before a ring opens (v1 0/6/16/26/42 rescaled to the v2.0 costs:
+  // ring 2 after two small stars, ring 3 after a ring-2 notable, and so on).
+  const RING_MIN = { 1:0, 2:2, 3:6, 4:10, 5:16 };
+  const BRIDGE_MIN = 6; // a bridge needs this many stars in BOTH neighbouring branches
   const KEYSTONE_CAP = 2;
 
   // Clockwise from the top of the sky. glow: line / aura colour on the night sky.
@@ -78,14 +75,16 @@ const META = (() => {
   // (ascUnlocked = N means a run was won on level N-1, and at least N runs were won).
   const bestWin = () => Math.max(state.bestWin == null ? -1 : state.bestWin, state.ascUnlocked > 0 ? state.ascUnlocked - 1 : -1);
   const totalWins = () => Math.max(state.winsTotal || 0, state.ascUnlocked || 0);
+  // v2.0: every capstone gate also opens with enough campaign stars (a player who never plays the Expedition)
+  const campStars = () => { try { return typeof CAMPAIGN !== 'undefined' && CAMPAIGN.totalStars ? +CAMPAIGN.totalStars() || 0 : 0; } catch (e) { return 0; } };
   const GATES = {
-    bella:{ text:'Győzd le Bellatrix Lestrange-et (nyerj meg egy menetet)', ok:() => totalWins() >= 1 },
-    win2:{ text:'Nyerj meg egy menetet a 2. fokozaton vagy nehezebben', ok:() => bestWin() >= 2 },
-    wins3:{ text:'Nyerj meg összesen 3 menetet', ok:() => totalWins() >= 3 },
-    win3:{ text:'Nyerj meg egy menetet a 3. fokozaton vagy nehezebben', ok:() => bestWin() >= 3 },
-    win4:{ text:'Nyerj meg egy menetet a 4. fokozaton vagy nehezebben', ok:() => bestWin() >= 4 },
-    win5:{ text:'Nyerj meg egy menetet az 5. fokozaton vagy nehezebben', ok:() => bestWin() >= 5 },
-    wins5:{ text:'Nyerj meg összesen 5 menetet', ok:() => totalWins() >= 5 },
+    bella:{ text:'Nyerj meg egy expedíciót, vagy gyűjts 24 csillagot a Hadjáratban', ok:() => totalWins() >= 1 || campStars() >= 24 },
+    win2:{ text:'Nyerj meg egy expedíciót a 2. fokozaton, vagy gyűjts 60 csillagot a Hadjáratban', ok:() => bestWin() >= 2 || campStars() >= 60 },
+    wins3:{ text:'Nyerj meg összesen 3 expedíciót, vagy gyűjts 90 csillagot a Hadjáratban', ok:() => totalWins() >= 3 || campStars() >= 90 },
+    win3:{ text:'Nyerj meg egy expedíciót a 3. fokozaton, vagy gyűjts 120 csillagot a Hadjáratban', ok:() => bestWin() >= 3 || campStars() >= 120 },
+    win4:{ text:'Nyerj meg egy expedíciót a 4. fokozaton, vagy gyűjts 160 csillagot a Hadjáratban', ok:() => bestWin() >= 4 || campStars() >= 160 },
+    win5:{ text:'Nyerj meg egy expedíciót az 5. fokozaton, vagy gyűjts 200 csillagot a Hadjáratban', ok:() => bestWin() >= 5 || campStars() >= 200 },
+    wins5:{ text:'Nyerj meg összesen 5 expedíciót, vagy gyűjts 240 csillagot a Hadjáratban', ok:() => totalWins() >= 5 || campStars() >= 240 },
   };
   const CAP_GATE = { gr:'bella', ho:'win2', hu:'wins3', ma:'win3', fo:'win4', ds:'win5', ka:'wins5' };
 
@@ -244,19 +243,8 @@ const META = (() => {
   });
   const byId = Object.fromEntries(NODES.map(n => [n.id, n]));
 
-  /* ---------- One-off migration from the old 32-node tree (state.ver < 2) ---------- */
-  if (!(state.ver >= 2)) {
-    let refund = 0;
-    for (const [id, lvl] of Object.entries(state.nodes || {})) {
-      const c = OLD_COSTS[id]; if (c) refund += c.slice(0, Math.max(0, Math.min(c.length, lvl | 0))).reduce((a, x) => a + x, 0);
-    }
-    state.points = (state.points || 0) + refund;
-    state.oldRefund = refund;
-    state.nodes = {};
-    state.ver = 2;
-    save();
-  }
   if (!state.nodes || typeof state.nodes !== 'object') state.nodes = {};
+  if (!state.actStars || typeof state.actStars !== 'object') state.actStars = {};
   if (!state.wins || typeof state.wins !== 'object') state.wins = {};
   if (state.winsTotal == null) state.winsTotal = 0;
   if (state.bestWin == null) state.bestWin = -1;
@@ -286,16 +274,16 @@ const META = (() => {
     if (n.kind === 'bridge') {
       for (const b of n.between) {
         const s = branchSpent(b);
-        if (s < BRIDGE_MIN) reasons.push(`Legalább ${BRIDGE_MIN} pont kell ebben az ágban: ${branchById[b].name} (most ${s})`);
+        if (s < BRIDGE_MIN) reasons.push(`Legalább ${BRIDGE_MIN} csillag kell ebben az ágban: ${branchById[b].name} (most ${s})`);
       }
     } else if (n.min > 0) {
       const s = branchSpent(n.branch);
-      if (s < n.min) reasons.push(`Legalább ${n.min} pont kell ebben az ágban (most ${s})`);
+      if (s < n.min) reasons.push(`Legalább ${n.min} csillag kell ebben az ágban (most ${s})`);
     }
     if (n.kind === 'keystone' && keystones() >= KEYSTONE_CAP) reasons.push(`Egyszerre legfeljebb ${KEYSTONE_CAP} kulcscsillagod lehet`);
     if (!gateOk(n)) reasons.push(`Feltétel: ${GATES[n.gate].text}`);
     if (reasons.length) return { state:'locked', reasons };
-    if (state.points < n.cost) return { state:'poor', reasons:[`Nincs elég házpontod (${state.points}/${n.cost})`] };
+    if (state.points < n.cost) return { state:'poor', reasons:[`Nincs elég csillagod (${state.points}/${n.cost})`] };
     return { state:'buy', reasons:[] };
   }
   const canBuy = id => status(id).state === 'buy';
@@ -303,9 +291,20 @@ const META = (() => {
     if (!canBuy(id)) return false;
     state.points -= byId[id].cost; state.nodes[id] = 1; recompute(); save(); return true;
   }
-  // Respec: every spent point comes back, free of charge.
+  // Respec: every spent star comes back, free of charge.
   function reset() { state.points += spent(); state.nodes = {}; recompute(); save(); }
-  function award(n) { state.points += n; state.earned += n; save(); }
+  function award(n) { n = Math.round(+n || 0); if (n <= 0) return; state.points += n; state.earned += n; save(); }
+  /* v2.0 Expedition milestones: the first clear of each act on each fokozat pays one star (3 acts x 21 levels = 63).
+   * Returns the stars paid now (0 if this act was already cleared on this fokozat). */
+  function actClear(asc, act) {
+    const a = Math.max(0, Math.min(20, asc | 0)), i = Math.max(1, Math.min(3, act | 0)) - 1;
+    const row = Array.isArray(state.actStars[a]) ? state.actStars[a] : [false, false, false];
+    if (row[i]) return 0;
+    row[i] = true; state.actStars[a] = row;
+    award(1);
+    return 1;
+  }
+  const actCleared = (asc, act) => !!(Array.isArray(state.actStars[asc | 0]) && state.actStars[asc | 0][(act | 0) - 1]);
   // Called by index.html after a victory (= Bellatrix defeated) on difficulty `level`; feeds the capstone gates.
   function noteWin(level) {
     const l = Math.max(0, level | 0);
@@ -313,12 +312,6 @@ const META = (() => {
     state.winsTotal = (state.winsTotal || 0) + 1;
     state.bestWin = Math.max(state.bestWin == null ? -1 : state.bestWin, l);
     recompute(); save();
-  }
-  // House points for a finished run: battles won, floors reached and a bonus for victory.
-  function runPoints(run, win) {
-    // +10 for every finished act of a three-act run (acts I and II; the final win adds its own bonus)
-    const base = 2 * (run.battlesWon || 0) + Math.max(0, (run.floor || 1) - 1) + (win ? 15 : 0) + 10 * (run.actsDone || 0);
-    return Math.round(base * (1 + 0.1 * (run.asc || 0)));
   }
 
   /* ---------- Modifier registry ---------- */
@@ -433,6 +426,13 @@ const META = (() => {
     if (level >= state.ascUnlocked && level < ASC.length - 1) { state.ascUnlocked = level + 1; state.ascSel = level + 1; save(); return level + 1; }
     return 0;
   }
+  // The Expedition star milestones of the chosen fokozat (one star per act, first clear only)
+  function ascStarLine(n) {
+    const got = [1, 2, 3].map(a => actCleared(n, a)), left = [1, 2, 3].filter((a, i) => !got[i]);
+    return (left.length ? `Ezen a fokozaton még ${left.length} csillag jár: a(z) ${left.map(a => ['', 'I.', 'II.', 'III.'][a]).join(', ')} felvonás első teljesítéséért.`
+      : 'Ezen a fokozaton mindhárom felvonás csillagát megszerezted.')
+      + (state.ascUnlocked ? '' : ' Nyerj meg egy expedíciót, hogy megnyíljon az első fokozat!');
+  }
   function ascBox() {
     const n = state.ascSel, li = ASC.slice(1, Math.min(n, 10) + 1).map((a, i) => `<li><b>${i + 1}.</b> ${a.desc}</li>`).join('')
       + (n > 10 ? ASC.slice(11, n + 1).map((a, i) => `<li class="ascrule"><b>${i + 11}.</b> <i>${a.rname}:</i> ${a.rule}</li>`).join('')
@@ -440,7 +440,7 @@ const META = (() => {
     return `<div class="ascrow"><button data-act="ascdown" ${n <= 0 ? 'disabled' : ''} title="Könnyebb">${IC('arrow_left', 16)}</button>
       <span class="ascname">${n ? n + '. fokozat — ' : ''}${ASC[n].name}</span>
       <button data-act="ascup" ${n >= state.ascUnlocked ? 'disabled' : ''} title="Nehezebb">${IC('arrow_right', 16)}</button></div>
-      ${n ? `<ul class="asclist">${li}</ul><div class="ascbonus">+${n * 10}% házpont</div>` : `<div class="ascbonus">${state.ascUnlocked ? '' : 'Győzz egy menetet, hogy megnyíljon az első fokozat!'}</div>`}`;
+      ${n ? `<ul class="asclist">${li}</ul>` : ''}<div class="ascbonus">${ascStarLine(n)}</div>`;
   }
 
   /* ---------- Transitional fallback screen (old index.html showTree uses render/info until TREEUI is wired in) ---------- */
@@ -454,11 +454,11 @@ const META = (() => {
         return `<span data-act="treebuy" data-arg="${n.id}" data-tip="${n.id}" style="display:inline-block;width:24px;height:24px;line-height:24px;margin:1px;border-radius:50%;cursor:pointer;font-size:13px;background:${bg};opacity:${op};border:1px solid ${color}">${IC(n.icon, 18)}</span>`; }).join('')}</div>`;
     const cols = BRANCHES.map(b => col(`${b.name} (${branchSpent(b.id)})`, b.glow, NODES.filter(n => n.branch === b.id), b.icon)).join('');
     return `<h2 style="margin-bottom:2px">${IC('spark', 26)} A Roxfort csillagai</h2>
-      <p style="margin:0 0 6px">Házpontjaid: <b class="tpts">${state.points}</b> · A menet eleji bónuszok a következő menettől érvényesek.</p>
+      <p style="margin:0 0 6px">Csillagaid: <b class="tpts">${state.points}</b> · A bónuszok a következő csatától érvényesek.</p>
       <div style="display:flex;gap:4px">${cols}</div>
       <div style="margin-top:4px">${col('Híd-csillagok', '#e8c46a', NODES.filter(n => n.kind === 'bridge'))}</div>
       <div id="tinfo" class="tinfo">Vidd az egeret egy csillag fölé, kattintással megveszed.</div>
-      <div><button data-act="treeback">Vissza</button> <button data-act="treereset" title="Minden elköltött pontot visszakapsz">Visszaállítás (${spent()} pont vissza)</button></div>`;
+      <div><button data-act="treeback">Vissza</button> <button data-act="treereset" title="Minden elköltött csillagot visszakapsz">Visszaállítás (${spent()} csillag vissza)</button></div>`;
   }
   function info(id) {
     const n = byId[id]; if (!n) return '';
@@ -466,13 +466,13 @@ const META = (() => {
     const where = b ? b.name : n.between.map(x => branchById[x].name).join(' – ');
     const fx = describe(id).map(e => `<div style="color:${e.bad ? '#e88' : '#cfe'}">${esc(e.text)}</div>`).join('');
     const tail = st.state === 'owned' ? '<div style="color:#e8c46a">Megszerezve.</div>'
-      : `<div>Ár: <b>${n.cost}</b> házpont</div>${st.reasons.map(r => `<div style="color:#c88">${esc(r)}</div>`).join('')}`;
+      : `<div>Ár: <b>${n.cost}</b> csillag</div>${st.reasons.map(r => `<div style="color:#c88">${esc(r)}</div>`).join('')}`;
     return `<b>${IC(n.icon, 18)} ${esc(n.name)}</b> — <i>${KIND_NAME[n.kind]}</i> · ${esc(where)}${fx}${tail}`;
   }
 
   return {
     // old API (kept alive for the live game)
-    v, buy, reset, award, runPoints, render, info, state, NODES, ASC, setAsc, unlockAfterWin, ascBox,
+    v, buy, reset, award, actClear, actCleared, render, info, state, NODES, ASC, setAsc, unlockAfterWin, ascBox,
     // modifier registry
     mod, list, flag,
     // tree data and rules for the UI

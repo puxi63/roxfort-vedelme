@@ -127,7 +127,17 @@ const AVATAR = (() => {
     g.strokeStyle = L.dom ? PAL[L.dom].c2 : '#6a5a48'; g.lineWidth = 1.2; g.globalAlpha = 0.8;
     g.beginPath(); g.moveTo(-22 + sway(0), -3); g.quadraticCurveTo(-14, -1 + sway(3) * 0.4, -6 + sway(2) * 0.5, -3); g.stroke();
     g.beginPath(); g.moveTo(22 + sway(1), -3); g.quadraticCurveTo(14, -1 + sway(4) * 0.4, 6 + sway(2) * 0.5, -3); g.stroke();
+    // v2.1: cloth folds (flat dark strokes), a cool rim light on the lit side and a white collar in the opening
+    g.strokeStyle = '#0c0a12'; g.lineWidth = 1; g.globalAlpha = 0.85;
+    for (const s of [-1, 1]) {
+      g.beginPath(); g.moveTo(s * 8, -58); g.quadraticCurveTo(s * 11, -30, s * 13 + sway(s + 2) * 0.7, -5); g.stroke();
+      g.beginPath(); g.moveTo(s * 11, -50); g.quadraticCurveTo(s * 15, -28, s * 18 + sway(s + 3) * 0.8, -5); g.stroke();
+    }
+    g.strokeStyle = '#6a6488'; g.lineWidth = 1.1; g.globalAlpha = 0.55;
+    g.beginPath(); g.moveTo(13, -65); g.lineTo(22.5 + sway(1), -4); g.stroke();
     g.globalAlpha = 1;
+    g.fillStyle = '#e8e4da';
+    g.beginPath(); g.moveTo(-4.5, -66); g.lineTo(0, -60); g.lineTo(4.5, -66); g.lineTo(2.5, -66); g.lineTo(0, -62.5); g.lineTo(-2.5, -66); g.closePath(); g.fill();
   }
 
   function drawScarf(g, t, L) {
@@ -181,14 +191,22 @@ const AVATAR = (() => {
 
   function drawHead(g, t, L, blink) {
     const hx = 0, hy = -80;
-    g.fillStyle = '#f0c9a0'; circle(g, hx, hy, 9.2);
     g.fillStyle = '#e5b48a'; g.fillRect(-2.5, -72, 5, 4); // neck
+    g.fillStyle = '#e8b890'; circle(g, hx - 9, hy + 1.5, 2); circle(g, hx + 9, hy + 1.5, 2); // ears
+    g.fillStyle = '#f0c9a0'; circle(g, hx, hy, 9.2);
+    g.fillStyle = 'rgba(160,90,60,.22)'; // jaw shade on the far side
+    g.beginPath(); g.arc(hx, hy, 9.2, -0.15 * Math.PI, 0.55 * Math.PI); g.quadraticCurveTo(hx + 5, hy + 3, hx + 8.9, hy - 2.4); g.fill();
     // hair: messy dark cap with tufts
     g.fillStyle = '#3a2516';
     g.beginPath(); g.arc(hx, hy - 1, 9.8, Math.PI * 1.02, Math.PI * 1.98); g.lineTo(hx + 9.6, hy + 2);
     g.quadraticCurveTo(hx + 7, hy - 4, hx + 3, hy - 5); g.quadraticCurveTo(hx - 2, hy - 2, hx - 6, hy - 5);
     g.quadraticCurveTo(hx - 8, hy - 2, hx - 9.6, hy + 2); g.closePath(); g.fill();
     for (let i = 0; i < 4; i++) { g.beginPath(); g.moveTo(hx - 6 + i * 4, hy - 9.5); g.lineTo(hx - 4 + i * 4 + Math.sin(t * 2 + i) * 0.6, hy - 13); g.lineTo(hx - 2 + i * 4, hy - 9.8); g.fill(); }
+    g.strokeStyle = '#6a4630'; g.lineWidth = 0.9; g.globalAlpha = 0.8; // hair sheen
+    g.beginPath(); g.arc(hx - 1, hy - 3, 7.4, Math.PI * 1.2, Math.PI * 1.55); g.stroke(); g.globalAlpha = 1;
+    g.strokeStyle = '#3a2516'; g.lineWidth = 0.9; // brows
+    g.beginPath(); g.moveTo(hx - 5, hy - 1.6); g.lineTo(hx - 1.9, hy - 2); g.moveTo(hx + 1.9, hy - 2); g.lineTo(hx + 5, hy - 1.6); g.stroke();
+    g.fillStyle = '#d99a72'; g.beginPath(); g.moveTo(hx, hy + 0.6); g.lineTo(hx + 1.2, hy + 3); g.lineTo(hx - 0.6, hy + 3); g.closePath(); g.fill(); // nose
     // eyes / blink
     g.fillStyle = '#20160e';
     if (blink) { g.fillRect(hx - 4.6, hy + 0.6, 2.6, 0.8); g.fillRect(hx + 2, hy + 0.6, 2.6, 0.8); }
@@ -225,6 +243,7 @@ const AVATAR = (() => {
     const hx = 19 + r * 3, hy = -40 + (-96 + 40) * r + Math.sin(t * 2.1) * 0.6;
     g.strokeStyle = '#1d1826'; g.lineWidth = 7; g.lineCap = 'round';
     g.beginPath(); g.moveTo(sx, sy); g.quadraticCurveTo(sx + 9 - r * 4, (sy + hy) / 2 + 4 - r * 4, hx, hy); g.stroke();
+    g.fillStyle = L.dom ? PAL[L.dom].c1 : '#5a4a3a'; circle(g, hx - (hx - sx) * 0.12, hy - (hy - sy) * 0.12, 3.6); // cuff
     g.fillStyle = '#f0c9a0'; circle(g, hx, hy, 2.8);
     const ang = -0.35 + (-Math.PI / 2 + 0.15 + 0.35) * r; // forward-down -> up
     const wx = hx + Math.cos(ang) * 17, wy = hy + Math.sin(ang) * 17;
@@ -247,6 +266,7 @@ const AVATAR = (() => {
     g.strokeStyle = '#1d1826'; g.lineWidth = 7; g.lineCap = 'round';
     const sw = Math.sin(t * 1.6) * 1.2;
     g.beginPath(); g.moveTo(-11, -63); g.quadraticCurveTo(-17, -52, -16 + sw, -40); g.stroke();
+    g.fillStyle = '#2a2434'; circle(g, -16 + sw, -41, 3.6); // cuff
     g.fillStyle = '#f0c9a0'; circle(g, -16 + sw, -38.5, 2.7);
   }
 
@@ -280,6 +300,7 @@ const AVATAR = (() => {
     const br = 1 + Math.sin(t * 2.1) * 0.012;
     g.save(); g.scale(1, br);
     g.fillStyle = '#2a1e14'; g.beginPath(); g.ellipse(-6, -1.5, 4.5, 2.2, 0, 0, TAU); g.fill(); g.beginPath(); g.ellipse(6, -1.5, 4.5, 2.2, 0, 0, TAU); g.fill();
+    g.fillStyle = '#5a4430'; g.beginPath(); g.ellipse(-7.5, -2.4, 1.8, 0.7, 0, 0, TAU); g.fill(); g.beginPath(); g.ellipse(7.5, -2.4, 1.8, 0.7, 0, 0, TAU); g.fill(); // toe sheen
     drawRobe(g, t, L);
     drawOffArm(g, t);
     drawScarf(g, t, L);
@@ -301,5 +322,24 @@ const AVATAR = (() => {
   // Unit-space point the purchase beam aims at (chest), and where floating text starts (above the head).
   const anchor = (x, y, scale) => ({ chest:{ x, y:y - 55 * scale }, head:{ x, y:y - 105 * scale } });
 
-  return { draw, anchor, T1, T2, T3, PAL };
+  /* v2.1 The same look as data for the small battle figure (js/art.js heroLook): the robe, the lining / hem of the
+   * dominant branch, the scarf of the leading house (a plain grey one without a house), the messy dark hair, the wand
+   * light of the dominant branch and the items at the same thresholds as draw(): sword (gr T2), diadem (ho T2),
+   * cup (hu T2), serpent badge (ma T2), coin badge (ds T2), pauldrons (ka T2 one, T3 both), feather (fo T1),
+   * fire wings (fo T2); `big` marks the T3 versions (glowing). */
+  function battleLook(invest) {
+    const L = look(invest), lv = L.get, hp = L.house ? PAL[L.house] : null;
+    return {
+      robe:'#1d1826', lining:L.dom ? PAL[L.dom].c1 : '#5a4a3a', hem:L.dom ? PAL[L.dom].c2 : '#6a5a48',
+      scarf:hp ? [hp.c1, L.house === 'hu' ? '#2a2a2a' : hp.c2] : ['#8a7f70', '#d8cfbf'], house:L.house,
+      hair:'#3a2516', hairStyle:'messy', skin:'#f0c9a0', glow:L.dom ? PAL[L.dom].glow : '#fff2c0', aura:L.dom ? PAL[L.dom].glow : null,
+      power:Math.min(1, L.total / 300),
+      items:{ sword:lv('gr') >= T2 ? (lv('gr') >= T3 ? 2 : 1) : 0, diadem:lv('ho') >= T2 ? (lv('ho') >= T3 ? 2 : 1) : 0,
+        cup:lv('hu') >= T2 ? (lv('hu') >= T3 ? 2 : 1) : 0, serpent:lv('ma') >= T2 ? (lv('ma') >= T3 ? 2 : 1) : 0,
+        coin:lv('ds') >= T2 ? (lv('ds') >= T3 ? 2 : 1) : 0, pauldrons:lv('ka') >= T3 ? 2 : lv('ka') >= T2 ? 1 : 0,
+        feather:lv('fo') >= T1 ? 1 : 0, wings:lv('fo') >= T2 ? (lv('fo') >= T3 ? 2 : 1) : 0 },
+    };
+  }
+
+  return { draw, anchor, battleLook, T1, T2, T3, PAL };
 })();

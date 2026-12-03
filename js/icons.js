@@ -1108,6 +1108,76 @@ const ICON = (() => {
     HL(28, 18, 6, 2, -0.2, 0.4);
   };
 
+  /* ================= v2.0 second-half allies and spells (js/art-allies2.js) ================= */
+  D.hermione = () => { // bushy brown hair, an open book and a red spell spark
+    S('M10 40Q4 22 18 12Q32 2 46 12Q60 22 54 40Q56 50 48 54H16Q8 50 10 40Z', vg(6, 54, '#a06a3a', '#6a4020', '#3a2210'), 2);
+    E(32, 32, 12, 14, 0, vg(18, 46, '#f6d4b0', '#d8a880'), 1.8);
+    S('M20 26Q24 14 34 16Q44 16 46 28Q40 20 32 22Q24 22 20 26Z', '#7a4a24', 1.2);
+    O(27, 32, 1.6, INK, 0); O(37, 32, 1.6, INK, 0);
+    L('M28 40Q32 42 36 40', '#8a4a3a', 1.6);
+    S('M14 50L32 46L50 50V62L32 58L14 62Z', vg(46, 62, '#8e1b1b', '#5a0e0e'), 1.8);
+    S('M17 51L31 48V57L17 60Z M47 51L33 48V57L47 60Z', '#f2e8d4', 0);
+    G(52, 14, 14, 'rgba(255,90,70,1)', 0.8); sparkle(52, 14, 6, '#ffd0c8');
+  };
+  D.tonks = () => { // bubblegum-pink spiky hair, a heart-shaped face and an auror's dark coat
+    S('M8 60Q10 46 20 44H44Q54 46 56 60Z', vg(44, 60, '#3a2e44', '#1e1828'), 2);
+    S('M14 30L8 14L20 20L22 6L30 16L36 4L40 16L50 8L48 22L58 20L50 32Z', vg(4, 32, '#ff8ad0', '#e0389a'), 2);
+    S('M18 30Q18 50 32 54Q46 50 46 30Q40 24 32 24Q24 24 18 30Z', vg(24, 54, '#f8dcc4', '#e0b090'), 1.8);
+    O(26, 36, 1.8, INK, 0); O(38, 36, 1.8, INK, 0);
+    L('M27 45Q32 48 37 44', '#a8505a', 1.8);
+    HL(24, 12, 4, 2, -0.6, 0.45);
+  };
+  D.chess_knight = () => { // a black stone wizard-chess knight
+    S('M16 58H48V52H16Z', vg(52, 58, '#5a5664', '#2a2830'), 2);
+    S('M20 52Q18 44 24 38L18 34Q14 26 22 16L26 6L30 12Q44 12 48 26Q50 40 44 52Z', vg(6, 52, '#5a5664', '#2c2a32', '#16141a'), 2);
+    O(32, 20, 2.2, '#e8c46a', 0);
+    L('M26 10Q34 14 40 20', 'rgba(220,215,240,.5)', 1.6);
+    L('M38 30L33 38L36 44', 'rgba(220,215,240,.45)', 1.2);
+    HL(26, 22, 3, 6, 0.4, 0.3);
+  };
+  D.trident = () => { // a merfolk trident over a wave
+    G(32, 16, 20, 'rgba(130,230,210,1)', 0.6);
+    L('M32 60V18', INK, 6); L('M32 60V18', vg(18, 60, '#e0d8a8', '#a89858'), 3.4);
+    S('M16 8L20 24H44L48 8L42 20H35L32 4L29 20H22Z', vg(4, 24, '#e8f4f0', '#8ac0b0'), 1.8);
+    S('M4 58Q12 50 20 56Q28 62 36 56Q44 50 52 56Q58 60 62 56V64H4Z', vg(50, 64, '#4ab0d0', '#1e5a7a'), 1.6);
+  };
+  D.lumos = () => { // Lumos Maxima: a blinding white-gold light ball with rays
+    G(32, 32, 32, 'rgba(255,245,200,1)', 1);
+    S(starP(32, 32, 30, 8, 8, 0), 'rgba(255,240,180,.75)', 0);
+    S(starP(32, 32, 22, 6, 8, Math.PI / 8), 'rgba(255,255,240,.6)', 0);
+    O(32, 32, 11, rg(32, 32, 11, '#ffffff', '#fff2b0', '#ffd860'), 1.6, '#c8a040');
+    HL(28, 28, 4, 2.4, -0.6, 0.8);
+  };
+  D.reducto = () => { // Reducto: a blue bolt shattering an armour plate
+    G(34, 30, 20, 'rgba(150,210,255,1)', 0.8);
+    S('M14 14H42V34Q42 46 28 54Q14 46 14 34Z', vg(14, 54, '#c8ccd4', '#7a808a'), 2);
+    L('M28 14L26 26L32 32L24 40M26 26L18 30M32 32L38 30', INK, 1.8);
+    S('M46 30L52 24L54 32Z M44 42L52 44L46 48Z M40 10L46 6L46 14Z', '#a8acb4', 1.4);
+    S('M60 4L40 22L46 24L30 38L52 20L46 18Z', vg(4, 38, '#ffffff', '#9fd8ff'), 1.4);
+  };
+  D.aguamenti = () => { // Aguamenti: a water jet arcing from a wand into spray
+    L('M6 58L20 44', INK, 5); L('M6 58L20 44', vg(44, 58, '#a06a3a', '#5a3418'), 3);
+    const jet = 'M20 44Q34 18 54 30';
+    L(jet, INK, 9); L(jet, vg(18, 44, '#bfe8ff', '#3a9ae0'), 6.4); L(jet, 'rgba(255,255,255,.8)', 2);
+    O(54, 36, 3, '#9fd8ff', 1.2); O(58, 44, 2.4, '#9fd8ff', 1.2); O(48, 42, 2, '#9fd8ff', 1.2); O(60, 32, 1.8, '#cfeeff', 1);
+    G(54, 32, 12, 'rgba(120,200,255,1)', 0.6);
+  };
+  D.protego_max = () => { // Protego Maxima: a great dome with a bright crown over the castle line
+    G(32, 36, 32, 'rgba(170,215,255,1)', 0.8);
+    const dome = 'M2 54A30 30 0 0 1 62 54Z';
+    S(dome, 'rgba(170,210,255,.38)', 0);
+    c.save(); c.clip(P(dome));
+    for (let row = 0; row < 5; row++) for (let i = 0; i < 7; i++) {
+      const cx = 4 + i * 9.5 + (row % 2) * 4.7, cy = 52 - row * 8.2, p = new Path2D();
+      for (let k = 0; k < 6; k++) { const a = k * Math.PI / 3; p.lineTo(cx + Math.cos(a) * 4.6, cy + Math.sin(a) * 4.6); }
+      p.closePath(); c.strokeStyle = 'rgba(235,248,255,.85)'; c.lineWidth = 1.1; c.stroke(p);
+    }
+    c.restore();
+    L('M2 54A30 30 0 0 1 62 54', '#f0f8ff', 3.6);
+    S(rrP(1, 53, 62, 6, 3), vg(53, 59, '#dcecff', '#6a9ad8'), 1.6);
+    sparkle(32, 22, 6, '#ffffff'); sparkle(14, 34, 3.4, '#ffffff'); sparkle(50, 32, 3.4, '#ffffff');
+  };
+
   /* ================= emoji -> icon names ================= */
   // Keys are written as escapes so the source itself contains no emoji characters.
   const EMOJI = {
@@ -1318,6 +1388,106 @@ const ICON = (() => {
     S(rrP(23, 18, 18, 24, 2), vg(18, 42, '#4a2a6a', '#1a0e2a'), 1.2);
     O(32, 27, 4, '#f3e6c4', 0); S('M25 42Q32 31 39 42Z', '#f3e6c4', 0);
     S(rrP(22, 45, 20, 5, 1.5), '#f3e6c4', 1);
+  };
+
+  /* ---------- v2.0 campaign (js/campaign-ui.js): boss marker, creatures, chapter crests ---------- */
+  /** Runs an icon painter scaled by s around the centre, shifted by (dx, dy). */
+  function emb(fn, s, dx, dy) { c.save(); c.translate(32 + (dx || 0), 32 + (dy || 0)); c.scale(s, s); c.translate(-32, -32); fn(); c.restore(); }
+  D.boss_skull = () => { // the boss level marker: a horned skull in a red glow
+    G(32, 34, 32, 'rgba(255,70,40,1)', 0.75);
+    S('M14 22Q6 14 6 2Q14 10 22 14Z', vg(2, 22, '#fff0d0', '#c8b088', '#6a5a40'), 2);
+    S('M50 22Q58 14 58 2Q50 10 42 14Z', vg(2, 22, '#fff0d0', '#c8b088', '#6a5a40'), 2);
+    emb(D.skull, 0.86, 0, 4);
+    O(23, 32.5, 2.2, '#ff5a3a', 0); O(41, 32.5, 2.2, '#ff5a3a', 0);
+  };
+  function dogHead(cx, cy, s, flip) {
+    c.save(); c.translate(cx, cy); c.scale(flip ? -s : s, s);
+    S('M-11 -6L-14 -20L-4 -12Z', vg(-20, -6, '#8a5a30', '#4a2c14'), 1.6); // ear
+    S('M4 -12L12 -20L11 -6Z', vg(-20, -6, '#8a5a30', '#4a2c14'), 1.6);
+    E(0, 0, 13, 12, 0, rg(0, 0, 14, '#c88a50', '#9a6030', '#5a3414'), 1.8);
+    E(3, 7, 8.5, 6, 0.15, vg(1, 13, '#d8a070', '#8a5a30'), 1.6); // snout
+    E(6, 4.5, 3, 2.2, 0, INK, 0); // nose
+    S('M-2 11Q4 14 10 10L8 13Q3 15 -1 13Z', '#f4f0e0', 1); // teeth
+    O(-4, -3, 2.4, '#ffd040', 1.2); O(-4, -3, 1, INK, 0);
+    HL(-6, -7, 3, 1.6, -0.5, 0.45);
+    c.restore();
+  }
+  D.dog3 = () => { // Bolyhoska, the three-headed dog
+    G(32, 36, 30, 'rgba(255,190,90,1)', 0.35);
+    S('M10 60Q8 40 20 34H44Q56 40 54 60Z', vg(34, 60, '#a86e3a', '#6a4020', '#3a2010'), 2);
+    dogHead(15, 28, 0.82, false);
+    dogHead(49, 28, 0.82, true);
+    dogHead(32, 22, 0.95, false);
+  };
+  D.dragon = () => { // a horned dragon head breathing fire (Magyar mennydörgő)
+    G(54, 48, 18, 'rgba(255,140,40,1)', 0.8);
+    S('M50 44Q58 40 62 46Q58 50 62 56Q54 52 50 54Z', vg(40, 56, '#fff4a0', '#ff9a30', '#d03a10'), 1.4);
+    S('M6 58Q4 34 16 22L14 8L24 18Q30 14 36 16L40 6L42 20Q52 26 54 38L50 46Q44 50 36 48L30 58Z', vg(6, 58, '#5a6a3a', '#2e3a1e', '#141a0c'), 2.2);
+    S('M36 48Q44 50 50 46L48 52Q42 56 34 54Z', '#2a1a10', 1.4);
+    L('M24 24L30 30M18 32L24 36', 'rgba(150,170,110,.6)', 2);
+    S('M36 28Q42 26 44 32Q40 34 36 31Z', '#ffd040', 1.4); O(40, 30, 1.2, INK, 0);
+    S('M38 50L40 54L42 50Z M44 49L46 53L47 48Z', '#f4f0e0', 0.8);
+    HL(20, 30, 4, 2, -0.8, 0.3);
+  };
+  D.squid = () => { // the giant squid of the Black Lake
+    G(32, 30, 30, 'rgba(120,200,255,1)', 0.35);
+    const arm = (d, col) => L(d, col, 6);
+    for (const d of ['M22 38Q10 48 14 58', 'M28 40Q24 52 30 60', 'M36 40Q40 52 34 60', 'M42 38Q54 48 50 58', 'M18 34Q4 38 6 50', 'M46 34Q60 38 58 50']) { arm(d, '#3a1420'); }
+    for (const d of ['M22 38Q10 48 14 58', 'M28 40Q24 52 30 60', 'M36 40Q40 52 34 60', 'M42 38Q54 48 50 58', 'M18 34Q4 38 6 50', 'M46 34Q60 38 58 50']) L(d, '#c05a6a', 3.6);
+    S('M32 4Q48 10 46 30Q44 40 32 42Q20 40 18 30Q16 10 32 4Z', vg(4, 42, '#e88a90', '#b04a5a', '#5a1a2a'), 2.2);
+    O(26, 30, 4, '#fff6d0', 1.4); O(38, 30, 4, '#fff6d0', 1.4); O(26, 30, 1.8, INK, 0); O(38, 30, 1.8, INK, 0);
+    HL(26, 14, 4, 2, -0.6, 0.45);
+  };
+  // Chapter crest: a heraldic shield in the chapter colours with a gold rim and an emblem
+  function crest(top, bot, emblem, s, dy) {
+    const sh = 'M32 3L57 11Q58 42 32 61Q6 42 7 11Z';
+    S(sh, vg(3, 61, top, bot), 0);
+    c.save(); c.clip(P(sh)); c.fillStyle = 'rgba(255,255,255,.13)'; c.fillRect(0, 0, 32, 64);
+    emb(emblem, s || 0.6, 0, dy == null ? 1 : dy); c.restore();
+    S(sh, null, 3.6, '#e8c46a'); S(sh, null, 1.3, INK);
+  }
+  const waves = () => { // lake emblem: moon and rolling waves
+    O(42, 18, 7, vg(11, 25, '#ffffff', '#d8e4f0'), 1.4);
+    for (let i = 0; i < 3; i++) { L(`M6 ${34 + i * 9}Q14 ${29 + i * 9} 22 ${34 + i * 9}T38 ${34 + i * 9}T54 ${34 + i * 9}T62 ${34 + i * 9}`, i ? '#7ab8e8' : '#cfe8ff', 4); }
+  };
+  const monogram = () => { text('M', 32, 34, 38, '#e8eef6'); L('M14 52H50', '#c8d0dc', 3); };
+  D.crest_hogsmeade = () => crest('#7a3a2a', '#3a1610', D.home, 0.62);
+  D.crest_forest = () => crest('#2e5a2a', '#122a10', D.tree, 0.66);
+  D.crest_lake = () => crest('#2a4a7a', '#0e1e3a', waves, 0.8, 2);
+  D.crest_chamber = () => crest('#2a5a4a', '#0c2a20', D.snake, 0.66);
+  D.crest_ministry = () => crest('#3a3a6a', '#16162e', D.scales, 0.62);
+  D.crest_manor = () => crest('#2a4a3a', '#0e1a14', monogram, 0.9, 2);
+  D.crest_battle = () => crest('#7a2a2a', '#2a0c0c', D.castle, 0.62);
+  D.crest_dog = () => crest('#8a6a2a', '#3a2610', D.dog3, 0.66);
+  D.crest_spider = () => crest('#3a3a3a', '#121212', D.spider, 0.66);
+  D.crest_dragon = () => crest('#8a3a1a', '#2a0e06', D.dragon, 0.66);
+  // Difficulty badges: the laurel wreath (Nehéz win) and the Dark Mark wax seal (Legendás win)
+  D.laurel = () => {
+    G(32, 34, 28, 'rgba(255,215,90,1)', 0.45);
+    const leaf = (x, y, a) => R(x, y, a, () => S(ellP(x, y, 6, 2.7, 0), vg(y - 3, y + 3, '#fff2b0', '#e0b440', '#8a6018'), 1.2));
+    for (const side of [-1, 1]) {
+      // branch: an arc around (32, 33), from the bottom knot up to the top; leaves follow its tangent
+      const pt = a => [32 + side * Math.cos(a) * 22, 33 + Math.sin(a) * 22];
+      const p = new Path2D(); for (let i = 0; i <= 12; i++) { const q = pt(1.35 - i / 12 * 2.55); if (i) p.lineTo(q[0], q[1]); else p.moveTo(q[0], q[1]); }
+      L(p, '#8a6018', 2.4);
+      for (let i = 0; i < 7; i++) {
+        const a = 1.15 - i / 6 * 2.3, q = pt(a), tang = side > 0 ? a - Math.PI / 2 : Math.PI / 2 - a + Math.PI;
+        leaf(q[0] + side * Math.cos(a) * 3.2, q[1] + Math.sin(a) * 3.2, tang + side * 0.45);
+        leaf(q[0] - side * Math.cos(a) * 3, q[1] - Math.sin(a) * 3, tang - side * 0.45);
+      }
+    }
+    S('M26 55L32 51L38 55L36 61L32 58L28 61Z', vg(51, 61, '#e05050', '#8a1a1a'), 1.3); // ribbon knot
+    HL(18, 22, 3, 1.4, -0.8, 0.5);
+  };
+  D.dark_seal = () => {
+    G(32, 34, 30, 'rgba(120,255,140,1)', 0.35);
+    S(blobP(32, 33, 25, 2.2, 11, 0.4), rg(32, 33, 27, '#5a5a62', '#26262c', '#0c0c10'), 2.2); // wax
+    O(32, 33, 18.5, null, 1.4, 'rgba(140,140,150,.55)');
+    emb(D.skull, 0.5, 0, -3);
+    const snake = 'M32 37C40 39 39 44 32 45C25 46 25 50 30 51.5';
+    L(snake, '#0c1a10', 5.4); L(snake, '#8ae09a', 3.2); // the snake coming out of the skull's mouth
+    E(32, 51.5, 3.4, 2.3, 0.1, '#8ae09a', 1.2); O(33, 51, 0.7, INK, 0);
+    HL(22, 20, 4, 2, -0.7, 0.3);
   };
 
   /* ================= rendering and caches ================= */

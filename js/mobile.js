@@ -118,6 +118,7 @@ const mobileDock = (() => {
       if (ev.__snapped || typeof B === 'undefined' || !B || B.over || B.casting || B.heroSel) return;
       const m = canvasPt(ev);
       if (skullAt(m.x, m.y) >= 0 || heroHit(m.x, m.y)) return;
+      if (typeof gimmickHit === 'function' && gimmickHit(m.x, m.y)) return; // v2.0 gate / crate / Snitch / web: no snapping
       const cx = Math.floor(m.x / T), cy = Math.floor(m.y / T);
       if (B.towers.some(t => t.cx === cx && t.cy === cy) || (B.spots && B.spots.has(cx + ',' + cy))) return;
       let best = null, bd = 1e9;
@@ -133,7 +134,7 @@ const mobileDock = (() => {
       if (!best) return;
       ev.stopImmediatePropagation(); ev.preventDefault();
       const r = cv.getBoundingClientRect();
-      const e2 = new MouseEvent('click', { bubbles:true, cancelable:true, clientX:r.left + best.x * r.width / W, clientY:r.top + best.y * r.height / H });
+      const e2 = new MouseEvent('click', { bubbles:true, cancelable:true, clientX:r.left + (best.x + (window.OX || 0)) * r.width / (window.LW || W), clientY:r.top + best.y * r.height / H });
       e2.__snapped = true;
       cv.dispatchEvent(e2);
     }, true);
@@ -143,6 +144,7 @@ const mobileDock = (() => {
     const keyOf = b => (b.dataset.k ? 'k:' + b.dataset.k : 'a:' + (b.dataset.a || '')) + '@' + (B && B.selTower ? B.towers.indexOf(B.selTower) : B && B.radial ? B.radial.cx + ',' + B.radial.cy : '');
     if (radial) radial.addEventListener('click', ev => {
       const b = ev.target.closest('.rbtn'); if (!b || !B) return;
+      if (b.dataset.a === 'info') { armed = null; markArmed(); return; } // the ally card button acts on the first tap
       const k = keyOf(b), now = performance.now();
       if (armed && armed.key === k && now - armed.at < 8000) { armed = null; return; } // second tap: let it act
       ev.stopImmediatePropagation();
@@ -174,7 +176,7 @@ const mobileDock = (() => {
       if (typeof B === 'undefined' || !B || B.over || typeof heroAlive !== 'function' || !heroAlive()) return false;
       if (ev.target.closest && ev.target.closest('#hHero')) return true;
       if (!cv || ev.target !== cv) return false;
-      const r = cv.getBoundingClientRect(), x = (ev.clientX - r.left) * W / r.width, y = (ev.clientY - r.top) * H / r.height;
+      const r = cv.getBoundingClientRect(), x = (ev.clientX - r.left) * (window.LW || W) / r.width - (window.OX || 0), y = (ev.clientY - r.top) * H / r.height;
       return Math.hypot(x - B.champ.x, y - (B.champ.y - 16)) < 42;
     };
     window.addEventListener('pointerdown', ev => {
@@ -187,6 +189,20 @@ const mobileDock = (() => {
           try { selectHero(true); if (navigator.vibrate) navigator.vibrate(15); } catch (e) { /* ignore */ }
         }, 450);
         return;
+      }
+      // v2.0 unit cards (index.html uuLongPress): build ring allies, the next-wave button, enemies and towers on the map
+      if (typeof uuLongPress === 'function' && ev.target.closest) {
+        const tipEl0 = ev.target.closest('[data-tip]'), el0 = ev.target === cv ? cv : tipEl0 && /^card:|^wave$/.test(tipEl0.dataset.tip || '') ? tipEl0 : null;
+        if (el0) {
+          const x0 = ev.clientX, y0 = ev.clientY;
+          lpStart = { x:x0, y:y0 };
+          lpTimer = setTimeout(() => {
+            let ok = false;
+            try { ok = uuLongPress(el0, x0, y0); } catch (e) { ok = false; }
+            if (ok) { lpFired = true; if (navigator.vibrate) navigator.vibrate(12); }
+          }, 450);
+          return;
+        }
       }
       // [data-tip]: the parchment text of index.html (spells, hero popover rows, the next-wave button, ...)
       const el = ev.target.closest && ev.target.closest('[title],[data-tip]');

@@ -2,20 +2,22 @@
 /*
  * Save export / import for "Roxfort védelmében".
  * Self-contained: injects a "Mentés" button (with a drawn chest icon) into the title screen (watches #overlay like
- * js/cards.js does) and opens its own modal. Export downloads every localStorage key that starts
- * with 'roxfort-vedelem-' (run, meta, base, audio settings) as one JSON file; import validates
- * such a file, asks for confirmation, replaces the game keys and reloads the page.
- * It never touches keys of other games on the same origin.
+ * js/cards.js does) and opens its own modal. Export downloads every v2.0 key ('roxfort-v2-': campaign, meta,
+ * base, run, prog, settings, gfx, tut) plus the audio settings ('roxfort-vedelem-audio', owned by js/audio.js)
+ * as one JSON file; import validates such a file, asks for confirmation, replaces the game keys and reloads.
+ * The old v1 keys ('roxfort-vedelem-*' except audio) are neither exported nor touched (v2.0 started fresh).
+ * It never touches keys of other games on the same origin, nor the test keys of the tools pages.
  */
 (() => {
-  const PREFIX = 'roxfort-vedelem-';
-  const KEY_RE = /^roxfort-vedelem-[A-Za-z0-9_.-]{1,64}$/;
+  const PREFIX = 'roxfort-v2-';
+  const AUDIO_KEY = 'roxfort-vedelem-audio';
+  const KEY_RE = /^roxfort-v2-[A-Za-z0-9_.-]{1,64}$/;
   const PLAIN_KEYS = [PREFIX + 'tut'];
-  // v1.5: the Chocolate Frog album, feats and letters (js/progress.js) travel with the save; the test key of
-  // tools/progress-test.html never does
-  const PROG_KEY = PREFIX + 'prog-v1';
-  const SKIP_KEYS = [PREFIX + 'prog-test'];
-  const FORMAT = 1;
+  const PROG_KEY = PREFIX + 'prog';
+  // test keys of the tools pages never travel with a save
+  const SKIP_KEYS = [PREFIX + 'campaign-test', PREFIX + 'prog-test', 'roxfort-vedelem-prog-test'];
+  const isGameKey = k => !!k && !SKIP_KEYS.includes(k) && (k === AUDIO_KEY || (k.startsWith(PREFIX) && KEY_RE.test(k)));
+  const FORMAT = 2;
   const MAX_FILE = 5 * 1024 * 1024;
 
   const CSS = `
@@ -51,7 +53,7 @@
     try {
       for (let i = 0; i < localStorage.length; i++) {
         const k = localStorage.key(i);
-        if (k && k.startsWith(PREFIX) && !SKIP_KEYS.includes(k)) out[k] = localStorage.getItem(k);
+        if (isGameKey(k)) out[k] = localStorage.getItem(k);
       }
     } catch (e) { /* storage unavailable */ }
     return out;
@@ -59,12 +61,14 @@
 
   /** Human-readable label of a key for the summary lists. */
   function label(k) {
-    if (k.startsWith(PREFIX + 'run')) return 'folyamatban lévő menet';
-    if (k.startsWith(PREFIX + 'meta')) return 'házpontok és a csillagfa';
-    if (k.startsWith(PREFIX + 'base')) return 'a bázis';
-    if (k.startsWith(PREFIX + 'audio')) return 'hangbeállítások';
+    if (k === PREFIX + 'campaign') return 'a Hadjárat (pályák, csillagok, a hős)';
+    if (k === PREFIX + 'run') return 'folyamatban lévő expedíció';
+    if (k === PREFIX + 'meta') return 'csillagok és A Roxfort csillagai';
+    if (k === PREFIX + 'base') return 'a bázis';
+    if (k === PREFIX + 'settings') return 'beállítások';
+    if (k === AUDIO_KEY) return 'hangbeállítások';
     if (k === PROG_KEY) return 'Csokibéka-album, teljesítmények és levelek';
-    return k.slice(PREFIX.length);
+    return k.startsWith(PREFIX) ? k.slice(PREFIX.length) : k;
   }
 
   function pad(n) { return String(n).padStart(2, '0'); }
@@ -97,12 +101,14 @@
     if (!data || typeof data !== 'object' || Array.isArray(data)) return { ok:false, msg:'A fájl nem Roxfort-mentés.' };
     if (data.game !== undefined && data.game !== 'roxfort-vedelem') return { ok:false, msg:'Ez egy másik játék mentése.' };
     if (data.format !== undefined && data.format > FORMAT) return { ok:false, msg:'Ezt a mentést a játék egy újabb változata készítette.' };
+    if (data.format !== undefined && data.format < 2) return { ok:false, msg:'Ez a 2.0 előtti változat mentése; az új változat tiszta lappal indul, ezt nem tudja betölteni.' };
     const src = data.keys && typeof data.keys === 'object' && !Array.isArray(data.keys) ? data.keys : data;
     const keys = {};
     for (const [k, v] of Object.entries(src)) {
       if (src === data && (k === 'game' || k === 'format' || k === 'exported')) continue;
-      if (!KEY_RE.test(k)) return { ok:false, msg:`Ismeretlen kulcs a fájlban: ${String(k).slice(0, 60)}` };
       if (SKIP_KEYS.includes(k)) continue;
+      if (k.startsWith('roxfort-vedelem-') && k !== AUDIO_KEY) continue; // an old v1 key: ignored
+      if (!isGameKey(k)) return { ok:false, msg:`Ismeretlen kulcs a fájlban: ${String(k).slice(0, 60)}` };
       const raw = typeof v === 'string' ? v : JSON.stringify(v);
       if (raw === undefined) return { ok:false, msg:`Hibás érték: ${k}` };
       // every key holds JSON except the tutorial flag, which is plain text ('done', 'old', ...)
@@ -266,7 +272,7 @@
     const ul = el('ul');
     for (const k of Object.keys(parsed.keys)) ul.appendChild(el('li', '', label(k)));
     box.appendChild(ul);
-    const warn = el('p', '', 'Figyelem: ez felülírja a jelenlegi haladást (menet, házpontok, csillagfa, bázis, hangbeállítások). Ha meg akarod tartani, előbb töltsd le a mostani mentést!');
+    const warn = el('p', '', 'Figyelem: ez felülírja a jelenlegi haladást (Hadjárat, expedíció, csillagok, bázis, album, beállítások). Ha meg akarod tartani, előbb töltsd le a mostani mentést!');
     warn.style.color = '#f0b27a';
     box.appendChild(warn);
     const row = el('div', 'sio-row');
@@ -289,19 +295,20 @@
     });
   }
 
-  /** Adds the button to the title screen (the screen with data-act="new"). */
+  /** Adds the button to the title screen (the screen with data-act="campaign"). */
   function scan(ov) {
-    const newBtn = ov.querySelector('button[data-act="new"]');
+    const newBtn = ov.querySelector('button[data-act="campaign"]');
     if (!newBtn || ov.querySelector('.sio-btn')) return;
     injectCss(); // the chest icon of the button needs the .sio-ic size before the dialog is ever opened
     const b = document.createElement('button');
-    b.className = 'big sio-btn';
+    const sec = ov.querySelector('.mm-sec'); // v2.0 main menu: the secondary row
+    b.className = sec ? 'mm2 sio-btn' : 'big sio-btn';
     b.type = 'button';
     b.textContent = 'Mentés';
     withIcon(b, 'chest');
     b.title = 'Játékállás letöltése / betöltése';
     b.addEventListener('click', ev => { ev.stopPropagation(); openModal(); });
-    newBtn.parentElement.appendChild(b);
+    if (sec) sec.insertBefore(b, sec.lastElementChild); else newBtn.parentElement.appendChild(b);
   }
 
   function start() {

@@ -3,7 +3,7 @@
    again, downloads every file into a new cache and deletes the old caches, so the
    update arrives on the next start. tools/make-upload.py reads VERSION from this line
    and adds it as ?v=VERSION to the script/css links of the uploaded index.html. */
-const VERSION = 14;
+const VERSION = 19;
 const CACHE = 'roxfort-vedelem-v' + VERSION;
 const CACHE_PREFIX = 'roxfort-vedelem-v';
 
@@ -20,17 +20,23 @@ const FILES = [
   './icons/maskable-192.png',
   './icons/maskable-512.png',
   './css/base.css',
+  './css/campaign.css',
   './css/cards.css',
   './css/mobile.css',
   './css/polish.css',
   './css/progress.css',
   './css/tree.css',
+  './css/unitui.css',
+  './js/art-allies2.js',
+  './js/art-themes2.js',
   './js/art.js',
   './js/audio.js',
   './js/avatar.js',
   './js/base-art.js',
   './js/base-ui.js',
   './js/base.js',
+  './js/campaign-ui.js',
+  './js/campaign.js',
   './js/cards.js',
   './js/icons.js',
   './js/menu-art.js',
@@ -39,6 +45,7 @@ const FILES = [
   './js/progress.js',
   './js/saveio.js',
   './js/tree-ui.js',
+  './js/unitui.js',
   /* FILES-END */
 ];
 
