@@ -279,7 +279,15 @@ const UNITUI = (() => {
     wrap.appendChild(el);
     if (mobile || o.modal) { const x = document.createElement('button'); x.type = 'button'; x.className = 'uu-x'; x.title = 'Bezárás'; x.innerHTML = IC('close', 18); x.onclick = hideCard; wrap.appendChild(x); }
     document.body.appendChild(wrap);
-    const z = mobile ? 1 : zoom(), vw = innerWidth, vh = innerHeight, m = 8;
+    const vw = innerWidth, vh = innerHeight, m = 8;
+    let z = mobile ? 1 : zoom();
+    // The card is scaled with the PC zoom: its CSS max-height (100vh - 16px) is in unscaled pixels, so a tall card
+    // (an ally with abilities) came out taller than the window. Cap the height in scaled pixels and shrink the zoom
+    // when the card would be wider than the window.
+    if (!mobile) {
+      z = Math.max(0.6, Math.min(z, (vw - 2 * m) / Math.max(1, wrap.offsetWidth)));
+      const card = wrap.firstElementChild; if (card) card.style.maxHeight = Math.floor((vh - 2 * m) / z) + 'px';
+    }
     wrap.style.transform = z !== 1 ? `scale(${z})` : '';
     const w = wrap.offsetWidth * z, h = wrap.offsetHeight * z;
     let ax, ay, aw = 0, ah = 0;

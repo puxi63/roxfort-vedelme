@@ -1630,7 +1630,9 @@ const CAMPAIGN = (() => {
   const SPECIAL = { 1:0, L1:0, 2:0, 3:0, L2:0.5, L3:0.5, 4:0.6, 5:0.6, L4:0.6, 6:0.8, 7:0.8 };
   // per-level share: c1l3 is mostly Vörössapkások (fast) and dementors, which a chapter share of 0 left untouched
   const SPECIAL_LV = { c1l3:0.6 };
-  const BOSS = { c1l8:1.5, L1l8:2.0, L2l8:1.3, c3l8:0.7, L3l8:2.6, c4l8:2.6 };
+  // c1l8 1.5 -> 1.0 (2026-12-04): every bot lost exactly the 9 shields of a Fenrir leak, so a full defence scored like
+  // one ally; at 1.0 the mid bot kills him (3 stars) and no single ally does
+  const BOSS = { c1l8:1.0, L1l8:2.0, L2l8:1.3, c3l8:0.7, L3l8:2.6, c4l8:2.6 };
   // first-wave factor by chapter or by level id (c1l3: one ally is weakest in the first waves, the tune bites there)
   const FIRST_LOW = { 6:0.85, 7:0.85, c1l3:3.5 };
   // Enemy speed of the later chapters (LevelDef.spdTune, Normál and harder): a little more pressure on the cover and

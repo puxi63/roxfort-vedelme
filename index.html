@@ -16,6 +16,9 @@
   * { box-sizing: border-box; }
   body { margin:0; background:var(--bg); color:var(--text); font-family: Georgia, 'Times New Roman', serif; }
   #app { width:960px; margin:8px auto; position:relative; }
+  /* PC battle: fitApp() always scales the stage to the window, so the page never needs to scroll; anything that pokes
+     out by a few pixels (a sliding card, a tooltip at the edge) must not bring up both scrollbars mid-battle */
+  html:not(.mobile):has(#app.battle), html:not(.mobile):has(#app.battle) body { overflow:hidden; }
   #top { position:relative; z-index:6; display:flex; gap:14px; align-items:center; padding:6px 10px; background:var(--panel); border:1px solid var(--line); border-radius:8px 8px 0 0; font-size:15px; min-height:40px; }
   #top .grow { flex:1; }
   #top .stat b { color:var(--gold); }
@@ -359,32 +362,32 @@
   <div id="overlay"></div>
   <div id="pmenu" class="hidden"><div id="pmBox" class="pm-box"></div></div>
 </div>
-<script src="js/mobile.js?v=21"></script>
-<script src="js/icons.js?v=21"></script>
-<script src="js/art-themes2.js?v=21"></script>
-<script src="js/art-allies2.js?v=21"></script>
-<script src="js/art.js?v=21"></script>
-<script src="js/menu-art.js?v=21"></script>
-<script src="js/audio.js?v=21"></script>
-<script src="js/meta.js?v=21"></script>
-<script src="js/progress.js?v=21"></script>
+<script src="js/mobile.js?v=22"></script>
+<script src="js/icons.js?v=22"></script>
+<script src="js/art-themes2.js?v=22"></script>
+<script src="js/art-allies2.js?v=22"></script>
+<script src="js/art.js?v=22"></script>
+<script src="js/menu-art.js?v=22"></script>
+<script src="js/audio.js?v=22"></script>
+<script src="js/meta.js?v=22"></script>
+<script src="js/progress.js?v=22"></script>
 <!-- Skill tree screen and avatar (v0.8); the game falls back to the old tree view while they are missing -->
-<link rel="stylesheet" href="css/tree.css?v=21">
-<link rel="stylesheet" href="css/base.css?v=21">
-<link rel="stylesheet" href="css/cards.css?v=21">
-<link rel="stylesheet" href="css/polish.css?v=21">
-<link rel="stylesheet" href="css/mobile.css?v=21">
-<link rel="stylesheet" href="css/progress.css?v=21">
-<script src="js/cards.js?v=21"></script>
-<script src="js/saveio.js?v=21"></script>
-<script src="js/avatar.js?v=21"></script>
-<script src="js/tree-ui.js?v=21"></script>
-<script src="js/base.js?v=21"></script>
-<script src="js/base-art.js?v=21"></script>
-<script src="js/base-ui.js?v=21"></script>
-<link rel="stylesheet" href="css/campaign.css?v=21">
-<script src="js/campaign.js?v=21"></script>
-<script src="js/campaign-ui.js?v=21"></script>
+<link rel="stylesheet" href="css/tree.css?v=22">
+<link rel="stylesheet" href="css/base.css?v=22">
+<link rel="stylesheet" href="css/cards.css?v=22">
+<link rel="stylesheet" href="css/polish.css?v=22">
+<link rel="stylesheet" href="css/mobile.css?v=22">
+<link rel="stylesheet" href="css/progress.css?v=22">
+<script src="js/cards.js?v=22"></script>
+<script src="js/saveio.js?v=22"></script>
+<script src="js/avatar.js?v=22"></script>
+<script src="js/tree-ui.js?v=22"></script>
+<script src="js/base.js?v=22"></script>
+<script src="js/base-art.js?v=22"></script>
+<script src="js/base-ui.js?v=22"></script>
+<link rel="stylesheet" href="css/campaign.css?v=22">
+<script src="js/campaign.js?v=22"></script>
+<script src="js/campaign-ui.js?v=22"></script>
 <script>
 'use strict';
 /* ---------- Constants and data ---------- */
@@ -7104,8 +7107,8 @@ fitApp();
 showTitle();
 requestAnimationFrame(frame);
 </script>
-<link rel="stylesheet" href="css/unitui.css?v=21">
-<script src="js/unitui.js?v=21"></script>
+<link rel="stylesheet" href="css/unitui.css?v=22">
+<script src="js/unitui.js?v=22"></script>
 <script>
 // Offline support: register the service worker on https (GitHub Pages), or on http only with ?sw=1 (local test).
 // Never on file:// and never on the plain localhost dev server.
