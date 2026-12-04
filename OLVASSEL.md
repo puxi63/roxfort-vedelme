@@ -124,3 +124,34 @@ akadhat a játék. Így állíthatod át:
 A telepített app ugyanazt a böngészőt használja, úgyhogy rá is érvényes. Laptopon
 töltőre dugva is gyorsabb a játék. Érdemes ellenőrizni, hogy a böngészőben be van-e
 kapcsolva a *Hardveres gyorsítás használata, ha elérhető* (Beállítások → Rendszer).
+
+## 7. Xbox kontroller
+
+A játék Xbox (vagy más szabványos) kontrollerrel is végigjátszható, egér nélkül.
+Dugd be (vagy párosítsd Bluetooth-on), és nyomj meg rajta egy gombot: megjelenik a
+„Kontroller csatlakoztatva” felirat. Amíg a kontrollert használod, arany keret
+mutatja, mi van kijelölve; ha megmozdítod az egeret, a játék visszavált egérre.
+
+**Csatában**
+
+| Gomb | Mit csinál |
+| --- | --- |
+| Bal kar / D-pad | a jelölő a következő építési helyre, védőre, a védelmezőre vagy a hullám-koponyára ugrik |
+| A | kiválasztás: építő kör, fejlesztő gyűrű, hullám indítása |
+| A körben: kar / D-pad, A | szövetséges építése, fejlesztés, szakosodás, eladás |
+| B | mégse (bezárja a kört, a kijelölést, a célzást) |
+| X | a kijelölt varázslat vagy bájital; utána a bal karral célzol, A: varázslás |
+| LB / RB | váltás a varázslatok és bájitalok között |
+| Y | Roxfort védelmezője: célozz, A: odasétál. Kijelölve LB / RB és X: képességpont |
+| Jobb kar gomb (benyomva) | a védelmező patrónusa |
+| RT | következő hullám |
+| LT | gyorsítás |
+| Menü gomb | szünet és menü |
+| Nézet gomb | taktikai szünet |
+| Bal kar gomb (benyomva) | ellenfelek és irányítás (súgó) |
+
+**Menükben**: kar / D-pad mozgatja a kijelölést, A: kiválasztás, B: vissza,
+LB / RB: fülek (pl. a térkép fejezetei, az album), a csúszkák balra / jobbra
+állíthatók, a jobb kar görget. A bázison és a csillagfán a kar a helyiségek /
+csillagok között ugrál, a jobb kar mozgatja a képet, LT / RT nagyít, X a következő
+fejleszthetőre ugrik (a bázison Y: a helyiségek listája).

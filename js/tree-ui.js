@@ -1084,6 +1084,15 @@ const TREEUI = (() => {
     raf = requestAnimationFrame(frame);
     // read-only probe for the test pages (tools/tree-game.html): camera, sizes and a star's position on the canvas
     root._probe = id => ({ cam:Object.assign({}, cam), CW, CH, zr, comp, headH, footH, panelW, zFit, selected, at:id && L.pos[id] ? toScreen(L.pos[id].x, L.pos[id].y) : null });
+    // controller hook (js/gamepad.js): every star as a client point, and the same action as a click on it
+    root._pad = {
+      nodes:() => {
+        const r = cv.getBoundingClientRect(), zx = r.width / (cv.offsetWidth || r.width) || 1, zy = r.height / (cv.offsetHeight || r.height) || 1;
+        return Object.keys(L.pos).map(id => { const p = toScreen(L.pos[id].x, L.pos[id].y); return { id, x:r.left + p.x * zx, y:r.top + p.y * zy }; });
+      },
+      activate:id => { if (!L.pos[id]) return; if (id === selected) { if (statusMap[id] !== 'owned') tryBuy(id); } else select(id); },
+      selected:() => selected,
+    };
 
     return {
       destroy() {

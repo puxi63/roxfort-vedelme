@@ -944,6 +944,15 @@ const BASEUI = (() => {
     started = true; raf = requestAnimationFrame(frame);
     // index.html re-fits #app on the next frame after a screen change: measure again, then frame the overview
     requestAnimationFrame(() => requestAnimationFrame(() => { if (!alive) return; resize(); if (!selected && !drag && !pinch) overview(); }));
+    // controller hook (js/gamepad.js): every room as a client point (the middle of its hit box), and the click action on it
+    root._pad = {
+      nodes:() => {
+        const r = cv.getBoundingClientRect(), zx = r.width / (cv.offsetWidth || r.width) || 1;
+        return IDS.map(id => { const h = ROOMS[id].hit, p = toScreen((h[0] + h[2]) / 2, (h[1] + h[3]) / 2); return { id, x:r.left + p.x * k * zx, y:r.top + p.y * k * zx }; });
+      },
+      activate:id => { if (!ROOMS[id]) return; if (listOpen) closeList(); if (id === selected) focusRoom(id); else select(id); },
+      selected:() => selected,
+    };
 
     return {
       destroy() {

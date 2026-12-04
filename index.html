@@ -362,32 +362,32 @@
   <div id="overlay"></div>
   <div id="pmenu" class="hidden"><div id="pmBox" class="pm-box"></div></div>
 </div>
-<script src="js/mobile.js?v=22"></script>
-<script src="js/icons.js?v=22"></script>
-<script src="js/art-themes2.js?v=22"></script>
-<script src="js/art-allies2.js?v=22"></script>
-<script src="js/art.js?v=22"></script>
-<script src="js/menu-art.js?v=22"></script>
-<script src="js/audio.js?v=22"></script>
-<script src="js/meta.js?v=22"></script>
-<script src="js/progress.js?v=22"></script>
+<script src="js/mobile.js?v=23"></script>
+<script src="js/icons.js?v=23"></script>
+<script src="js/art-themes2.js?v=23"></script>
+<script src="js/art-allies2.js?v=23"></script>
+<script src="js/art.js?v=23"></script>
+<script src="js/menu-art.js?v=23"></script>
+<script src="js/audio.js?v=23"></script>
+<script src="js/meta.js?v=23"></script>
+<script src="js/progress.js?v=23"></script>
 <!-- Skill tree screen and avatar (v0.8); the game falls back to the old tree view while they are missing -->
-<link rel="stylesheet" href="css/tree.css?v=22">
-<link rel="stylesheet" href="css/base.css?v=22">
-<link rel="stylesheet" href="css/cards.css?v=22">
-<link rel="stylesheet" href="css/polish.css?v=22">
-<link rel="stylesheet" href="css/mobile.css?v=22">
-<link rel="stylesheet" href="css/progress.css?v=22">
-<script src="js/cards.js?v=22"></script>
-<script src="js/saveio.js?v=22"></script>
-<script src="js/avatar.js?v=22"></script>
-<script src="js/tree-ui.js?v=22"></script>
-<script src="js/base.js?v=22"></script>
-<script src="js/base-art.js?v=22"></script>
-<script src="js/base-ui.js?v=22"></script>
-<link rel="stylesheet" href="css/campaign.css?v=22">
-<script src="js/campaign.js?v=22"></script>
-<script src="js/campaign-ui.js?v=22"></script>
+<link rel="stylesheet" href="css/tree.css?v=23">
+<link rel="stylesheet" href="css/base.css?v=23">
+<link rel="stylesheet" href="css/cards.css?v=23">
+<link rel="stylesheet" href="css/polish.css?v=23">
+<link rel="stylesheet" href="css/mobile.css?v=23">
+<link rel="stylesheet" href="css/progress.css?v=23">
+<script src="js/cards.js?v=23"></script>
+<script src="js/saveio.js?v=23"></script>
+<script src="js/avatar.js?v=23"></script>
+<script src="js/tree-ui.js?v=23"></script>
+<script src="js/base.js?v=23"></script>
+<script src="js/base-art.js?v=23"></script>
+<script src="js/base-ui.js?v=23"></script>
+<link rel="stylesheet" href="css/campaign.css?v=23">
+<script src="js/campaign.js?v=23"></script>
+<script src="js/campaign-ui.js?v=23"></script>
 <script>
 'use strict';
 /* ---------- Constants and data ---------- */
@@ -5952,6 +5952,7 @@ function render() {
     ctx.restore();
   }
   tutDraw();
+  if (window.PAD && PAD.active) PAD.draw(ctx); // controller cursor (js/gamepad.js), only in controller mode
   if (B.tacPause && !PM.open) drawTacPill();
   else if (B.paused && !PM.open && !B.botPaused) {
     ctx.fillStyle = 'rgba(8,6,4,.45)'; ctx.fillRect(-OX, 0, LW, H);
@@ -6504,7 +6505,14 @@ function helpHtml() {
     • <b>Roxfort védelmezője</b>: kattints rá vagy a portréjára (Tab / V), majd bárhova a csatatéren — odasétál, feltartja és megsebzi az ellenfeleket. Tapasztalatot gyűjt, szintet lép (max. 10), minden szintlépéskor képességpontot kap (a portréra kattintva költheted). B: a védelmező patrónusa. Ha elesik, ${Math.round(heroRespawnT())} mp múlva visszatér.<br>
     • Varázslatok (bal lent): ${spellsKnown().map(k => SPELLS[k].name + ' (' + SPELLS[k].key + ')').join(', ')}.<br>
     • Hullám: a bejáratnál lüktető koponya, a jobb alsó hullám-gomb vagy Szóköz. A következő hullám már akkor hívható, amikor az előző mind megjelent — minél korábban, annál több varázserő (a gyűrű fogy), és a varázslatok is hamarabb töltődnek; de akkor a két hullám együtt támad.<br>
-    • P: szünet és menü · O: taktikai szünet (közben építhetsz) · F: gyorsítás · M: hang · Esc / jobb klikk: mégse.</div>`;
+    • P: szünet és menü · O: taktikai szünet (közben építhetsz) · F: gyorsítás · M: hang · Esc / jobb klikk: mégse.</div>
+    <h3>Kontroller</h3>
+    <div>• Bal kar / D-pad: a jelölő a következő építési helyre, védőre, a védelmezőre vagy a hullám-koponyára ugrik. <b>A</b>: kiválasztás (építő kör, fejlesztő gyűrű, hullám) · <b>B</b>: mégse.<br>
+    • A körben: kar / D-pad választ, <b>A</b>: építés, fejlesztés, szakosodás, eladás · <b>B</b>: bezárás.<br>
+    • <b>X</b>: a kijelölt varázslat vagy bájital (<b>LB / RB</b> vált), utána a bal karral célzol, <b>A</b>: varázslás.<br>
+    • <b>Y</b>: Roxfort védelmezője, majd célozz, <b>A</b>: odasétál; kijelölve <b>LB / RB</b> és <b>X</b>: képességpont · jobb kar gomb: a patrónusa.<br>
+    • <b>RT</b>: következő hullám · <b>LT</b>: gyorsítás · Menü gomb: szünet · Nézet gomb: taktikai szünet · bal kar gomb: ez a súgó.<br>
+    • Menük: kar / D-pad mozgat, <b>A</b>: kiválasztás, <b>B</b>: vissza, <b>LB / RB</b>: fülek, jobb kar: görgetés. A bázison és a csillagfán a jobb kar mozgatja a képet, <b>LT / RT</b>: nagyítás, <b>X</b>: a következő fejleszthető.</div>`;
 }
 function toggleHelp(on) {
   const p = $('hHelpPanel'), show = on == null ? p.classList.contains('hidden') : on;
@@ -6834,6 +6842,7 @@ function controlsHtml() {
     <p><b>Hullám:</b> a bejáratnál lüktető koponya, a hullám-gomb vagy Szóköz. Amint az előző hullám mind megjelent, hívhatod a következőt: minél korábban, annál több varázserőt kapsz, és a varázslatok is hamarabb töltődnek — de a két hullám együtt támad.</p>
     <p><b>Taktikai szünet:</b> O vagy a kalapács gomb. Megáll az idő, de közben építhetsz, fejleszthetsz, eladhatsz.</p>
     <p><b>Egyéb:</b> P: szünet és ez a menü · F: gyorsítás · T: Időnyerő · M: hang · ?: ellenfelek · Esc / jobb klikk: mégse.</p>
+    <p><b>Kontroller:</b> bal kar / D-pad: jelölő, <b>A</b>: kiválasztás, <b>B</b>: mégse / vissza · <b>X</b>: varázslat (<b>LB / RB</b> vált), <b>Y</b>: védelmező, jobb kar gomb: patrónus · <b>RT</b>: hullám, <b>LT</b>: gyorsítás · Menü gomb: szünet, Nézet gomb: taktikai szünet · bal kar gomb: ellenfelek és súgó.</p>
     <p class="pm-fan">${FAN_LINE}</p></div>
     <div class="pm-btns"><button data-pm="credits">Készítők</button><button class="big" data-pm="${PM.battle ? 'main' : 'close'}">Vissza</button></div>`;
 }
@@ -7107,8 +7116,10 @@ fitApp();
 showTitle();
 requestAnimationFrame(frame);
 </script>
-<link rel="stylesheet" href="css/unitui.css?v=22">
-<script src="js/unitui.js?v=22"></script>
+<link rel="stylesheet" href="css/unitui.css?v=23">
+<script src="js/unitui.js?v=23"></script>
+<link rel="stylesheet" href="css/gamepad.css?v=23">
+<script src="js/gamepad.js?v=23"></script>
 <script>
 // Offline support: register the service worker on https (GitHub Pages), or on http only with ?sw=1 (local test).
 // Never on file:// and never on the plain localhost dev server.

@@ -1,0 +1,26 @@
+/* Controller mode (js/gamepad.js): everything here is scoped to html.pad, which is only set after a controller input
+ * and removed again by a real mouse move, click or touch. Without a controller nothing changes. */
+
+/* menu focus: a clear gold outline */
+html.pad .pad-focus { outline:3px solid #ffd760 !important; outline-offset:2px; box-shadow:0 0 0 6px rgba(255,215,96,.28), 0 0 16px rgba(255,215,96,.75) !important; }
+html.pad input[type="range"].pad-focus { outline-offset:5px; }
+html.pad .pad-focus:focus { outline:3px solid #ffd760 !important; }
+
+/* the battle: no mouse pointer over the canvas, the focused ring button, the highlighted spell / hero skill */
+html.pad #cv { cursor:none; }
+html.pad #radial .rbtn.pad-f { border-color:#fffbe0 #ffd760 #c9a54a #fff0b0; box-shadow:0 0 0 3px #ffd760, 0 0 16px 4px rgba(255,215,96,.85), 0 3px 8px #000c; transform:scale(1.14); z-index:2; }
+html.pad #hud .pad-sel { box-shadow:0 0 0 3px #ffd760, 0 0 14px 3px rgba(255,215,96,.8) !important; }
+html.pad #hud .sb.pad-sel::before { content:'X'; position:absolute; left:-7px; top:-7px; width:19px; height:19px; border-radius:50%; z-index:3; pointer-events:none;
+  background:#2a7a3a; border:2px solid #d8f0c0; color:#fff; font:bold 11px/15px Georgia, serif; text-align:center; box-sizing:border-box; }
+
+/* the focus ring of a canvas star / room (constellation tree, base) */
+#padRing { position:fixed; left:0; top:0; width:46px; height:46px; margin:-23px 0 0 -23px; border-radius:50%; pointer-events:none; z-index:9500; display:none;
+  border:3px solid #ffd760; box-shadow:0 0 0 3px rgba(42,28,14,.7), 0 0 18px 4px rgba(255,215,96,.8); animation:padPulse 1s ease-in-out infinite; }
+html.pad #padRing.show { display:block; }
+@keyframes padPulse { 50% { transform:scale(1.12); } }
+
+/* "Kontroller csatlakoztatva" */
+#padToast { position:fixed; left:50%; top:14px; transform:translate(-50%, -20px); z-index:10000; padding:8px 18px; border-radius:18px; pointer-events:none; opacity:0;
+  background:rgba(26,18,10,.94); border:2px solid #c9a54a; color:#fff6dc; font:bold 15px Georgia, 'Times New Roman', serif; box-shadow:0 4px 14px #000a;
+  transition:opacity .25s, transform .25s; }
+#padToast.show { opacity:1; transform:translate(-50%, 0); }
