@@ -1610,10 +1610,14 @@ const CAMPAIGN = (() => {
    * path; c3l5-c3l8: a quarter fewer dementors, c3l8's dementors on the main path). Tuned with the QA bots on chain snapshots (SPEC-v20.md "Normál balance"): the mid bot (6 allies up to
    * rank 3, no spells) keeps 3 stars on about 3 in 5 levels, the chapter bosses and the late levels of a chapter
    * cost it shield; the casual bot still wins chapters 1-3 and L1. */
+  // 2026-12-04 (user: one maxed ally cleared the early levels): c1l3-c1l8 and c2l1-c2l3 raised. Solo bot (one ally
+  // at rank 4, chain snapshots, all 26 allies): before, nearly every ally won chapter 1 alone (c1l3: 24 of 26 with
+  // 3 stars); now one ally costs shield or loses there, while the mid bot keeps 3 stars on most of them. c1l3 needs
+  // the big factor: its two roads merge right before the goal, so one ally there overkills everything up to about 4.5x.
   const HP_TUNE = {
-    1:[1, 1, 1, 1.3, 1.5, 1.7, 2.2, 1.8],
+    1:[1, 1, 4.8, 2.1, 2.4, 2.7, 2.9, 2.3],
     L1:[2.2, 2.4, 2.4, 4.0, 2.6, 3.6, 3.0, 2.6],
-    2:[3.1, 2.5, 3.4, 3.5, 5.0, 9.0, 9.0, 3.5],
+    2:[5.0, 5.2, 4.4, 3.5, 5.0, 9.0, 9.0, 3.5],
     L2:[3.5, 3.7, 6.5, 5.5, 6.0, 8.0, 11, 5.2],
     3:[4.0, 4.2, 4.4, 4.6, 2.6, 2.6, 4.0, 3.0],
     L3:[3.9, 4.0, 6.0, 5.5, 6.0, 11, 8.3, 10.5],
@@ -1624,8 +1628,11 @@ const CAMPAIGN = (() => {
     7:[3.2, 2.8, 3.5, 7.0, 5.5, 4.8, 5.8, 2.4],
   };
   const SPECIAL = { 1:0, L1:0, 2:0, 3:0, L2:0.5, L3:0.5, 4:0.6, 5:0.6, L4:0.6, 6:0.8, 7:0.8 };
+  // per-level share: c1l3 is mostly Vörössapkások (fast) and dementors, which a chapter share of 0 left untouched
+  const SPECIAL_LV = { c1l3:0.6 };
   const BOSS = { c1l8:1.5, L1l8:2.0, L2l8:1.3, c3l8:0.7, L3l8:2.6, c4l8:2.6 };
-  const FIRST_LOW = { 6:0.85, 7:0.85 };
+  // first-wave factor by chapter or by level id (c1l3: one ally is weakest in the first waves, the tune bites there)
+  const FIRST_LOW = { 6:0.85, 7:0.85, c1l3:3.5 };
   // Enemy speed of the later chapters (LevelDef.spdTune, Normál and harder): a little more pressure on the cover and
   // shorter levels than the same difficulty from hp alone (bot check: hp alone made some late levels twice as long).
   const SPEED = { L2:1.1, L3:1.1, 4:1.12, 5:1.12, L4:1.12, 6:1.12, 7:1.12 };
@@ -1633,8 +1640,8 @@ const CAMPAIGN = (() => {
     if (SPEED[l.chapter] && !(l.spdTune > 0)) l.spdTune = SPEED[l.chapter];
     const row = HP_TUNE[l.chapter], b = row && row[(l.idx | 0) - 1];
     if (l.hpTune || !(b > 0)) continue;
-    const a = FIRST_LOW[l.chapter] || Math.round((1 + (b - 1) * 0.25) * 100) / 100;
-    if (b !== 1 || BOSS[l.id]) l.hpTune = [a, b, SPECIAL[l.chapter] || 0, BOSS[l.id] || 1];
+    const a = FIRST_LOW[l.id] || FIRST_LOW[l.chapter] || Math.round((1 + (b - 1) * 0.25) * 100) / 100;
+    if (b !== 1 || BOSS[l.id]) l.hpTune = [a, b, SPECIAL_LV[l.id] != null ? SPECIAL_LV[l.id] : SPECIAL[l.chapter] || 0, BOSS[l.id] || 1];
   }
   const LEVELS = {};
   for (const l of LV) LEVELS[l.id] = l;

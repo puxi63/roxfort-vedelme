@@ -30,15 +30,20 @@ const AUDIO = (() => {
 
   /* ---------- Context and the master chain ---------- */
   function ensure() {
-    if (ac) { if (ac.state === 'suspended' && !document.hidden) ac.resume(); return true; }
+    if (ac) { if (ac.state !== 'running' && ac.state !== 'closed' && !document.hidden) ac.resume().catch(() => { /* ignore */ }); return true; }
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return false;
-    try { ac = new AC({ latencyHint:'interactive' }); } catch (e) { ac = new AC(); }
+    // 'playback' buffers more (about 40-80 ms instead of 10): a busy frame no longer starves the audio thread (dropouts,
+    // jammed sounds). 48 kHz: on a 96 kHz device the synthesis would otherwise cost twice as much; the browser resamples.
+    const tryAC = o => { try { return new AC(o); } catch (e) { return null; } };
+    const ao = window.AUDIO_OPTS; // test override (tools/audio-soak.html): { latencyHint, sampleRate }
+    ac = (ao && tryAC(ao)) || tryAC({ latencyHint:'playback', sampleRate:48000 }) || tryAC({ latencyHint:'playback' }) || new AC();
     build(ac);
     // iOS/Safari unlock: start one silent buffer inside the user gesture
     try { const s = ac.createBufferSource(); s.buffer = ac.createBuffer(1, 1, ac.sampleRate); s.connect(ac.destination); s.start(0); } catch (e) { /* ignore */ }
     makeDrone();
     applyVolumes();
+    try { ac.addEventListener('statechange', () => setTimeout(heal, 50)); } catch (e) { /* old browsers: tick() heals */ }
     setInterval(tick, 40);
     if (trackName) startTrack();
     return true;
@@ -47,8 +52,19 @@ const AUDIO = (() => {
   // A hidden tab: suspend the clock (the scheduled music simply continues after the resume, no gap and no burst)
   document.addEventListener('visibilitychange', () => {
     if (!ac) return;
-    try { if (document.hidden) ac.suspend(); else ac.resume(); } catch (e) { /* ignore */ }
+    try { (document.hidden ? ac.suspend() : ac.resume()).catch(() => { /* heal() retries */ }); } catch (e) { /* ignore */ }
   });
+  // Self-healing: a quick hide/show (window switch, a phone notification) can let the suspend() land after the
+  // resume(), and the OS can interrupt the output; both used to leave the game silent until the next click.
+  // Any non-running state while the page is visible is resumed (a page that was clicked once may resume without a gesture).
+  let lastHeal = 0;
+  function heal() {
+    if (!ac || offline || document.hidden || ac.state === 'running' || ac.state === 'closed') return;
+    const w = performance.now();
+    if (w - lastHeal < 400) return;
+    lastHeal = w; stats.healed = (stats.healed || 0) + 1;
+    try { ac.resume().catch(() => { /* needs a gesture: ensure() on the next input */ }); } catch (e) { /* ignore */ }
+  }
 
   function comp(thr, knee, ratio, att, rel) {
     const c = ac.createDynamicsCompressor();
@@ -683,8 +699,10 @@ const AUDIO = (() => {
   const PRI = Object.create(null);
   const setPri = (p, names) => names.split(' ').forEach(n => { PRI[n] = p; });
   setPri(4, 'bossIntro bossHorn horn phase castle win ultBoom starAward cardDrop earlyCall newEnemy heroDie heroLevel masterUp eliteIntro');
-  setPri(3, 'click select pause stupor spellStupor protego spellProtegoMax patronus spellPatronum bang incendioRoar icy freezeCrack transform charm bombarda bigBang hareChime spellLumos spellReducto spellAguamenti abReducto place upgrade sell levelUpFlourish abBuy telegraph parry avada turner daCall heroSelect heroMove heroRespawn synergy skull domeHit');
-  setPri(2, 'poof thud growl squish groan disapparate dementorFade hiss howl cackle roar chitter beastGrowl apparate whoosh rise dragonBreath confringo arresto incarcerous');
+  // stupor / patronus / icy are also the shots of whole tower rows: they rank as shots (the player's own spells use spell*)
+  setPri(3, 'click select pause spellStupor protego spellProtegoMax spellPatronum bang incendioRoar freezeCrack transform charm bombarda bigBang hareChime spellLumos spellReducto spellAguamenti abReducto place upgrade sell levelUpFlourish abBuy telegraph parry avada turner daCall heroSelect heroMove heroRespawn synergy skull domeHit');
+  setPri(1, 'stupor patronus');
+  setPri(2, 'icy poof thud growl squish groan disapparate dementorFade hiss howl cackle roar chitter beastGrowl apparate whoosh rise dragonBreath confringo arresto incarcerous');
   setPri(0, 'hit hitStupor hitCharm hitBolt coin crit bonk thunk resist poison sizzle zapHit mollyBurst claw heroHit cricket owl drip icyWind word abPeck stomp stompSmall clank');
   // Approximate length (s) of each sound, for the voice bookkeeping (default 0.5)
   const DUR = { howl:2.4, avada:1.4, bigBang:1.6, bombarda:1.3, bossIntro:2.2, patronus:1.2, spellPatronum:1.7, protego:1.2, spellProtegoMax:1.8, castle:1.4, ultBoom:1.8,
@@ -706,10 +724,23 @@ const AUDIO = (() => {
     spellLumos:0.6, spellReducto:0.35, spellAguamenti:0.3, roar:0.5, dragonBreath:0.5, beastGrowl:0.4, chitter:0.3, drip:0.9, icyWind:0.6, starAward:0.5, cardDrop:0.5,
     click:0.04, select:0.1, coin:0.08, hit:0.05 };
   // Music ducking under the big hits (depth 0..1)
-  const DUCK = { bombarda:0.45, bigBang:0.35, bossIntro:0.5, bossHorn:0.35, phase:0.45, ultBoom:0.5, castle:0.3, avada:0.3, abBigPatronus:0.25, spellPatronum:0.3, roar:0.35, horn:0.2, eliteIntro:0.3 };
+  const DUCK = { bombarda:0.45, bigBang:0.35, bossIntro:0.5, bossHorn:0.35, phase:0.45, ultBoom:0.5, castle:0.15, avada:0.15, abBigPatronus:0.25, spellPatronum:0.3, roar:0.35, horn:0.2, eliteIntro:0.3 };
 
   /* ---------- Voice manager ---------- */
-  const MAXV = 30;
+  // 24 voices: with 30 a dense late wave overloaded the audio thread on a laptop (dropouts heard as jammed sounds)
+  const MAXV = 24;
+  function gameSpeed() {
+    try { if (typeof B !== 'undefined' && B && B.speed > 1) return Math.min(3, B.speed); } catch (e) { /* no battle */ }
+    return 1;
+  }
+  // Token bucket for the small sounds (shots, hits): at most BUDGET_RATE starts per second, bursts of BUDGET_MAX
+  const BUDGET_RATE = 24, BUDGET_MAX = 6;
+  let tokens = BUDGET_MAX, tokenT = 0;
+  function budget(now) {
+    tokens = Math.min(BUDGET_MAX, tokens + Math.max(0, now - tokenT) * BUDGET_RATE); tokenT = now;
+    if (tokens < 1) return false;
+    tokens -= 1; return true;
+  }
   let mix = { slots:[] };
   function purge(now) {
     const s = mix.slots; let w = 0;
@@ -739,9 +770,12 @@ const AUDIO = (() => {
     if (!ac || !N || (settings.muted && !offline) || !SFX[name]) return;
     o = o || NOOPT;
     const now = o.at != null ? o.at : ac.currentTime;
-    const gap = LIMIT[name] == null ? 0.03 : LIMIT[name], lp = lastPlayed[name];
-    if (lp != null && now >= lp && now - lp < gap) { stats.gapped++; return; }
     const pri = PRI[name] == null ? 1 : PRI[name];
+    // At 2x / 3x game speed the shots and hits come 2-3 times as often: stretch their gaps so the number of sounds
+    // per real second (and the load on the audio thread) stays that of normal speed
+    const gap = (LIMIT[name] == null ? 0.03 : LIMIT[name]) * (pri <= 2 && !offline ? gameSpeed() : 1), lp = lastPlayed[name];
+    if (lp != null && now >= lp && now - lp < gap) { stats.gapped++; return; }
+    if (pri <= 1 && !offline && !budget(now)) { stats.budget = (stats.budget || 0) + 1; return; }
     if (!admit(name, pri, now)) { stats.dropped++; return; }
     lastPlayed[name] = now;
     let pan = 0;
@@ -753,7 +787,7 @@ const AUDIO = (() => {
     const busy = mix.slots.length;
     if (pri <= 1 && busy > 12) vol *= Math.max(0.55, 1 - (busy - 12) * 0.025); // a crowded mix: the small sounds step back
     d.gain.value = vol;
-    try { SFX[name](now + 0.005, d, o); } finally { PV = 1; }
+    try { SFX[name](now + 0.005, d, o); } catch (e) { stats.sfxErrors = (stats.sfxErrors || 0) + 1; if (stats.sfxErrors < 5) console.warn('sfx', name, e); } finally { PV = 1; }
     mix.slots.push({ name, pri, end:now + (DUR[name] || 0.5), g:d });
     stats.played++;
     if (DUCK[name]) duck(DUCK[name], now);
@@ -1207,7 +1241,7 @@ const AUDIO = (() => {
   let intensity = 0, waveN = -1, waveTotal = 0, force = null;
   const LYR = { lvl:0, boss:false, bossStart:false, bossLevel:false, frac:0 };
   const barLog = []; // the start times of the last scheduled bars (for the gap test)
-  const LOOKAHEAD = 0.3;
+  const LOOKAHEAD = 0.5; // a bar is scheduled this early: rides out main-thread stalls up to about half a second
 
   function byId(id) { try { return document.getElementById(id); } catch (e) { return null; } }
   function resolveTheme(key) {
@@ -1310,13 +1344,15 @@ const AUDIO = (() => {
 
   function tick() {
     if (!ac) return;
+    heal();
     const now = ac.currentTime;
     if (track && !trackDone) {
       let guard = 0;
       while (nextBar < now + LOOKAHEAD && guard++ < 6) {
         if (nextBar < now - 0.05) nextBar = now + 0.05; // fell far behind (a long main-thread stall): resync instead of a burst
         computeLayers();
-        if (!silentMusic()) track.bar(barIdx, nextBar, trackGain, LYR);
+        // A bar that throws must not stop the music for good: log it and move on to the next bar
+        if (!silentMusic()) { try { track.bar(barIdx, nextBar, trackGain, LYR); } catch (e) { stats.barErrors = (stats.barErrors || 0) + 1; if (stats.barErrors < 5) console.warn('music bar', trackId, barIdx, e); } }
         barLog.push(nextBar); if (barLog.length > 48) barLog.shift();
         nextBar += track.len; barIdx++;
         if (track.bars && barIdx >= track.bars) { trackDone = true; doneAt = nextBar; break; }
@@ -1387,7 +1423,35 @@ const AUDIO = (() => {
     themes:() => Object.keys(THEMES).map(k => { const th = THEMES[k]; return { id:k, label:th.label, key:th.key, bpm:th.bpm, meter:th.beats + 'x' + th.sub, barSec:+(th.sp * th.steps).toFixed(4), progBars:th.prog.length, melBars:th.mel.bars.length, cntBars:th.cnt.bars.length, bossBars:th.boss.bars.length, melSteps:th.mel.bars.total, steps:th.steps }; }),
     tracks:() => Object.keys(TRACKS).map(k => ({ id:k, key:TRACKS[k].key, bpm:TRACKS[k].bpm, beats:TRACKS[k].beats, barSec:+TRACKS[k].len.toFixed(4), bars:TRACKS[k].bars || 'loop' })),
     sfxNames:() => Object.keys(SFX),
-    resolveTheme, maxVoices:MAXV, ensure,
+    resolveTheme, maxVoices:MAXV, ensure, sampleRate:() => (ac ? ac.sampleRate : 0),
+    // Builds (without rendering) every bar of every track in every layer state and returns the ones that throw
+    sweep:(bars) => {
+      const OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext, errs = [];
+      const live = swap({ ac:null, N:null, noiseBuf:null, mix:{ slots:[] }, lastPlayed:Object.create(null), offline:true });
+      try {
+        build(new OAC(2, 128, 44100));
+        const g = ac.createGain(); g.connect(N.duck);
+        const states = [{ lvl:0 }, { lvl:1 }, { lvl:2 }, { lvl:3 }, { lvl:3, boss:true, bossStart:true }, { lvl:1, bossLevel:true }, { lvl:3, boss:true, bossLevel:true }];
+        const all = Object.keys(TRACKS).map(k => [k, TRACKS[k]]).concat(Object.keys(THEME_TRACKS).map(k => ['theme:' + k, THEME_TRACKS[k]]));
+        for (const [id, tr] of all) for (const s of states) for (let i = 0; i < (bars || 64); i++) {
+          const L = Object.assign({ lvl:0, boss:false, bossStart:false, bossLevel:false, frac:0 }, s);
+          try { tr.bar(i, 0.1 + i * tr.len, g, L); } catch (e) { errs.push({ id, s:JSON.stringify(s), i, err:String(e) }); break; }
+        }
+      } finally { swap(live); }
+      return errs;
+    },
+    // Live level meter for the soak test: music after the duck, the final output, and the gain reduction of each compressor
+    meter:() => {
+      if (!ac || !N) return null;
+      if (!N.taps) {
+        const mk = src => { const a = ac.createAnalyser(); a.fftSize = 2048; src.connect(a); return a; };
+        N.taps = { music:mk(N.musicBus), out:mk(N.limiter), buf:new Float32Array(2048) };
+      }
+      const rms = a => { a.getFloatTimeDomainData(N.taps.buf); let s = 0; for (let i = 0; i < 2048; i++) s += N.taps.buf[i] * N.taps.buf[i]; const r = Math.sqrt(s / 2048); return r > 0 ? Math.round(20 * Math.log10(r) * 10) / 10 : -120; };
+      const ps = ac.playbackStats || ac.playoutStats;
+      const under = ps ? { sec:ps.underrunDuration != null ? ps.underrunDuration : ps.fallbackFramesDuration, n:ps.underrunEvents != null ? ps.underrunEvents : ps.fallbackFramesEvents } : null;
+      return { under, musicDb:rms(N.taps.music), outDb:rms(N.taps.out), glue:+N.glue.reduction.toFixed(1), limiter:+N.limiter.reduction.toFixed(1), sfxComp:+N.sfxComp.reduction.toFixed(1), duck:+N.duck.gain.value.toFixed(2) };
+    },
   };
 
   return { sfx, music, setIntensity, setWave, setDementors, setAmbience, setVolume, toggleMute, settings, _debug };
